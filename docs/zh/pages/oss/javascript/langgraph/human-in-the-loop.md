@@ -144,7 +144,7 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 
 ### 具有人机交互 (HITL) 中断的流
 
-在使用人机交互工作流程构建交互式代理时，您可以使用 [event streaming](https://docs.langchain.com/oss/javascript/langgraph/event-streaming.md) 在处理中断的同时同时使用消息块和状态快照。
+当使用人机交互工作流程构建交互式代理时，您可以使用 [event streaming](https://docs.langchain.com/oss/javascript/langgraph/event-streaming.md) 在处理中断的同时同时使用消息块和状态快照。
 
 循环使用 `graph.stream_events(..., version="v3")` 返回的类型化投影，直到运行完成：
 
@@ -939,7 +939,8 @@ const nodeA: GraphNode<typeof State> = async (state) => {
 
 * 在一个节点中提交受管理的作业，并在单独的中断之前检查其标识符。
 * 在恢复时，观察外部系统中该作业的状态。如果仍待批准，请再次致电[⟦T135⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)，而不是提交新作业。
-* 将授权和请求编辑保留在自己的边界内。更改的请求需要新的受管理作业，而不是重写原始请求的恢复负载。
+* 如果权限在暂停期间可能发生变化，请在执行批准的操作之前确认该权限仍然被授予。如果撤销必须立即生效，请在提交效果的位置强制执行该检查。
+* 如果请求发生变化，请提交新的受管作业，而不是通过恢复有效负载重写原始作业。
 
 ## 与称为函数的子图一起使用
 
@@ -961,7 +962,7 @@ async function nodeInSubgraph(state: State) {
 }
 ```
 
-## 使用中断进行调试要调试和测试图形，您可以使用静态中断作为断点，一次单步执行一个节点的图形执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interruptBefore` 和 `interruptAfter` 来设置这些。
+## 使用中断进行调试要调试和测试图表，您可以使用静态中断作为断点，一次单步执行一个节点的图表执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interruptBefore` 和 `interruptAfter` 来设置这些。
 
 > [!注意]
 >
@@ -1010,7 +1011,7 @@ async function nodeInSubgraph(state: State) {
 > await graph.invoke(null, config);  // [!code highlight]
 > ```
 >
-> 1. 使用`interruptBefore`和`interruptAfter`参数调用`graph.invoke`。这是一个运行时配置，可以针对每次调用进行更改。
+> 1. 使用`interruptBefore`和`interruptAfter`参数调用`graph.invoke`。这是一个运行时配置，可以在每次调用时更改。
 > 2. `interruptBefore` 指定执行该节点之前应暂停执行的节点。
 > 3. `interruptAfter` 指定该节点执行完毕后应暂停执行的节点。
 > 4. 运行图表直至遇到第一个断点。

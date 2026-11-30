@@ -91,7 +91,7 @@ Node generate_joke updated: {'joke': 'Why did the ice cream go to school? To get
     "ns": (),           # namespace tuple, populated for subgraph events
     "data": ...,        # the actual payload (type varies by stream mode)
 }
-```每个流模式都有一个对应的`TypedDict`，其中包含[⟦T50⟧](https://reference.langchain.com/python/langgraph/types/ValuesStreamPart)、[⟦T51⟧](https://reference.langchain.com/python/langgraph/types/UpdatesStreamPart)、[⟦T52⟧](https://reference.langchain.com/python/langgraph/types/MessagesStreamPart)、[⟦T53⟧](https://reference.langchain.com/python/langgraph/types/CustomStreamPart)、[⟦T54⟧](https://reference.langchain.com/python/langgraph/types/CheckpointStreamPart)、[⟦T55⟧](https://reference.langchain.com/python/langgraph/types/TasksStreamPart)、[⟦T56⟧](https://reference.langchain.com/python/langgraph/types/DebugStreamPart)。您可以从`langgraph.types`导入这些类型。联合类型 [⟦T58⟧](https://reference.langchain.com/python/langgraph/types/StreamPart) 是 `part["type"]` 上的不相交联合，可以在编辑器和类型检查器中实现完全类型缩小。
+```每个流模式都有一个对应的`TypedDict`，其中包含[⟦T50⟧](https://reference.langchain.com/python/langgraph/types/ValuesStreamPart)、[⟦T51⟧](https://reference.langchain.com/python/langgraph/types/UpdatesStreamPart)、[⟦T52⟧](https://reference.langchain.com/python/langgraph/types/MessagesStreamPart)、[⟦T53⟧](https://reference.langchain.com/python/langgraph/types/CustomStreamPart)、[⟦T54⟧](https://reference.langchain.com/python/langgraph/types/CheckpointStreamPart)、[⟦T55⟧](https://reference.langchain.com/python/langgraph/types/TasksStreamPart)、[⟦T56⟧](https://reference.langchain.com/python/langgraph/types/DebugStreamPart)。您可以从`langgraph.types`导入这些类型。联合类型 [⟦T58⟧](https://reference.langchain.com/python/langgraph/types/StreamPart) 是 `part["type"]` 上的不相交联合，可在编辑器和类型检查器中实现完全类型缩小。
 
 使用 v1（默认），输出格式根据您的流选项而变化（单模式返回原始数据，多模式返回 `(mode, data)` 元组，子图返回 `(namespace, data)` 元组）。对于 v2，格式始终相同：
 
@@ -134,7 +134,7 @@ for part in graph.stream(
 ## 流模式
 
 将以下一种或多种流模式作为列表传递给 [⟦T64⟧](https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.stream) 或 [⟦T65⟧](https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.astream) 方法：|模式|类型 |描述 |
-| :- | :- | :- |
+| :-| :-| :-|
 | [values](#graph-state) | [⟦T66⟧](https://reference.langchain.com/python/langgraph/types/ValuesStreamPart) |每一步后的完整状态。 |
 | [updates](#graph-state) | [⟦T67⟧](https://reference.langchain.com/python/langgraph/types/UpdatesStreamPart) |每个步骤后状态都会更新。同一步骤中的多个更新分别进行流式传输。 |
 | [messages](#llm-tokens) | [⟦T68⟧](https://reference.langchain.com/python/langgraph/types/MessagesStreamPart) |来自 LLM 调用的 2 元组（LLM 令牌、元数据）。 |
@@ -913,9 +913,9 @@ for chunk in graph.stream(
 
 ### 迁移到 v2
 
-v2 流格式（本页中使用）提供了统一的输出格式。以下是主要差异以及如何迁移的摘要：|场景 | v1（默认）| v2 (`version="v2"`) |
+v2 流格式（本页中使用）提供了统一的输出格式。以下是主要差异以及如何迁移的摘要：|场景| v1（默认）| v2 (`version="v2"`) |
 | - | - | - |
-|单流模式 |原始数据（字典）| `StreamPart` 字典与 `type`、`ns`、`data` |
+|单流模式|原始数据（字典）| `StreamPart` 字典与 `type`、`ns`、`data` |
 |多种码流模式 | `(mode, data)` 元组 |相同的 `StreamPart` 字典，在 `chunk["type"]` 上过滤 |
 |子图流 | `(namespace, data)` 元组 |相同的 `StreamPart` 字典，检查 `chunk["ns"]` |
 |多种模式+子图| `(namespace, mode, data)` 三倍|相同的 `StreamPart` 字典 |

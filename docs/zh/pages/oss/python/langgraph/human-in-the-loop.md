@@ -148,7 +148,7 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 ## 常见模式中断解锁的关键是能够暂停执行并等待外部输入。这对于各种用例都很有用，包括：
 
 * [Approval workflows](#approve-or-reject)：在执行关键操作（API 调用、数据库更改、金融交易）之前暂停
-* [Handling multiple interrupts](#handling-multiple-interrupts)：在单次调用中恢复多个中断时，将中断 ID 与恢复值配对
+* [Handling multiple interrupts](#handling-multiple-interrupts)：在单次调用中恢复多个中断时将中断 ID 与恢复值配对
 * [Review and edit](#review-and-edit-state)：让人们在继续之前检查和修改LLM输出或工具调用
 * [Interrupting tool calls](#interrupts-in-tools)：执行工具调用前暂停，以在执行前查看和编辑工具调用
 * [Validating human input](#validating-human-input)：在继续下一步验证人工输入之前暂停
@@ -795,7 +795,7 @@ def node_a(state: State):
     return {"user": response}
 ```
 
-* 🔴 不要将函数、类实例或其他复杂对象传递给[⟦T143⟧](https://reference.langchain.com/python/langgraph/types/interrupt)
+* 🔴不要将函数、类实例或其他复杂对象传递给[⟦T143⟧](https://reference.langchain.com/python/langgraph/types/interrupt)
 
 ```python Functions theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 def validate_input(value):
@@ -920,7 +920,8 @@ def node_a(state: State):
 
 * 在一个节点中提交受管理的作业，并在单独的中断之前检查其标识符。
 * 在恢复时，观察外部系统中该作业的状态。如果仍在等待批准，请再次致电[⟦T150⟧](https://reference.langchain.com/python/langgraph/types/interrupt)，而不是提交新作业。
-* 将授权和请求编辑保留在自己的边界内。更改的请求需要新的受管理作业，而不是重写原始请求的恢复负载。
+* 如果权限在暂停期间可能发生变化，请在执行批准的操作之前确认该权限仍然被授予。如果撤销必须立即生效，请在提交效果的位置强制执行该检查。
+* 如果请求发生变化，请提交新的受管作业，而不是通过恢复有效负载重写原始作业。
 
 ## 与称为函数的子图一起使用
 
@@ -940,7 +941,7 @@ def node_in_subgraph(state: State):
     # ...
 ```
 
-## 使用中断进行调试要调试和测试图形，您可以使用静态中断作为断点，一次单步执行一个节点的图形执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interrupt_before` 和 `interrupt_after` 来设置这些。
+## 使用中断进行调试要调试和测试图表，您可以使用静态中断作为断点，一次单步执行一个节点的图表执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interrupt_before` 和 `interrupt_after` 来设置这些。
 
 > [!注意]
 >
@@ -995,7 +996,7 @@ def node_in_subgraph(state: State):
 > graph.invoke(None, config=config)  # [!code highlight]
 > ```
 >
-> 1. 使用`interrupt_before`和`interrupt_after`参数调用`graph.invoke`。这是一个运行时配置，可以针对每次调用进行更改。
+> 1. 使用`interrupt_before`和`interrupt_after`参数调用`graph.invoke`。这是一个运行时配置，可以在每次调用时更改。
 > 2. `interrupt_before` 指定执行该节点之前应暂停执行的节点。
 > 3. `interrupt_after` 指定该节点执行完毕后应暂停执行的节点。
 > 4. 运行图表直至遇到第一个断点。

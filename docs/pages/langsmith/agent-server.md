@@ -6,10 +6,6 @@
 
 **LangSmith Agent Server** is a workflow orchestration runtime for agent workloads. It offers an API for creating and managing agent-based applications. It is built on the concept of [assistants](https://docs.langchain.com/langsmith/assistants.md), which are agents configured for specific tasks, and includes built-in [persistence](https://docs.langchain.com/oss/python/langgraph/persistence.md#memory-store) and a [task queue](#task-queue). This versatile API supports a wide range of agentic application use cases, from background processing to real-time interactions.
 
-> [!NOTE]
->
-> LangSmith Deployment is now **LangSmith Agent Server**.
-
 > [!TIP]
 >
 > To choose where Agent Server runs, such as LangSmith Cloud, Hybrid, or your own infrastructure, see [Deploy agents](https://docs.langchain.com/langsmith/deploy-overview.md).

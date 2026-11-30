@@ -8,10 +8,6 @@
 
 **LangSmith 代理服务器** 是代理工作负载的工作流编排运行时。它提供了用于创建和管理基于代理的应用程序的 API。它建立在[assistants](https://docs.langchain.com/langsmith/assistants.md)的概念之上，[assistants](https://docs.langchain.com/langsmith/assistants.md)是为特定任务配置的代理，并包括内置的[persistence](https://docs.langchain.com/oss/python/langgraph/persistence.md#memory-store)和[task queue](#task-queue)。这种多功能 API 支持广泛的代理应用程序用例，从后台处理到实时交互。
 
-> [!注意]
->
-> LangSmith 部署现在为 **LangSmith 代理服务器**。
-
 > [!提示]
 >
 > 要选择代理服务器运行的位置，例如LangSmith 云、混合或您自己的基础架构，请参阅[Deploy agents](https://docs.langchain.com/langsmith/deploy-overview.md)。
@@ -32,9 +28,9 @@
 >
 > **API参考**\\
 >
-> 有关助手、线程、运行、crons、存储、A2A、MCP 和系统操作的端点和数据模型，请参阅[Agent Server API reference](https://docs.langchain.com/langsmith/server-api-ref.md)。## 应用程序结构
+> 有关助手、线程、运行、crons、存储、A2A、MCP 和系统操作的端点和数据模型，请参阅[Agent Server API reference](https://docs.langchain.com/langsmith/server-api-ref.md)。
 
-要部署代理服务器应用程序，您需要指定要部署的图，以及任何相关的配置设置，例如依赖项和环境变量。
+## 应用程序结构要部署代理服务器应用程序，您需要指定要部署的图，以及任何相关的配置设置，例如依赖项和环境变量。
 
 阅读 [application structure](https://docs.langchain.com/langsmith/application-structure.md) 指南，了解如何构建 LangGraph 应用程序以进行部署。要声明依赖项，请使用 [⟦T1⟧](https://docs.langchain.com/langsmith/setup-app-requirements-txt)、[⟦T2⟧](https://docs.langchain.com/langsmith/setup-pyproject) 或 [⟦T3⟧](https://docs.langchain.com/langsmith/setup-javascript)。对于更复杂的构建，[customize the Dockerfile](https://docs.langchain.com/langsmith/custom-docker.md)或[deploy from a monorepo](https://docs.langchain.com/langsmith/monorepo-support.md)。
 
