@@ -597,6 +597,10 @@ const sendReply: GraphNode<typeof EmailAgentState> = async (state) => {
 };
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/2e16cd35-4e8d-4f33-a316-41a257c81e40/r)
+>
+> Open a public LangSmith run for this example.
+
 ## Graph defaults
 
 > [!NOTE]

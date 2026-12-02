@@ -840,7 +840,7 @@ result = graph.invoke(
 )
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/b6a9bdb0-7f6c-44ed-b11e-af804484b5e1/r)
+> [card] [View example trace](https://smith.langchain.com/public/672b17e6-4748-4161-b23d-a478efbd6d6e/r)
 >
 > Open a public LangSmith run for this example.
 

@@ -134,7 +134,7 @@ for part in graph.stream(
 ## 流模式
 
 将以下一种或多种流模式作为列表传递给 [⟦T64⟧](https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.stream) 或 [⟦T65⟧](https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.astream) 方法：|模式|类型 |描述 |
-| :-| :-| :-|
+| :- | :- | :- |
 | [values](#graph-state) | [⟦T66⟧](https://reference.langchain.com/python/langgraph/types/ValuesStreamPart) |每一步后的完整状态。 |
 | [updates](#graph-state) | [⟦T67⟧](https://reference.langchain.com/python/langgraph/types/UpdatesStreamPart) |每个步骤后状态都会更新。同一步骤中的多个更新分别进行流式传输。 |
 | [messages](#llm-tokens) | [⟦T68⟧](https://reference.langchain.com/python/langgraph/types/MessagesStreamPart) |来自 LLM 调用的 2 元组（LLM 令牌、元数据）。 |
@@ -352,7 +352,7 @@ graph = (
 
 initial_state: State = {"topic": "AI", "answer": "", "notes": ""}
 stream = graph.stream_events(initial_state, version="v3")
-```> [卡][View example trace](https://smith.langchain.com/public/6dbd3dce-8e53-4690-b759-32a2d216d27d/r)
+```> [卡][View example trace](https://smith.langchain.com/public/54ffffd1-3442-4c30-b949-455fcea7d278/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -915,7 +915,7 @@ for chunk in graph.stream(
 
 v2 流格式（本页中使用）提供了统一的输出格式。以下是主要差异以及如何迁移的摘要：|场景| v1（默认）| v2 (`version="v2"`) |
 | - | - | - |
-|单流模式|原始数据（字典）| `StreamPart` 字典与 `type`、`ns`、`data` |
+|单流模式 |原始数据（字典）| `StreamPart` 字典与 `type`、`ns`、`data` |
 |多种码流模式 | `(mode, data)` 元组 |相同的 `StreamPart` 字典，在 `chunk["type"]` 上过滤 |
 |子图流 | `(namespace, data)` 元组 |相同的 `StreamPart` 字典，检查 `chunk["ns"]` |
 |多种模式+子图| `(namespace, mode, data)` 三倍|相同的 `StreamPart` 字典 |

@@ -115,6 +115,10 @@ graph.addNode(
 );
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/90ac9f74-e70f-4968-890d-4de63c7d095d/r)
+>
+> Open a public LangSmith run for this example.
+
 **4. Configure nodes as needed**
 
 Add runtime options when reliability or cost matters:
@@ -129,6 +133,10 @@ const graph = new StateGraph(State)
   .addNode("nodeName", nodeFunction, { retryPolicy: {} })
   .compile();
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/f807077c-c043-4c21-8aab-92d5bd1f834d/r)
+>
+> Open a public LangSmith run for this example.
 
 See [Configure nodes](/oss/javascript/langgraph/graph-api-nodes).
 

@@ -115,6 +115,10 @@ graph.addNode(
 );
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/90ac9f74-e70f-4968-890d-4de63c7d095d/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 **4.根据需要配置节点**
 
 当可靠性或成本很重要时添加运行时选项：* 不稳定或缓慢步骤的重试和超时
@@ -127,6 +131,10 @@ const graph = new StateGraph(State)
   .addNode("nodeName", nodeFunction, { retryPolicy: {} })
   .compile();
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/f807077c-c043-4c21-8aab-92d5bd1f834d/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 参见[Configure nodes](/oss/javascript/langgraph/graph-api-nodes)。
 

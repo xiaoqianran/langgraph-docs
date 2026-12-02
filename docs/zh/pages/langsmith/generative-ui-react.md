@@ -343,7 +343,8 @@ const { thread, submit } = useStream({
 > from typing import Annotated, Sequence, TypedDict
 >
 > from langchain_anthropic import ChatAnthropic
-> from langchain.messages import AIMessage, AIMessageChunk, BaseMessage
+> from langchain.messages import AIMessage, AIMessageChunk
+> from langchain_core.messages import BaseMessage
 > from langgraph.graph import StateGraph
 > from langgraph.graph.message import add_messages
 > from langgraph.graph.ui import AnyUIMessage, push_ui_message, ui_message_reducer
@@ -523,6 +524,6 @@ const { thread, submit } = useStream({
 
 ***
 
-[Connect these docs](/use-these-docs) 通过 MCP 发送给您选择的代理以获得实时答案。
+[Connect these docs](/use-these-docs) 通过 MCP 发送给您选择的代理以获得实时解答。
 
 [Edit this page on GitHub](https://github.com/langchain-ai/docs/edit/main/src/langsmith/generative-ui-react.mdx) 或 [file an issue](https://github.com/langchain-ai/docs/issues/new/choose)。

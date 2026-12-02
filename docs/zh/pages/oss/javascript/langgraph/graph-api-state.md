@@ -4,7 +4,7 @@
 
 # 定义和更新状态
 
-在 LangGraph Graph API 中定义图状态模式、reducer、消息和私有状态。
+在 LangGraph Graph API 中定义图状态模式、reducers、消息和私有状态。
 
 [State](/oss/javascript/langgraph/graph-api#state)是节点读写的共享模式。 [Reducers](/oss/javascript/langgraph/graph-api#reducers) 控制每次更新如何合并到当前值。此页面涵盖：
 
@@ -13,7 +13,7 @@
 
 ## 定义状态
 
-LangGraph中的[State](/oss/javascript/langgraph/graph-api#state)是用`StateSchema`类定义的。它接受单个字段的 [standard schemas](https://standardschema.dev/)（例如 [Zod](https://zod.dev/)），以及 `ReducedValue`、`MessagesValue` 和 `UntrackedValue` 等值类型。与 [legacy alternatives](#alternative-state-definitions) 相比，更喜欢 `StateSchema`。
+LangGraph 中的[State](/oss/javascript/langgraph/graph-api#state) 是用`StateSchema` 类定义的。它接受单个字段的 [standard schemas](https://standardschema.dev/)（例如 [Zod](https://zod.dev/)），以及 `ReducedValue`、`MessagesValue` 和 `UntrackedValue` 等值类型。与 [legacy alternatives](#alternative-state-definitions) 相比，更喜欢 `StateSchema`。
 
 默认情况下，图使用相同的模式进行输入和输出，并且状态决定该模式。有关不同的输入和输出模式，请参阅[Define input and output schemas](#define-input-and-output-schemas)。
 
@@ -231,7 +231,7 @@ const State = new StateSchema({
 // state.errors is still ["bad sql"]; the empty array is merged in, not cleared
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/4eafb2c7-d0bc-431c-9616-3efc73a43a46/r)
+> [卡][View example trace](https://smith.langchain.com/public/4bb59c07-1d05-4467-b5bb-d8fa0c1e9a53/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -251,7 +251,7 @@ const State = new StateSchema({
 // node can now clear the field with { errors: [] }
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/9a3650c7-8f46-4cb6-b05c-120ca7009ca7/r)
+> [卡][View example trace](https://smith.langchain.com/public/918cd6b4-8e97-4abb-b36b-ac42e7a91b6a/r)
 >
 > 为此示例打开公共 LangSmith 运行。或者，使用 `Overwrite` 包装更新以绕过单个更新的减速器，同时为每个其他更新保留字段的正常合并行为：
 
@@ -325,6 +325,10 @@ const result = await graph.invoke({ messages: ["initial"] });
 console.log(result.messages);
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/8a37614a-74da-4b07-908e-5027997a002d/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 ```
 ["replacement message"]
 ```
@@ -337,11 +341,15 @@ const replaceMessages = () => {
 };
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/bae3e167-ba20-497d-a01c-7a9a634a11ad/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 > [!警告]
 >
-> 当节点并行执行时，只有一个节点可以在给定超级步骤中的同一状态键上使用`Overwrite`。如果多个节点尝试在同一个超级步骤中覆盖相同的密钥，则会引发`InvalidUpdateError`。 `Overwrite` 还会丢弃其他节点在该超级步骤中写入同一密钥的定期更新。密钥最终只有 `Overwrite` 值。
+> 当节点并行执行时，只有一个节点可以在给定超级步骤中的同一状态键上使用`Overwrite`。如果多个节点尝试在同一个超级步骤中覆盖相同的密钥，则会引发`InvalidUpdateError`。 `Overwrite` 还会丢弃其他节点在该超级步骤中写入同一密钥的定期更新。密钥最终只有 `Overwrite` 值。## 定义输入和输出模式
 
-## 定义输入和输出模式默认情况下，`StateGraph` 使用单个模式运行，所有节点都使用该模式进行通信。您还可以定义不同的输入和输出模式。
+默认情况下，`StateGraph` 使用单个模式运行，所有节点都使用该模式进行通信。您还可以定义不同的输入和输出模式。
 
 当指定不同的模式时，内部模式仍然用于节点之间的通信。输入模式验证提供的输入。输出模式会过滤内部数据，因此 `invoke` 仅返回输出模式中的字段。
 
@@ -387,6 +395,10 @@ const graph = new StateGraph({
 // Invoke the graph with an input and print the result
 console.log(await graph.invoke({ question: "hi" }));
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/f748f4b6-828d-4442-8faf-cdd41c61b4fc/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 ```
 { answer: 'bye' }
@@ -458,6 +470,10 @@ const response = await graph.invoke({ a: "set at start" });
 console.log(`\nOutput of graph invocation: ${JSON.stringify(response)}`);
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/daf6550e-3f82-4165-b278-ecf1c00a5b96/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 ```
 Entered node 'node1':
 	Input: {"a":"set at start"}.
@@ -472,9 +488,9 @@ Entered node 'node3':
 Output of graph invocation: {"a":"set by node3"}
 ```
 
-## 私人频道和流媒体
+## 私人频道和流媒体输入、输出和私有模式限制每个节点读取的内容和 `invoke` 返回的内容。他们**不会**隐藏[streaming](/oss/javascript/langgraph/streaming)的频道。
 
-输入、输出和私有模式限制每个节点读取的内容和 `invoke` 返回的内容。他们**不会**隐藏[streaming](/oss/javascript/langgraph/streaming)的频道。默认情况下，值流会发出**所有**状态通道，包括私有通道。这适用于从 [event streaming](/oss/javascript/langgraph/event-streaming)（`stream_events` / `streamEvents` 和 `version="v3"`）到 `graph.stream` 的值投影（`stream.values` 和 `stream_mode="values"` / `streamMode: "values"`）。值流使用完整状态，而不是输出模式。 `invoke` 输出中可能会缺少专用通道，但在流中可见。
+默认情况下，值流会发出**所有**状态通道，包括私有通道。这适用于从 [event streaming](/oss/javascript/langgraph/event-streaming)（`stream_events` / `streamEvents` 和 `version="v3"`）到 `graph.stream` 的值投影（`stream.values` 与 `stream_mode="values"` / `streamMode: "values"`）。值流使用完整状态，而不是输出模式。 `invoke` 输出中可能会缺少专用通道，但在流中可见。
 
 此示例使用不同的输入、输出、整体和私有模式。 `invoke` 仅返回输出模式：
 
@@ -532,7 +548,7 @@ await graph.invoke({ userInput: "My" });
 // { graphOutput: 'My name is Lance' }
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/9e51e055-c781-40e7-9c11-ab0529e5a028/r)
+> [卡][View example trace](https://smith.langchain.com/public/bd4bad8d-eb13-4e80-953a-9378d4f543de/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -594,7 +610,7 @@ for await (const snapshot of stream.values) {
 // { foo: 'My name', userInput: 'My', graphOutput: 'My name is Lance', bar: 'My name is' }
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/bdecebeb-78fe-4831-ac5d-3bae88b8ddf6/r)
+> [卡][View example trace](https://smith.langchain.com/public/69810763-36e8-4a96-b5ce-47601b80e14d/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -610,13 +626,17 @@ for await (const snapshot of await graph.stream(
 // { graphOutput: 'My name is Lance' }
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/153a017f-755f-4c66-b5c8-eced859d27e3/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 如果您只需要节点在每个步骤中生成的通道（而不是完整的累积状态），请改用`streamMode: "updates"`。参见[Streaming](/oss/javascript/langgraph/streaming)。
 
-## 替代状态定义
+## 替代状态定义对于新图表，更喜欢`StateSchema`。 LangGraph 还支持以下传统代码和高级通道控制方法。
 
-对于新图表，更喜欢`StateSchema`。 LangGraph 还支持以下传统代码和高级信道控制方法。
+### 通道 API
 
-### 通道 API通道 API 提供对状态管理的低级控制。 LangGraph提供了多种内置通道类型：
+通道 API 提供对状态管理的低级控制。 LangGraph提供了多种内置通道类型：
 
 |渠道类型|行为 |使用案例|
 | - | - | - |
@@ -652,6 +672,10 @@ const workflow = new StateGraph<WorkflowState>({
   },
 });
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/9a2b7576-77e9-490b-8de4-469dc8fb4822/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 **直接使用通道类：**
 
@@ -708,9 +732,11 @@ const State = Annotation.Root({
 const graph = new StateGraph(State);
 ```
 
-### Zod 对象与 Zod v3
+> [卡][View example trace](https://smith.langchain.com/public/49973501-4cc2-484e-a7e5-3fa46583e703/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
-使用 Zod v3 时，您可以使用普通的 `z.object()` 模式定义状态。 LangGraph 使用 `.langgraph` 插件扩展了 Zod v3，该插件提供了 `.reducer()` 和 `.metadata()` 方法：
+### Zod 对象与 Zod v3使用 Zod v3 时，您可以使用普通的 `z.object()` 模式定义状态。 LangGraph 使用 `.langgraph` 插件扩展了 Zod v3，该插件提供了 `.reducer()` 和 `.metadata()` 方法：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { z } from "zod/v3";
@@ -737,7 +763,13 @@ const State = z.object({
 const graph = new StateGraph(State);
 ```
 
-### Zod 对象与 Zod v4Zod v4 使用基于注册表的方法。使用 LangGraph 注册表将元数据附加到架构字段：
+> [卡][View example trace](https://smith.langchain.com/public/2c84ab1a-1b66-4f13-8613-90845dbbb6ed/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
+### Zod 对象与 Zod v4
+
+Zod v4 使用基于注册表的方法。使用 LangGraph 注册表将元数据附加到架构字段：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import * as z from "zod";
@@ -765,6 +797,10 @@ const State = z.object({
 
 const graph = new StateGraph(State);
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/2a563f03-31ae-40ac-9c2d-e3c3e6bb7c69/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 ### 比较表
 

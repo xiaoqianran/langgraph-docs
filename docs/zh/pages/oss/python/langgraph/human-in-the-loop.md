@@ -69,7 +69,7 @@ print(result.interrupts)
 resumed = graph.invoke(Command(resume=True), config=config, version="v2")
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/cd7406ad-294e-4d98-b0ae-d9ed7930e117/r)
+> [卡][View example trace](https://smith.langchain.com/public/d852b0de-f1f3-413e-a644-951b363c14a3/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -148,7 +148,7 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 ## 常见模式中断解锁的关键是能够暂停执行并等待外部输入。这对于各种用例都很有用，包括：
 
 * [Approval workflows](#approve-or-reject)：在执行关键操作（API 调用、数据库更改、金融交易）之前暂停
-* [Handling multiple interrupts](#handling-multiple-interrupts)：在单次调用中恢复多个中断时将中断 ID 与恢复值配对
+* [Handling multiple interrupts](#handling-multiple-interrupts)：在单次调用中恢复多个中断时，将中断 ID 与恢复值配对
 * [Review and edit](#review-and-edit-state)：让人们在继续之前检查和修改LLM输出或工具调用
 * [Interrupting tool calls](#interrupts-in-tools)：执行工具调用前暂停，以在执行前查看和编辑工具调用
 * [Validating human input](#validating-human-input)：在继续下一步验证人工输入之前暂停
@@ -185,7 +185,7 @@ while True:
     stream_input = Command(resume=user_response)
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/acab7c09-a2a5-46f3-96fb-15bd36c8df80/r)
+> [卡][View example trace](https://smith.langchain.com/public/2989c7ee-e76f-420f-90a6-1aa416a13a69/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -253,7 +253,7 @@ print("Final state:", resumed.output)
 # Final state: {'vals': ['a:answer for question_a', 'b:answer for question_b']}
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/abe5fd52-e2d3-41fc-ab1d-c812bc885c3e/r)
+> [卡][View example trace](https://smith.langchain.com/public/f3b6dc4a-40f2-4f55-9edd-d8209f641ad8/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -349,7 +349,7 @@ graph.stream_events(Command(resume=False), config=config, version="v3").output
 > print(resumed.output["status"])
 > ```
 >
->>【卡】[View example trace](https://smith.langchain.com/public/125fbf83-2cf8-4dc7-a148-94f39bc31b8a/r)
+>>【卡】[View example trace](https://smith.langchain.com/public/8c291315-dc32-4b0b-b8a0-478fd91595bb/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
@@ -430,7 +430,7 @@ graph.stream_events(
 > print(final_state.output["generated_text"])  # -> "Improved draft after review"
 > ```
 >
->>【卡】[View example trace](https://smith.langchain.com/public/0698f1a4-d39f-459b-be4c-1d189f830d06/r)
+>>【卡】[View example trace](https://smith.langchain.com/public/064614fb-e203-4435-b1e4-46cd11db898b/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
@@ -795,7 +795,7 @@ def node_a(state: State):
     return {"user": response}
 ```
 
-* 🔴不要将函数、类实例或其他复杂对象传递给[⟦T143⟧](https://reference.langchain.com/python/langgraph/types/interrupt)
+* 🔴 不要将函数、类实例或其他复杂对象传递给[⟦T143⟧](https://reference.langchain.com/python/langgraph/types/interrupt)
 
 ```python Functions theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 def validate_input(value):
@@ -941,7 +941,7 @@ def node_in_subgraph(state: State):
     # ...
 ```
 
-## 使用中断进行调试要调试和测试图表，您可以使用静态中断作为断点，一次单步执行一个节点的图表执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interrupt_before` 和 `interrupt_after` 来设置这些。
+## 使用中断进行调试要调试和测试图形，您可以使用静态中断作为断点，一次单步执行一个节点的图形执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interrupt_before` 和 `interrupt_after` 来设置这些。
 
 > [!注意]
 >
@@ -996,7 +996,7 @@ def node_in_subgraph(state: State):
 > graph.invoke(None, config=config)  # [!code highlight]
 > ```
 >
-> 1. 使用`interrupt_before`和`interrupt_after`参数调用`graph.invoke`。这是一个运行时配置，可以在每次调用时更改。
+> 1. 使用`interrupt_before`和`interrupt_after`参数调用`graph.invoke`。这是一个运行时配置，可以针对每次调用进行更改。
 > 2. `interrupt_before` 指定执行该节点之前应暂停执行的节点。
 > 3. `interrupt_after` 指定该节点执行完毕后应暂停执行的节点。
 > 4. 运行图表直至遇到第一个断点。

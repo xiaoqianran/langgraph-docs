@@ -424,7 +424,7 @@ initial_state: State = {"topic": "AI", "answer": "", "notes": ""}
 stream = graph.stream_events(initial_state, version="v3")
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/6dbd3dce-8e53-4690-b759-32a2d216d27d/r)
+> [card] [View example trace](https://smith.langchain.com/public/54ffffd1-3442-4c30-b949-455fcea7d278/r)
 >
 > Open a public LangSmith run for this example.
 

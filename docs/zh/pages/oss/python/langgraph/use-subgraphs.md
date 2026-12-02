@@ -29,7 +29,7 @@ uv add langgraph
 
 ## 定义子图通信
 
-添加子图时，需要定义父图和子图如何通信：|图案|何时使用 |状态模式|
+添加子图时，需要定义父图和子图如何通信：|图案|何时使用 |状态模式 |
 | - | - | - |
 | [Call a subgraph inside a node](#call-a-subgraph-inside-a-node) |父图和子图具有**不同的状态模式**（没有共享密钥），或者您需要在它们之间转换状态 |您编写一个包装函数，将父状态映射到子图输入，并将子图输出映射回父状态 |
 | [Add a subgraph as a node](#add-a-subgraph-as-a-node) |父图和子图 **共享状态键** - 子图与父图读取和写入相同的通道 |您将编译后的子图直接传递给`add_node`——无需包装函数 |
@@ -227,7 +227,7 @@ graph = builder.compile()
 如果您的子图与父图共享状态键，您可以按照以下步骤将其添加到您的图中：
 
 1.定义子图工作流程（下例中的`subgraph_builder`）并编译
-2.定义父图工作流程时，将编译后的子图传递给[⟦T31⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node)方法
+2.定义父图工作流程时将编译后的子图传递给[⟦T31⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node)方法
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from typing_extensions import TypedDict
@@ -427,7 +427,7 @@ agent = create_agent(
 > final = resumed.output
 > ```
 >
->>【卡】[View example trace](https://smith.langchain.com/public/17bf6cab-dbeb-4977-8c29-bb855291903e/r)
+>>【卡】[View example trace](https://smith.langchain.com/public/3f857c63-a1d8-49c2-b99f-16620369bf75/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
@@ -555,7 +555,7 @@ agent = create_agent(
 > final = resumed.output
 > ```
 >
->>【卡】[View example trace](https://smith.langchain.com/public/17bf6cab-dbeb-4977-8c29-bb855291903e/r)
+>>【卡】[View example trace](https://smith.langchain.com/public/3f857c63-a1d8-49c2-b99f-16620369bf75/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
@@ -583,7 +583,7 @@ agent = create_agent(
 >
 > 当您有多个**不同的**每线程子图（例如，水果专家和蔬菜专家）时，每个子图都需要自己的存储空间，以便它们的检查点不会相互覆盖。这称为**命名空间隔离**。
 >
-> 如果您[call subgraphs inside a node](#call-a-subgraph-inside-a-node)，LangGraph 根据调用顺序（第一次调用、第二次调用等）分配命名空间。这意味着重新排序您的调用可能会混淆哪个子图加载哪个状态。为了避免这种情况，请使用唯一的节点名称将每个子代理包装在自己的 `StateGraph` 中 - 这为每个子图提供了稳定、唯一的命名空间：
+> 如果您[call subgraphs inside a node](#call-a-subgraph-inside-a-node)，LangGraph 根据调用顺序（第一次调用、第二次调用等）分配命名空间。这意味着重新排序您的调用可能会混淆哪个子图加载哪个状态。为了避免这种情况，请将每个子代理包装在其自己的 `StateGraph` 中，并使用唯一的节点名称 - 这为每个子图提供了稳定、唯一的命名空间：
 >
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > from langgraph.graph import MessagesState, StateGraph
@@ -647,7 +647,7 @@ subgraph = subgraph_builder.compile(checkpointer=False)  # [!code highlight]
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 subgraph = builder.compile(checkpointer=False)  # or True / None
-```|特色|每次调用（默认）|每线程 |无国籍|
+```|特色 |每次调用（默认）|每线程 |无国籍|
 | - | - | - | - |
 | `checkpointer=` | `None` | `True` | `False` |
 |中断（HITL）| ✅ | ✅ | ❌ |

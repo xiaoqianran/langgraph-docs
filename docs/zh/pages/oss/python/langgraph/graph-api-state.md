@@ -31,6 +31,9 @@ class State(TypedDict):
 
 此状态跟踪 [message](/oss/python/langchain/messages) 对象列表和一个额外的整数字段。目前还没有减速器，因此更新`messages`的节点必须返回完整列表。
 
+使用检查指针，状态字段默认在同一线程上的运行中保持不变。当您需要不同的生命周期时，使用 `langgraph.channels` 中的通道类型注释字段：* `Annotated[str, UntrackedValue]` 在当前运行中跨步骤保留值，但从不设置检查点。从检查点恢复时重新创建它。
+* `Annotated[str, EphemeralValue]` 保留下一步的值，如果该步骤没有写入该字段，则清除它。无论有或没有检查点，都会发生这种清除。当值存在时，检查点仍然可以存储和恢复该值。
+
 ## 更新状态
 
 使用单个 [node](/oss/python/langgraph/graph-api#nodes) 构建图表。该节点是一个读取图状态并返回更新的 Python 函数。第一个参数始终是状态：
@@ -43,13 +46,15 @@ def node(state: State):
     messages = state["messages"]
     new_message = AIMessage("Hello!")
     return {"messages": messages + [new_message], "extra_field": 10}
-```该节点通过连接返回值（还没有减速器）来附加消息并设置`extra_field`。
+```
+
+该节点通过连接返回值（还没有减速器）来附加消息并设置 `extra_field`。
 
 > [!警告]
 >
 > 节点应该直接返回状态更新，而不是改变状态。
 
-使用此节点定义一个简单的图。使用 [⟦T40⟧](/oss/python/langgraph/graph-api#stategraph) 作为在此状态下运行的图，然后使用 [⟦T41⟧](/oss/python/langgraph/graph-api#nodes) 填充该图：
+使用此节点定义一个简单的图。使用 [⟦T43⟧](/oss/python/langgraph/graph-api#stategraph) 作为在此状态下运行的图，然后使用 [⟦T44⟧](/oss/python/langgraph/graph-api#nodes) 填充该图：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.graph import StateGraph
@@ -111,9 +116,7 @@ Hi
 ================================== Ai Message ==================================
 
 Hello!
-```
-
-## 使用减速器处理状态更新
+```## 使用减速器处理状态更新
 
 状态中的每个键都可以有自己的[reducer](/oss/python/langgraph/graph-api#reducers)函数，该函数控制如何应用节点的更新。如果未指定reducer，则对该键的更新将替换以前的值。
 
@@ -161,14 +164,16 @@ Hi
 ================================== Ai Message ==================================
 
 Hello!
-```### 消息状态
+```
+
+### 消息状态
 
 在实践中，消息列表需要的不仅仅是简单的串联：
 
 * 通过 ID 更新状态中的现有消息。
 * 接受简写[message formats](/oss/python/langgraph/graph-api#serialization)，例如`{"role": "user", "content": "..."}`。
 
-LangGraph 包含一个内置减速器 [⟦T45⟧](https://reference.langchain.com/python/langgraph/graph/message/add_messages)，可以处理这些情况：
+LangGraph 包含一个内置减速器 [⟦T48⟧](https://reference.langchain.com/python/langgraph/graph/message/add_messages)，可以处理这些情况：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.graph.message import add_messages
@@ -217,9 +222,7 @@ class State(MessagesState):
 
 ## 重置reducer字段
 
-减速器常见的混淆来源是，使用合并减速器时，返回空值不会清除字段。减速器将右侧参数合并到左侧参数中，因此合并了一个空更新，并保留了先前累积的值。
-
-此模式对于必须在重试尝试之间清除的错误缓冲区或重试计数器很重要：
+减速器常见的混淆来源是，使用合并减速器时，返回空值不会清除字段。减速器将右侧参数合并到左侧参数中，因此合并了一个空更新，并保留了先前累积的值。此模式对于必须在重试尝试之间清除的错误缓冲区或重试计数器很重要：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from operator import add
@@ -237,7 +240,7 @@ class State(TypedDict):
 # state["errors"] is still ["bad sql"]; the empty list is merged in, not cleared
 ```
 
-要在保留合并减速器的同时清除字段，请使用 [⟦T47⟧](https://reference.langchain.com/python/langgraph/types/) 包装更新：
+要在保留合并减速器的同时清除字段，请使用 [⟦T50⟧](https://reference.langchain.com/python/langgraph/types/) 包装更新：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from operator import add
@@ -256,13 +259,15 @@ def clear_errors(state: State):
     return {"errors": Overwrite([])}
 ```
 
-有关更多信息，请参阅[Bypass reducers with Overwrite](#bypass-reducers-with-overwrite)。
+欲了解更多信息，请参阅[Bypass reducers with Overwrite](#bypass-reducers-with-overwrite)。
 
 ## 带有 `Overwrite` 的旁路减速器
 
-在某些情况下，您可能希望绕过减速器并直接覆盖状态值。当节点返回用 `Overwrite` 包装的值时，reducer 会被绕过，通道会直接设置为该值。当您想要重置或替换累积状态而不是将其与现有值合并时，这非常有用。
+在某些情况下，您可能希望绕过减速器并直接覆盖状态值。当节点返回用 `Overwrite` 包装的值时，reducer 会被绕过，通道会直接设置为该值。
 
-为此，LangGraph 提供了[⟦T50⟧](https://reference.langchain.com/python/langgraph/types/) 类型。
+当您想要重置或替换累积状态而不是将其与现有值合并时，这非常有用。
+
+为此，LangGraph 提供了[⟦T53⟧](https://reference.langchain.com/python/langgraph/types/) 类型。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import operator
@@ -313,11 +318,9 @@ def replace_messages(state: State):
 >
 > 当节点并行执行时，只有一个节点可以在给定超级步骤中的同一状态键上使用`Overwrite`。如果多个节点尝试在同一个超级步骤中覆盖相同的密钥，则会引发`InvalidUpdateError`。 `Overwrite` 还会丢弃其他节点在该超级步骤中写入同一密钥的定期更新。密钥最终只有 `Overwrite` 值。
 
-## 定义输入和输出模式
+## 定义输入和输出模式默认情况下，`StateGraph` 使用单个模式运行，所有节点都使用该模式进行通信。您还可以定义不同的输入和输出模式。
 
-默认情况下，`StateGraph` 使用单个模式运行，所有节点都使用该模式进行通信。您还可以定义不同的输入和输出模式。
-
-当指定不同的模式时，内部模式仍然用于节点之间的通信。输入模式验证提供的输入。输出模式过滤内部数据，因此 `invoke` 仅返回输出模式中的字段。
+当指定不同的模式时，内部模式仍然用于节点之间的通信。输入模式验证提供的输入。输出模式会过滤内部数据，因此 `invoke` 仅返回输出模式中的字段。
 
 定义不同的输入和输出模式：
 
@@ -362,7 +365,9 @@ print(graph.invoke({"question": "hi"}))
 {'answer': 'bye'}
 ```
 
-请注意，invoke 的输出仅包括输出模式。## 在节点之间传递私有状态
+请注意，invoke 的输出仅包括输出模式。
+
+## 在节点之间传递私有状态
 
 节点有时需要不应出现在图的主输入或输出模式中的中间数据。保持该数据的私密性，以便只有需要它的节点才能读取它。
 
@@ -442,9 +447,7 @@ Output of graph invocation: {'a': 'set by node_3'}
 
 ## 私人频道和流媒体
 
-输入、输出和私有模式限制每个节点读取的内容和`invoke`返回的内容。他们**不会**隐藏[streaming](/oss/python/langgraph/streaming)的频道。
-
-默认情况下，值流会发出**所有**状态通道，包括私有通道。这适用于从 [event streaming](/oss/python/langgraph/event-streaming)（`stream_events` / `streamEvents` 和 `version="v3"`）到 `graph.stream` 的值投影（`stream_events` / `streamEvents` 上的`stream.values` 和 `stream_mode="values"` / `streamMode: "values"`）。值流使用完整状态，而不是输出模式。 `invoke` 输出中可能会缺少专用通道，但在流中可见。
+输入、输出和私有模式限制每个节点读取的内容和`invoke`返回的内容。他们**不会**隐藏[streaming](/oss/python/langgraph/streaming)的频道。默认情况下，值流会发出**所有**状态通道，包括私有通道。这适用于从 [event streaming](/oss/python/langgraph/event-streaming)（`stream_events` / `streamEvents` 和 `version="v3"`）到 `graph.stream` 和 `stream_mode="values"` / `streamMode: "values"` 的值投影。值流使用完整状态，而不是输出模式。 `invoke` 输出中可能缺少专用频道，但在流中可见。
 
 此示例使用不同的输入、输出、整体和私有模式。 `invoke` 仅返回输出模式：
 
@@ -501,7 +504,7 @@ graph.invoke({"user_input": "My"})
 # {'graph_output': 'My name is Lance'}
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/370fbbfd-be69-4403-8123-716a0c2c9be6/r)
+> [卡][View example trace](https://smith.langchain.com/public/062f4bae-f835-464d-9326-4e8ea662d62b/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -515,7 +518,9 @@ for snapshot in stream.values:
 # {'foo': 'My name', 'user_input': 'My'}
 # {'foo': 'My name', 'user_input': 'My', 'bar': 'My name is'}        # <-- private channel
 # {'foo': 'My name', 'user_input': 'My', 'graph_output': 'My name is Lance', 'bar': 'My name is'}
-```> [卡][View example trace](https://smith.langchain.com/public/7d0325bb-3a2a-425f-a551-a636b297d0fb/r)
+```
+
+> [卡][View example trace](https://smith.langchain.com/public/bc695f27-6b08-4227-9449-9b3c21e2ff9a/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -535,11 +540,9 @@ for snapshot in graph.stream(
 
 ## 使用 pydantic 模型来表示图状态
 
-[StateGraph](https://reference.langchain.com/python/langgraph/graph/state/StateGraph) 接受 [⟦T72⟧](https://reference.langchain.com/python/langchain/middleware/#langchain.agents.middleware.AgentMiddleware.state_schema) 参数，该参数指定可以访问和更新的状态节点的形状。
+[StateGraph](https://reference.langchain.com/python/langgraph/graph/state/StateGraph) 接受 [⟦T75⟧](https://reference.langchain.com/python/langchain/middleware/#langchain.agents.middleware.AgentMiddleware.state_schema) 参数，该参数指定可以访问和更新的状态节点的形状。
 
-本页上的大多数示例都使用 Python 原生 `TypedDict` 或 [⟦T74⟧](https://docs.python.org/3/library/dataclasses.html) 来表示 `state_schema`。 [⟦T76⟧](https://reference.langchain.com/python/langchain/middleware/#langchain.agents.middleware.AgentMiddleware.state_schema) 可以是任意 [type](https://docs.python.org/3/library/stdtypes.html#type-objects)。
-
-当您需要对**输入**进行运行时验证时，请使用 [Pydantic BaseModel](https://docs.pydantic.dev/latest/api/base_model/) 代替 [⟦T77⟧](https://reference.langchain.com/python/langchain/middleware/#langchain.agents.middleware.AgentMiddleware.state_schema)。
+本页上的大多数示例都使用 Python 原生 `TypedDict` 或 [⟦T77⟧](https://docs.python.org/3/library/dataclasses.html) 来表示 `state_schema`。 [⟦T79⟧](https://reference.langchain.com/python/langchain/middleware/#langchain.agents.middleware.AgentMiddleware.state_schema) 可以是任意 [type](https://docs.python.org/3/library/stdtypes.html#type-objects)。当您需要对**输入**进行运行时验证时，请使用 [Pydantic BaseModel](https://docs.pydantic.dev/latest/api/base_model/) 代替 [⟦T80⟧](https://reference.langchain.com/python/langchain/middleware/#langchain.agents.middleware.AgentMiddleware.state_schema)。
 
 > [!注意]
 >
@@ -593,7 +596,9 @@ a
     For further information visit https://errors.pydantic.dev/2.9/v/string_type
 ```
 
-有关 Pydantic 模型状态的其他功能，请参阅下文：> [手风琴] 序列化行为
+有关 Pydantic 模型状态的其他功能，请参阅下文：
+
+> [手风琴] 序列化行为
 >
 > 当使用 Pydantic 模型作为状态模式时，序列化尤其重要，尤其是在以下情况下：
 >
@@ -683,11 +688,9 @@ a
 >     graph.invoke({"number": "not-a-number", "flag": "true"})
 > except Exception as e:
 >     print(f"\nExpected validation error: {e}")
-> ```
-
-> [accordion] 使用消息模型
+> ```> [accordion] 使用消息模型
 >
-> 在状态模式中使用 LangChain 消息类型时，序列化很重要。当消息对象通过网络传输时，使用`AnyMessage`（而不是`BaseMessage`）进行正确的序列化和反序列化。
+> 在状态模式中使用 LangChain 消息类型时，序列化很重要。当消息对象通过网络传输时，使用 `AnyMessage`（而不是 `BaseMessage`）进行正确的序列化和反序列化。
 >
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > from typing import List

@@ -44,6 +44,10 @@ const builder = new StateGraph(State)
   .addEdge("step2", "step3");
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/e4e94aa6-0620-4dd7-88c9-9aa5bfc21628/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 > [手风琴] 为什么使用 LangGraph 将应用程序步骤拆分为序列？
 >
 > LangGraph可以在图下添加持久层。状态在节点之间设置检查点，因此这些节点管理：
@@ -130,7 +134,7 @@ const graph = new StateGraph(State)
 * 该图需要一个入口点：从[START node](/oss/javascript/langgraph/graph-api#start-node)添加一条边。
 * 当没有更多节点要执行时，图表将停止。
 
-然后[compile](/oss/javascript/langgraph/graph-api#compiling-your-graph)图表。编译运行基本结构检查（例如，孤立节点）。当应用程序需要持久性时，在此处传递 [checkpointer](/oss/javascript/langgraph/persistence)。
+然后[compile](/oss/javascript/langgraph/graph-api#compiling-your-graph)图表。编译运行基本结构检查（例如，孤立节点）。当应用程序需要持久性时，在此处传递 [checkpointer](/oss/javascript/langgraph/persistence) 。
 
 调用图表：
 
@@ -150,7 +154,7 @@ console.log(result);
 
 ## 创建分支
 
-并行节点执行可加快图形运行速度。 LangGraph 以标准边缘和 [conditional_edges](https://reference.langchain.com/javascript/langchain-langgraph/index/StateGraph/addConditionalEdges) 扇出和扇入。以下示例构建分支数据流。有关动态目标的映射减少扇出，请参阅[Use Send and Command](/oss/javascript/langgraph/graph-api-send-command)。
+并行节点执行可加快图形运行速度。 LangGraph 使用标准边缘和 [conditional_edges](https://reference.langchain.com/javascript/langchain-langgraph/index/StateGraph/addConditionalEdges) 扇出和扇入。以下示例构建分支数据流。对于动态目标的映射减少扇出，请参阅[Use Send and Command](/oss/javascript/langgraph/graph-api-send-command)。
 
 ### 并行运行图节点
 
@@ -258,6 +262,10 @@ Adding "D" to ['A', 'B', 'C']
 > ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > const result = await graph.invoke({ value1: "c" }, { maxConcurrency: 10 });
 > ```
+>
+>>【卡】[View example trace](https://smith.langchain.com/public/c819fcf9-f76a-428c-8726-b8d2443c8890/r)
+>>
+>> 为此示例打开公共 LangSmith 运行。
 
 ### 推迟节点执行
 
@@ -358,7 +366,11 @@ Adding "D" to [ 'A', 'B', 'C', 'B_2' ]
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 .addEdge(["b_2", "c"], "d") // d runs once, after both b_2 and c complete
-```* **起始节点列表** 在所有列出的节点完成后运行 `d` 一次。如果其中之一从不运行（例如，条件边不选择其分支），则 `d` 永远不会运行，并且不会引发错误。已完成的分支的状态更新仍保留在图状态中，但 `d` 不会消耗它们。
+```
+
+> [卡][View example trace](https://smith.langchain.com/public/93005b03-addd-455f-b9eb-cfba275734a6/r)
+>
+> 为此示例打开公共 LangSmith 运行。* **起始节点列表** 在所有列出的节点完成后运行 `d` 一次。如果其中之一从不运行（例如，条件边不选择其分支），则 `d` 永远不会运行，并且不会引发错误。已完成的分支的状态更新仍保留在图状态中，但 `d` 不会消耗它们。
 * **单独的边** 在每个超级步骤中运行 `d` 一次，其中任何传入分支都完成。如果分支长度相等，则为单行；对于不同长度的分支，`d` 运行不止一次。
 * **使用`{ defer: true }`**（上例中的模式）的单独边在每个选定分支完成后运行`d`一次，无论扇出选择了所有分支还是仅选择了其中一些分支。
 
@@ -458,7 +470,7 @@ Adding "C" to ['A']
 
 循环需要一种停止的方法。通常的模式是 [conditional edge](/oss/javascript/langgraph/graph-api#conditional-edges)，当满足终止条件时路由到 [END](/oss/javascript/langgraph/graph-api#end-node)。
 
-您还可以在调用或流式传输时设置递归限制。该限制是在 LangGraph 引发错误之前允许的 [super-steps](/oss/javascript/langgraph/graph-api#super-steps) 数量。请参阅[recursion limit concept](/oss/javascript/langgraph/graph-api#recursion-limit)。
+您还可以在调用或流式传输时设置递归限制。限制是在 LangGraph 引发错误之前允许的 [super-steps](/oss/javascript/langgraph/graph-api#super-steps) 数量。请参阅[recursion limit concept](/oss/javascript/langgraph/graph-api#recursion-limit)。
 
 以下示例使用简单的循环图。节点`a`要么继续到`b`（返回到`a`），要么退出：
 
@@ -502,6 +514,10 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/53378766-a6ab-4c26-93bf-13e824a3114e/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 要控制递归限制，请在配置中指定 `"recursionLimit"`。这将引发一个 `GraphRecursionError`，您可以捕获并处理它：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
@@ -514,7 +530,9 @@ try {
     console.log("Recursion Error");
   }
 }
-```
+```> [卡][View example trace](https://smith.langchain.com/public/7a3c2b82-63a9-408c-9b2b-4ff5778166cd/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 用一个简单的循环定义一个图。条件边沿实现终止条件。
 
@@ -556,7 +574,9 @@ const graph = new StateGraph(State)
   .addConditionalEdges("a", route)
   .addEdge("b", "a")
   .compile();
-```该架构类似于[ReAct agent](/oss/javascript/langgraph/workflows-agents)，其中节点`"a"`是工具调用模型，节点`"b"`代表工具。
+```
+
+该架构类似于[ReAct agent](/oss/javascript/langgraph/workflows-agents)，其中节点`"a"`是工具调用模型，节点`"b"`代表工具。
 
 在 `"aggregate"` 列表超过阈值长度后，`route` 条件边结束运行。
 
@@ -601,9 +621,7 @@ Node A sees ['A', 'B']
 Node B sees ['A', 'B', 'A']
 Node A sees ['A', 'B', 'A', 'B']
 Recursion Error
-```
-
-> [accordion] 扩展示例：带分支的循环
+```> [accordion] 扩展示例：带分支的循环
 >
 > 更复杂的循环将一步扇出到两个节点：
 >
@@ -726,7 +744,9 @@ Recursion Error
 > Node D sees ['A', 'B']
 > Node A sees ['A', 'B', 'C', 'D']
 > Recursion Error
-> ```### 访问并处理递归计数器
+> ```
+
+### 访问并处理递归计数器
 
 节点可以从运行元数据中读取当前步骤。在达到极限之前用它来做出反应。
 
@@ -743,11 +763,13 @@ const myNode = (
 };
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/148a4c89-5ce9-4946-9ca2-0973665d9fbf/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 相关元数据键包括`langgraph_node`、`langgraph_triggers`、`langgraph_path`和`langgraph_checkpoint_ns`。优先选择图中明确的终止条件。将 `GraphRecursionError` 捕捉到图表之外就是一个安全网。没有与 Python `RemainingSteps` 等效的 TypeScript。
 
-## 异步
-
-TypeScript 图形节点和 `graph.invoke` / `graph.stream` 已经是异步的。在呼叫现场使用`await`；没有单独的 `.ainvoke` API。
+## 异步TypeScript 图形节点和 `graph.invoke` / `graph.stream` 已经是异步的。在呼叫现场使用`await`；没有单独的 `.ainvoke` API。
 
 ## 另请参阅
 

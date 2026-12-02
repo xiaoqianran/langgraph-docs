@@ -33,21 +33,25 @@ Already have an agent and want to deploy it? See [LangSmith Agent Server](/langs
 >
 >   Install LangChain Skills
 >
->   Install LangChain Skills for my coding agent so it can perform better on LangChain, LangGraph, and Deep Agents tasks.
+>   Install LangChain Skills for my coding agent so it can perform better on LangChain, LangGraph, Deep Agents, and LangSmith tracing and evaluation tasks.
 >
->   Use the Agent Skills installer from [https://github.com/langchain-ai/langchain-skills](https://github.com/langchain-ai/langchain-skills):
+>   Detect which coding agent I am using, then install from [https://github.com/langchain-ai/langchain-skills](https://github.com/langchain-ai/langchain-skills).
+>
+>   Prefer the plugin. It bundles the skills with the LangChain documentation and API reference MCP servers:
+>
+>   * Claude Code: run `claude plugin install langchain-skills --marketplace langchain-ai/langchain-skills`. On Claude Code versions earlier than v2.1.292, run `/plugin marketplace add langchain-ai/langchain-skills` and then `/plugin install langchain-skills@langchain-skills` inside a session.
+>   * Codex: run `codex plugin marketplace add langchain-ai/langchain-skills`, then `codex plugin add langchain-skills@langchain-skills`.
+>   * Deep Agents Code: run `dcode plugin marketplace add langchain-ai/langchain-skills`, then `dcode plugin install langchain-skills@langchain-skills`.
+>
+>   For any other agent that supports Agent Skills, install the skills only:
 >
 >   ```bash theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 >   npx skills add langchain-ai/langchain-skills --skill '*' --yes
 >   ```
 >
->   If I ask for a global install instead, use:
+>   Add `--global` if I ask for a global install. If I already have skills from the deprecated `langsmith-skills` repository, remove them first by following the migration steps in the repository README.
 >
->   ```bash theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
->   npx skills add langchain-ai/langchain-skills --skill '*' --yes --global
->   ```
->
->   Detect which agent or editor I am using. If I use Claude Code and prefer the plugin path, follow the marketplace install from that repository README (`/plugin marketplace add` then `/plugin install`). Do not invent alternate skill package names or install URLs. After installing, confirm the skills are available to the agent.
+>   Do not invent alternate skill package names or install URLs. After installing, tell me to start a new agent session, then confirm the skills are available.
 
 ## Prerequisites
 
@@ -484,6 +488,10 @@ To check your file, compare it with the full example:
 > for m in messages["messages"]:
 >     m.pretty_print()
 > ```
+>
+> > [card] [View example trace](https://smith.langchain.com/public/0f048c8c-51b8-4ba2-8587-3d3fea131ca8/r)
+> >
+> > Open a public LangSmith run for this example.
 
 ## Next steps
 

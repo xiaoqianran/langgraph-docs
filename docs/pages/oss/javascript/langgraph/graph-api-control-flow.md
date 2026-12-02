@@ -42,6 +42,10 @@ const builder = new StateGraph(State)
   .addEdge("step2", "step3");
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/e4e94aa6-0620-4dd7-88c9-9aa5bfc21628/r)
+>
+> Open a public LangSmith run for this example.
+
 > [accordion] Why split application steps into a sequence with LangGraph?
 >
 > LangGraph can add a persistence layer under the graph. State is checkpointed between nodes, so those nodes govern:
@@ -264,6 +268,10 @@ Adding "D" to ['A', 'B', 'C']
 > ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > const result = await graph.invoke({ value1: "c" }, { maxConcurrency: 10 });
 > ```
+>
+> > [card] [View example trace](https://smith.langchain.com/public/c819fcf9-f76a-428c-8726-b8d2443c8890/r)
+> >
+> > Open a public LangSmith run for this example.
 
 ### Defer node execution
 
@@ -367,6 +375,10 @@ When every branch always runs, you can wait with a list-form edge instead of `{ 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 .addEdge(["b_2", "c"], "d") // d runs once, after both b_2 and c complete
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/93005b03-addd-455f-b9eb-cfba275734a6/r)
+>
+> Open a public LangSmith run for this example.
 
 * **A list of start nodes** runs `d` once, after all of the listed nodes have completed. If one of them never runs (for example, a conditional edge does not select its branch), `d` never runs and no error is raised. State updates from branches that did complete remain in the graph state, but `d` does not consume them.
 * **Separate edges** run `d` once per superstep in which any incoming branch completes. With branches of equal length, that is a single run; with branches of different lengths, `d` runs more than once.
@@ -514,6 +526,10 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/53378766-a6ab-4c26-93bf-13e824a3114e/r)
+>
+> Open a public LangSmith run for this example.
+
 To control the recursion limit, specify `"recursionLimit"` in the config. This will raise a `GraphRecursionError`, which you can catch and handle:
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
@@ -527,6 +543,10 @@ try {
   }
 }
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/7a3c2b82-63a9-408c-9b2b-4ff5778166cd/r)
+>
+> Open a public LangSmith run for this example.
 
 Define a graph with a simple loop. A conditional edge implements the termination condition.
 
@@ -758,6 +778,10 @@ const myNode = (
   return state;
 };
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/148a4c89-5ce9-4946-9ca2-0973665d9fbf/r)
+>
+> Open a public LangSmith run for this example.
 
 Related metadata keys include `langgraph_node`, `langgraph_triggers`, `langgraph_path`, and `langgraph_checkpoint_ns`. Prefer explicit termination conditions in the graph. Catching `GraphRecursionError` outside the graph is a safety net. There is no TypeScript equivalent of Python `RemainingSteps`.
 

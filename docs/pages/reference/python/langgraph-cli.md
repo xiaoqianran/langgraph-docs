@@ -54,6 +54,7 @@
 - [`Unplaced`](https://reference.langchain.com/python/langgraph-cli/deploy/Unplaced)
 - [`OnListener`](https://reference.langchain.com/python/langgraph-cli/deploy/OnListener)
 - [`RequestedPlacement`](https://reference.langchain.com/python/langgraph-cli/deploy/RequestedPlacement)
+- [`StoredPlacement`](https://reference.langchain.com/python/langgraph-cli/deploy/StoredPlacement)
 - [`ExistingDeployment`](https://reference.langchain.com/python/langgraph-cli/deploy/ExistingDeployment)
 - [`Table`](https://reference.langchain.com/python/langgraph-cli/deploy/Table)
 - [`DeploymentRow`](https://reference.langchain.com/python/langgraph-cli/deploy/DeploymentRow)

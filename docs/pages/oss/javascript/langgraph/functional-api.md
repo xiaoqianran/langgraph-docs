@@ -52,6 +52,10 @@ const config = { configurable: { thread_id: "1" } };
 await myWorkflow.invoke("Alice", config); // "Hello, Alice"
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/9954a0a0-7d5f-4368-a0a3-45cc3bfe9bc0/r)
+>
+> Open a public LangSmith run for this example.
+
 > [!WARNING]
 >
 > **Serialization**
@@ -111,6 +115,10 @@ The `entrypoint` function can take a second `config` argument. LangGraph also pr
 >   }
 > );
 > ```
+>
+> > [card] [View example trace](https://smith.langchain.com/public/87c8edd6-3eed-49c9-b13a-c5abdd64c568/r)
+> >
+> > Open a public LangSmith run for this example.
 
 ## Task
 
@@ -158,6 +166,10 @@ const myWorkflow = entrypoint(
   }
 );
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/3c3dc248-b2e4-4178-aa3a-69ff28f64f29/r)
+>
+> Open a public LangSmith run for this example.
 
 ### When to use a task
 
@@ -236,6 +248,10 @@ const workflow = entrypoint(
   }
 );
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/ed0a906e-13be-4009-8cc6-d4ef4a7e1ab2/r)
+>
+> Open a public LangSmith run for this example.
 
 Invoke with a topic such as `"cat"`. The run writes the essay, then pauses at `interrupt`. The pause can last indefinitely. Resume starts at the beginning of the entrypoint.
 

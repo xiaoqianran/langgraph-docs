@@ -314,7 +314,7 @@ const stream = await graph.streamEvents(
 );
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/301d6a82-68f6-49e2-9002-9be2fd0ab697/r)
+> [卡][View example trace](https://smith.langchain.com/public/38f8d379-f5be-48e2-b61b-643197f470d8/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -553,7 +553,7 @@ for await (const [mode, chunk] of await graph.stream(
 
 |领域 |描述 |
 | - | - |
-| `name` |工具名称|
+| `name` |工具名称 |
 | `state` |当前生命周期状态：`"starting"`、`"running"`、`"completed"` 或 `"error"` |
 | `toolCallId` | LLM 的工具调用 ID |
 | `input` |该工具的输入参数 |

@@ -214,6 +214,10 @@ workflow.addNode("searchDocumentation", searchDocumentation, {
 });
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/02b01bdb-2912-418b-b4cc-486ee11e4fba/r)
+>
+> Open a public LangSmith run for this example.
+
 ### Implementing the email agent nodes
 
 Turn each unit of work into a node. Each node reads the shared state, does one piece of work, and returns updates. When the next step depends on the result, return a `Command` with both the update and the destination. Human review is still a node: it calls `interrupt()` inside the function, not a separate graph primitive.
@@ -339,6 +343,10 @@ const sendReply: GraphNode<typeof EmailAgentState> = async (state) => {
   return {};
 };
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/68242259-2176-4c91-9df2-e267ce9c1675/r)
+>
+> Open a public LangSmith run for this example.
 
 You now have node functions. Next, wire them into a compiled graph.
 

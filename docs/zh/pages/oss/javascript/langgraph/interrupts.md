@@ -183,7 +183,7 @@ while (true) {
 }
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/2818dd63-f00f-459c-89de-f0a12e750ed1/r)
+> [卡][View example trace](https://smith.langchain.com/public/bf8692b2-5bcf-4e0f-adf6-6676095347b0/r)
 >
 > 为此示例打开公共 LangSmith 运行。* **`stream.messages`**：聊天模型输出为内容块；迭代 `message.text` 以获得代币增量。对于嵌套子图，从`stream.subgraphs[*].messages`读取消息块。
 * **`stream.values`**：每一步后的完整状态快照
@@ -607,7 +607,7 @@ const getAgeNode: typeof State.Node = (state) => {
 // );
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/d4bdea8c-04d3-499b-af7c-14d35c5e9ee3/r)
+> [卡][View example trace](https://smith.langchain.com/public/8ad4ca81-0b27-4418-bd87-9a7806093f52/r)
 >
 > 为此示例打开公共 LangSmith 运行。在此示例中，无效答案会导致节点返回更新后的问题。在同一图运行期间，条件边再次调用该节点，并且此新调用在`interrupt()`处暂停。在稍后的恢复中，节点仍然从头开始重新启动，因此 `interrupt()` 之前的任何代码都会再次运行。参见[Rules of interrupts](#rules-of-interrupts)。
 
@@ -962,7 +962,7 @@ async function nodeInSubgraph(state: State) {
 }
 ```
 
-## 使用中断进行调试要调试和测试图表，您可以使用静态中断作为断点，一次单步执行一个节点的图表执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interruptBefore` 和 `interruptAfter` 来设置这些。
+## 使用中断进行调试要调试和测试图形，您可以使用静态中断作为断点，一次单步执行一个节点的图形执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interruptBefore` 和 `interruptAfter` 来设置这些。
 
 > [!注意]
 >
@@ -1011,7 +1011,7 @@ async function nodeInSubgraph(state: State) {
 > await graph.invoke(null, config);  // [!code highlight]
 > ```
 >
-> 1. 使用`interruptBefore`和`interruptAfter`参数调用`graph.invoke`。这是一个运行时配置，可以在每次调用时更改。
+> 1. 使用`interruptBefore`和`interruptAfter`参数调用`graph.invoke`。这是一个运行时配置，可以针对每次调用进行更改。
 > 2. `interruptBefore` 指定执行该节点之前应暂停执行的节点。
 > 3. `interruptAfter` 指定该节点执行完毕后应暂停执行的节点。
 > 4. 运行图表直至遇到第一个断点。

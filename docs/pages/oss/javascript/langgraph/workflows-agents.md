@@ -836,7 +836,7 @@ const result = await graph.invoke(
 );
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/02f51418-8d32-4340-8c49-2194880ca59d/r)
+> [card] [View example trace](https://smith.langchain.com/public/bd64ee5b-f1ed-4ea2-b3a2-eae9f9e691f5/r)
 >
 > Open a public LangSmith run for this example.
 

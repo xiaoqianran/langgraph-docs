@@ -193,7 +193,7 @@ const graph = new StateGraph(State)
 
 > [!警告]
 >
-> 将 `ends` 传递给 `addNode` 以列出 `nodeA` 可以导航到哪些节点。该声明是图形渲染所必需的，并告诉LangGraph`nodeA`可以导航到`nodeB`和`nodeC`。
+> 将 `ends` 传递给 `addNode` 以列出 `nodeA` 可以导航到哪些节点。该声明是图形渲染所必需的，并告诉 LangGraph `nodeA` 可以导航到 `nodeB` 和 `nodeC`。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import * as fs from "node:fs/promises";
@@ -323,7 +323,7 @@ Called C
 
 ### 使用内部工具
 
-从工具返回`Command(update=...)`，以在回合期间写入图形状态（例如，客户查找结果）。下面的片段假设 `get_user_info` / `getUserInfo` 和名为 `messages` 的消息历史记录密钥。完成应用程序中的导入和助手。
+从工具返回`Command(update=...)`，以在回合期间写入图形状态（例如，客户查找结果）。下面的片段假设 `get_user_info` / `getUserInfo` 和名为 `messages` 的消息历史记录键。完成应用程序中的导入和助手。
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { tool } from "@langchain/core/tools";
@@ -355,6 +355,10 @@ const lookupUserInfo = tool(
   }
 );
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/e2d8acca-ba0c-4c2f-8ee0-5965be9e110b/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 > [!警告]
 >

@@ -435,7 +435,7 @@ agent = create_agent(
 > final = resumed.output
 > ```
 >
-> > [card] [View example trace](https://smith.langchain.com/public/17bf6cab-dbeb-4977-8c29-bb855291903e/r)
+> > [card] [View example trace](https://smith.langchain.com/public/3f857c63-a1d8-49c2-b99f-16620369bf75/r)
 > >
 > > Open a public LangSmith run for this example.
 
@@ -565,7 +565,7 @@ agent = create_agent(
 > final = resumed.output
 > ```
 >
-> > [card] [View example trace](https://smith.langchain.com/public/17bf6cab-dbeb-4977-8c29-bb855291903e/r)
+> > [card] [View example trace](https://smith.langchain.com/public/3f857c63-a1d8-49c2-b99f-16620369bf75/r)
 > >
 > > Open a public LangSmith run for this example.
 

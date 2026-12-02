@@ -4,7 +4,7 @@
 
 # 功能 API 概述
 
-使用LangSmith代理服务器的入口点和任务包装其他框架。涵盖检查点、恢复规则和常见陷阱。
+使用 LangSmith 代理服务器的入口点和任务包装其他框架。涵盖检查点、恢复规则和常见陷阱。
 
 **函数式 API** 使用 LangGraph 运行时功能（[persistence](/oss/javascript/langgraph/persistence)、[memory](/oss/javascript/langgraph/add-memory)、[human-in-the-loop](/oss/javascript/langgraph/interrupts) 和 [streaming](/oss/javascript/langgraph/streaming)）包装普通函数。当您已经拥有现有代码或正在使用不同的框架并且想要 [deploy it on LangSmith](/langsmith/deploy-other-frameworks) 而不将该代理重写为图形时，请使用它。首选[Graph API](/oss/javascript/langgraph/graph-api)来构建新代理。
 
@@ -52,6 +52,10 @@ const config = { configurable: { thread_id: "1" } };
 await myWorkflow.invoke("Alice", config); // "Hello, Alice"
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/9954a0a0-7d5f-4368-a0a3-45cc3bfe9bc0/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 > [!警告]
 >
 > **序列化**
@@ -59,7 +63,7 @@ await myWorkflow.invoke("Alice", config); // "Hello, Alice"
 
 ### 运行并恢复
 
-致电`invoke`获取最终结果。对于流，请参阅[Streaming](/oss/javascript/langgraph/streaming)。通过在 [⟦T20⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/Command) 中传递恢复值，在 [⟦T19⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 后恢复。有关食谱，请参阅[Interrupts](/oss/javascript/langgraph/interrupts)。
+致电`invoke`获取最终结果。对于流，请参阅[Streaming](/oss/javascript/langgraph/streaming)。通过在 [⟦T20⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/Command) 中传递恢复值，在 [⟦T19⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 之后恢复。有关食谱，请参阅[Interrupts](/oss/javascript/langgraph/interrupts)。
 
 发生错误后，用 `null` 恢复相同的 `thread_id`。
 
@@ -73,7 +77,7 @@ await myWorkflow.invoke("Alice", config); // "Hello, Alice"
 
 您可以跳过此步骤，直到添加 [memory](/oss/javascript/langgraph/add-memory) 或 [custom streaming](/oss/javascript/langgraph/streaming)。
 
-`entrypoint` 函数可以采用第二个 `config` 参数。 LangGraph 还提供了您在函数内调用的帮助器：
+`entrypoint` 函数可以采用第二个 `config` 参数。 LangGraph 还提供了您在函数内调用的帮助程序：
 
 |帮手|描述 |
 | - | - |
@@ -109,10 +113,14 @@ await myWorkflow.invoke("Alice", config); // "Hello, Alice"
 >   }
 > );
 > ```
+>
+>>【卡牌】[View example trace](https://smith.langchain.com/public/87c8edd6-3eed-49c9-b13a-c5abdd64c568/r)
+>>
+>> 为此示例打开公共 LangSmith 运行。
 
-## 任务
+＃＃ 任务**任务**是一个离散的工作单元（例如，API 调用或数据步骤）。任务有两个关键属性：
 
-**任务**是一个离散的工作单元（例如，API 调用或数据步骤）。任务有两个关键属性：* **并发执行**：调用任务会立即启动它。仅当您等待结果时入口点才会阻塞，因此独立任务可以重叠。
+* **并发执行**：调用任务会立即启动它。仅当您等待结果时，入口点才会阻塞，因此独立任务可以重叠。
 * **检查点**：保存任务结果，以便恢复可以恢复它们。参见[persistence](/oss/javascript/langgraph/persistence)。
 
 ### 定义
@@ -155,17 +163,21 @@ const myWorkflow = entrypoint(
 );
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/3c3dc248-b2e4-4178-aa3a-69ff28f64f29/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 ### 何时使用任务
 
-当您需要时使用**任务**：
-
-* **检查点**：保存长时间运行的结果，以便恢复时不会重新计算它。
+当您需要时使用**任务**：* **检查点**：保存长时间运行的结果，以便恢复时不会重新计算它。
 * **人机交互**：在任务暂停后结束不应重做的工作，例如 LLM 通话。待[interrupt](/oss/javascript/langgraph/interrupts)恢复结果后继续。对于随机性，请参阅[Determinism](#determinism)。
 * **并行执行**：同时运行独立的 I/O 密集型工作。
 * **可观察性**：跟踪[LangSmith](/langsmith/observability)中的离散步骤。
 * **重试**：将重试策略应用于离散的工作单元。参见[Fault tolerance](/oss/javascript/langgraph/fault-tolerance)。
 
-## 恢复和检查点恢复重放取决于序列化、确定性和幂等性。
+## 恢复和检查点
+
+恢复重放取决于序列化、确定性和幂等性。
 
 ### 序列化
 
@@ -178,13 +190,13 @@ const myWorkflow = entrypoint(
 
 序列化使任务结果和中间值可恢复，以实现人机交互、容错和并行执行。配置检查指针时，不可序列化的值会引发运行时错误。
 
-### 决定论
+### 决定论恢复**不**从执行停止的确切行继续。执行返回到检查点边界并向前**重播**，直到再次遇到暂停。
 
-恢复**不**从执行停止的确切行继续。执行返回到检查点边界并向前**重播**，直到再次遇到暂停。
+对于功能 API，重播从 **入口点** 的开头开始。 LangGraph 从检查点恢复已完成的 [**task**](#task) 和 [**subgraph**](/oss/javascript/langgraph/use-subgraphs) 结果，而不是重新计算它们。这可以在暂停期间保留步骤顺序，包括长时间运行或不确定的**任务**输出。
 
-对于功能 API，重播从 **入口点** 的开头开始。 LangGraph 从检查点恢复已完成的 [**task**](#task) 和 [**subgraph**](/oss/javascript/langgraph/use-subgraphs) 结果，而不是重新计算它们。这可以保留暂停期间的步骤顺序，包括长时间运行或不确定的**任务**输出。
+对于**人机交互**，将非确定性工作（例如随机值）和副作用（例如文件写入或 API 调用）放入 [**tasks**](#task) 中。
 
-对于**人机交互**，将非确定性工作（例如随机值）和副作用（例如文件写入或 API 调用）放入 [**tasks**](#task) 中。不同的运行可以产生不同的结果。恢复**特定**线程应该重播相同的持久**任务**和**子图**结果。
+不同的运行可以产生不同的结果。恢复**特定**线程应该重播相同的持久**任务**和**子图**结果。
 
 指南：
 
@@ -192,9 +204,7 @@ const myWorkflow = entrypoint(
 * **封装非确定性操作**：将尝试之间变化的值（随机数、挂钟时间）保留在**任务**内。
 * **使用幂等操作**：部分失败和重试请参见[Idempotency](#idempotency)。
 
-### 幂等性
-
-幂等性意味着多次运行相同的操作与运行一次具有相同的效果。将 API 调用和其他写入放入 **任务** 中，并将这些任务设计为在再次运行时是安全的。
+### 幂等性幂等性意味着多次运行相同的操作与运行一次具有相同的效果。将 API 调用和其他写入放入 **任务** 中，并设计这些任务，确保它们再次运行时是安全的。
 
 恢复时，LangGraph 恢复已完成的**任务**结果。已启动但未完成的**任务**可能会再次运行，因此请在写入之前使用幂等键或检查现有结果。
 
@@ -229,7 +239,13 @@ const workflow = entrypoint(
 );
 ```
 
-使用 `"cat"` 等主题进行调用。跑步写完文章，然后在`interrupt`处暂停。暂停可以无限期地持续。恢复从入口点的开头开始。`writeEssay` 任务结果被恢复，而不是重新计算。
+> [卡][View example trace](https://smith.langchain.com/public/ed0a906e-13be-4009-8cc6-d4ef4a7e1ab2/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
+使用 `"cat"` 等主题进行调用。跑步写完文章，然后在`interrupt`处暂停。暂停可以无限期地持续。恢复从入口点的开头开始。
+
+`writeEssay` 任务结果被恢复，而不是重新计算。
 
 有关流、恢复和工具调用审核的信息，请参阅 [Interrupts](/oss/javascript/langgraph/interrupts)。
 
@@ -282,9 +298,7 @@ const workflow = entrypoint(
 >     return value;
 >   }
 > );
-> ```
-
-### 非确定性控制流
+> ```### 非确定性控制流
 
 将时间和随机性封装在任务中，以便恢复返回相同的值。
 
@@ -356,7 +370,9 @@ const workflow = entrypoint(
 > );
 > ```
 
-## 了解更多* [Deploy other frameworks](/langsmith/deploy-other-frameworks)
+## 了解更多
+
+* [Deploy other frameworks](/langsmith/deploy-other-frameworks)
 * [Graph API overview](/oss/javascript/langgraph/graph-api)
 * [Interrupts](/oss/javascript/langgraph/interrupts)
 * [Streaming](/oss/javascript/langgraph/streaming)

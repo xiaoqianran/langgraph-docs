@@ -6,13 +6,13 @@
 
 在 LangGraph 中配置每个节点的超时、重试、错误处理程序和恢复策略。
 
-当节点因缓慢的外部 API、瞬时网络错误或未处理的异常而发生故障时，LangGraph 为您提供三种可组合的响应机制：
+当节点因缓慢的外部 API、瞬态网络错误或未处理的异常而发生故障时，LangGraph 为您提供三种可组合的响应机制：
 
 * [**Retries**](#retries)：根据异常类型和退避设置自动重新运行失败的尝试
 * [**Timeouts**](#timeouts)：限制单次尝试可以运行的时间
 * [**Error handling**](#error-handling)：在所有重试次数耗尽后运行恢复函数
 
-使用[**⟦T27⟧**](#graph-defaults)为所有节点配置一次这些机制，而不是在每次`addNode`调用时重复它们。
+使用[**⟦T27⟧**](#graph-defaults)为所有节点配置一次这些机制，而不是在每个`addNode`调用时重复它们。
 
 它们以固定的顺序组成：当节点尝试引发任何异常（包括超时导致的[⟦T29⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/NodeTimeoutError)）时，重试策略决定是否重试。仅当重试次数耗尽后，错误处理程序才会运行。
 
@@ -59,9 +59,9 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
-### 默认行为重试是可选的。仅当节点配置了 `retryPolicy` 时，节点才会重试，无论是直接重试还是通过使用 [⟦T34⟧](#graph-defaults) 的图形默认值重试。一个空保单（`{}`）就足够了。如果没有策略，第一次失败就会结束尝试，并且 LangGraph 不会调用 `retryOn`。
+### 默认行为重试是可选的。仅当节点配置了 `retryPolicy` 时，节点才会重试，无论是直接重试还是通过使用 [⟦T34⟧](#graph-defaults) 的图形默认值重试。一个空保单（`{}`）就足够了。如果没有策略，第一次失败就会结束尝试，并且LangGraph不会调用`retryOn`。
 
-如果策略省略 `retryOn`，LangGraph 使用内置处理程序重试抛出的错误，但以下情况除外：
+如果策略省略 `retryOn`，则 LangGraph 使用内置处理程序重试抛出的错误，但以下情况除外：
 
 * 中止和取消错误：`error.name === "AbortError"`或`error.message`以`"Cancel"`或`"AbortError"`开头
 * `GraphValueError`，与 `error.name` 匹配
@@ -164,7 +164,7 @@ attempt 1:  node starts -> generate key K1 -> charge succeeds -> process dies be
 attempt 2:  node starts -> state has no key -> generate key K2 -> charge runs again
 ```
 
-该节点从未返回，因此`K1`从未被设置检查点。重试从上次提交的状态开始并生成不同的密钥。 **从已经持久的状态派生密钥**，或者将其保留在副作用之前完成的单独步骤中：
+该节点从未返回，因此`K1`从未被设置过检查点。重试从上次提交的状态开始并生成不同的密钥。 **从已经持久的状态派生密钥**，或者将其保留在副作用之前完成的单独步骤中：
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 async function chargeCustomer(state: typeof State.State) {
@@ -495,7 +495,7 @@ const graph = new StateGraph(State)
 
 > [!警告]
 >
-> 在节点内引发的`interrupt()` **不会**路由到错误处理程序。中断使用 `GraphBubbleUp` 机制来暂停人机循环工作流程的图形执行，绕过重试策略和错误处理程序。图表照常暂停。
+> 节点内部引发的 `interrupt()` **不会** 路由到错误处理程序。中断使用 `GraphBubbleUp` 机制来暂停人机循环工作流程的图形执行，绕过重试策略和错误处理程序。图表照常暂停。
 
 ### 子图失败
 
@@ -506,10 +506,10 @@ const graph = new StateGraph(State)
 重试和错误处理程序涵盖自动重试和耗尽后的补偿。节点逻辑中存在另外两种常见模式：|战略|谁修的|机制|
 | - | - | - |
 |瞬态错误 |系统|节点上的[Retry policy](#retries) |
-|重试后可恢复的故障 |开发商| [⟦T163⟧ / ⟦T164⟧](#error-handling)（传奇/补偿）|
+|重试后可恢复的故障 |开发商 | [⟦T163⟧ / ⟦T164⟧](#error-handling)（传奇/补偿）|
 | LLM-可恢复错误|法学硕士 |将错误存储在状态中并使用 [⟦T165⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/Command) | 路由回来
 |用户可修复的错误 |人类 |使用 [⟦T166⟧](/oss/javascript/langgraph/interrupts) 暂停 |
-|意外错误 |开发商|让异常冒泡并使运行失败 |
+|意外错误 |开发商 |让异常冒泡并使运行失败 |
 
 ### LLM 可恢复错误
 
@@ -576,6 +576,10 @@ const sendReply: GraphNode<typeof EmailAgentState> = async (state) => {
   return state;
 };
 ```
+
+> [卡] [View example trace](https://smith.langchain.com/public/2e16cd35-4e8d-4f33-a316-41a257c81e40/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 ## 图表默认值
 
@@ -661,7 +665,7 @@ const graph = new StateGraph(State)
 
 ### 适用性矩阵
 
-并非所有默认值都适用于所有节点类型。错误处理程序节点（通过`addNode(..., { errorHandler })`注册的节点）被排除在某些默认值之外，以防止不安全行为：| `setNodeDefaults`参数|适用于常规节点|适用于错误处理程序节点 |原因 |
+并非所有默认值都适用于所有节点类型。错误处理程序节点（通过`addNode(..., { errorHandler })`注册的节点）被排除在某些默认值之外，以防止不安全行为：| `setNodeDefaults`参数|适用于常规节点 |适用于错误处理程序节点 |原因 |
 | - | - | - | - |
 | `retryPolicy` | ✅ | ✅ |应对暂时性故障重试处理程序 |
 | `timeout` | ✅ | ✅ |卡住的处理程序应该像卡住的常规节点一样被取消 |
@@ -705,7 +709,7 @@ try {
 
 ### 语义
 
-Drain 是协作式的，在超级步骤之间运行，不会抢占已经在运行的工作：|场景 |行为 |
+Drain 是协作式的，在超级步骤之间运行，不会抢占已经在运行的工作：|场景|行为 |
 | - | - |
 |节点执行中期|运行至完成。 Drain 在下一个超级步骤中生效。 |
 |具有重试策略的节点当前正在重试 |重试循环运行至耗尽或成功。排水后生效。 |
@@ -771,6 +775,6 @@ try {
 
 ***
 
-[Connect these docs](/use-these-docs) 通过 MCP 发送给您选择的代理以获得实时解答。
+[Connect these docs](/use-these-docs) 通过 MCP 发送给您选择的代理以获得实时答案。
 
 [Edit this page on GitHub](https://github.com/langchain-ai/docs/edit/main/src/oss/langgraph/fault-tolerance.mdx) 或 [file an issue](https://github.com/langchain-ai/docs/issues/new/choose)。

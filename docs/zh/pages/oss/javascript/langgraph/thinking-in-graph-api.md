@@ -142,7 +142,7 @@ Example scenarios to handle:
 * 原始电子邮件和发件人信息（以后无法重建）
 * 分类结果（后面节点需要）
 * 搜索结果或工单上下文（重新获取成本高昂）
-* 回复草案（需要通过审核坚持）
+* 回复草稿（需继续审核）
 * 执行元数据（用于调试和恢复）
 
 ### 保持状态原始，按需格式化提示
@@ -193,12 +193,12 @@ type EmailClassification = z.infer<typeof EmailClassificationSchema>;
 |瞬时错误（网络问题、速率限制）|系统（自动）|节点上的重试策略 |通常重试即可解决的临时故障 |
 | LLM 可恢复错误（工具故障、解析问题）|法学硕士 |将错误存储在状态中并返回 |该模型可以根据更多背景进行调整 |
 |用户可修复的错误（信息缺失、说明不明确）|人类 |按 `interrupt()` 暂停 |需要用户输入才能继续 |
-|重试后可恢复的故障 |开发商| `error_handler` (Python) / `errorHandler` (TypeScript) |重试耗尽后运行补偿分支 |
-|意外错误 |开发商|运行失败 |需要代码修复的错误 |
+|重试后可恢复的故障 |开发商 | `error_handler` (Python) / `errorHandler` (TypeScript) |重试耗尽后运行补偿分支 |
+|意外错误 |开发商 |运行失败 |需要代码修复的错误 |
 
 有关重试策略、超时、补偿处理程序、LLM 可恢复循环、何时让错误冒泡以及图范围默认值，请参阅[Fault tolerance](/oss/javascript/langgraph/fault-tolerance#recovery-strategies)。
 
-对于本示例，当您添加可能发生暂时性故障的节点时，请附加重试策略：
+对于此示例，当您添加可能发生暂时性故障的节点时，请附加重试策略：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 workflow.addNode("searchDocumentation", searchDocumentation, {
@@ -206,7 +206,11 @@ workflow.addNode("searchDocumentation", searchDocumentation, {
 });
 ```
 
-### 实现电子邮件代理节点将每个工作单元变成一个节点。每个节点读取共享状态，执行一项工作，然后返回更新。当下一步取决于结果时，返回包含更新和目的地的`Command`。人工审查仍然是一个节点：它在函数内部调用`interrupt()`，而不是单独的图元。
+> [卡][View example trace](https://smith.langchain.com/public/02b01bdb-2912-418b-b4cc-486ee11e4fba/r)
+>
+> 为此示例打开公共 LangSmith 运行。### 实现电子邮件代理节点
+
+将每个工作单元变成一个节点。每个节点读取共享状态，执行一项工作，然后返回更新。当下一步取决于结果时，返回包含更新和目的地的`Command`。人工审查仍然是一个节点：它在函数内部调用`interrupt()`，而不是单独的图元。
 
 下面的存根显示了电子邮件代理的签名、状态更新和路由。将占位符主体替换为您真正的 LLM 调用和 API 集成。将这些节点放入与步骤 3 中的状态相同的文件中。
 
@@ -330,6 +334,10 @@ const sendReply: GraphNode<typeof EmailAgentState> = async (state) => {
 };
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/68242259-2176-4c91-9df2-e267ce9c1675/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 您现在拥有节点功能。接下来，将它们连接到编译的图中。
 
 ## 步骤 5：将其连接在一起
@@ -367,9 +375,9 @@ const app = new StateGraph(EmailAgentState)
   .compile({ checkpointer });
 ```
 
-当 TypeScript 节点返回 `Command` 时，将 `ends` 传递给 `addNode`，以便 LangGraph 知道有效的目的地。
+当 TypeScript 节点返回 `Command` 时，将 `ends` 传递给 `addNode`，以便 LangGraph 知道有效的目的地。### 试试你的代理
 
-### 试试你的代理编译图表后，使用示例电子邮件调用它。使用上面的占位符分类器，这条紧急计费消息被视为高度紧急，因此运行起草回复，点击`interrupt()`，然后您可以练习恢复。对于第一次调用和恢复调用使用相同的`thread_id`。
+编译图表后，使用示例电子邮件调用它。使用上面的占位符分类器，这条紧急计费消息被视为高度紧急，因此运行起草回复，点击`interrupt()`，然后您可以练习恢复。对于第一次调用和恢复调用使用相同的`thread_id`。
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { Command } from "@langchain/langgraph";
@@ -416,11 +424,11 @@ await app.invoke(
 
 > [卡][Nodes are functions](#step-4-build-your-nodes)
 >
-> 它们获取状态、工作并返回更新。当他们路由时，他们会返回更新和下一个目的地以及`Command`。
-
-> [卡][Errors are part of the flow](#handle-errors-appropriately)
+> 它们获取状态、工作并返回更新。当他们路由时，他们会返回更新和下一个目的地以及`Command`。> [卡][Errors are part of the flow](#handle-errors-appropriately)
 >
-> 瞬时故障会获取节点重试策略，用户可修复的问题会因 `interrupt()` 暂停，意外错误会导致运行失败。> [卡][Human input is first-class](/oss/javascript/langgraph/interrupts)
+> 瞬时故障获取节点重试策略，用户可修复的问题会因 `interrupt()` 暂停，并且意外错误会导致运行失败。
+
+> [卡][Human input is first-class](/oss/javascript/langgraph/interrupts)
 >
 > `interrupt()` 暂停执行并保存状态。恢复时，节点从头开始重新运行，因此请在 `interrupt()` 幂等之前保持工作。
 
@@ -434,12 +442,12 @@ await app.invoke(
 
 **节点**边界处的LangGraph检查点。当运行在中断或失败后恢复时，它将从执行停止的节点的开头重新启动。较小的节点意味着更频繁的检查点和更少的重复工作。
 
-为什么此细分适合电子邮件代理：
-
-* **外部服务的隔离：** 文档搜索和错误跟踪是单独的节点，因此重试的范围仅限于这些 API 调用。
+为什么此细分适合电子邮件代理：* **外部服务的隔离：** 文档搜索和错误跟踪是单独的节点，因此重试的范围仅限于这些 API 调用。
 * **可见性：** 分类是它自己的节点，因此您可以在下一步操作之前检查结构化结果。
 * **不同的失败模式：** LLM 调用、查找和电子邮件发送获得不同的重试策略。
-* **测试：** 较小的节点更容易进行单元测试和重用。将`Read Email`和`Classify Intent`合并到一个节点是有效的。你会失去它们之间的一个检查点，并在失败时重复这两个检查点。对于大多数代理来说，单独节点的可观察性优势是值得的。
+* **测试：** 较小的节点更容易进行单元测试和重用。
+
+将`Read Email`和`Classify Intent`合并到一个节点是有效的。你会失去它们之间的一个检查点，并在失败时重复这两个检查点。对于大多数代理来说，单独节点的可观察性优势是值得的。
 
 缓存搜索结果是节点函数内的应用程序级选择。 LangGraph 没有为此规定缓存 API。更多节点并不一定意味着运行速度更慢：默认情况下，检查点在后台写入（[async durability mode](/oss/javascript/langgraph/checkpointers#durability-modes)）。
 
@@ -457,9 +465,7 @@ await app.invoke(
 
 > [卡][Control flow](/oss/javascript/langgraph/graph-api-control-flow)
 >
-> 序列、分支、循环和递归限制
-
-> [卡][Send and Command](/oss/javascript/langgraph/graph-api-send-command)
+> 序列、分支、循环和递归限制> [卡][Send and Command](/oss/javascript/langgraph/graph-api-send-command)
 >
 > 一步完成映射减少扇出和更新及布线
 
@@ -481,7 +487,9 @@ await app.invoke(
 
 > [卡][Subgraphs](/oss/javascript/langgraph/use-subgraphs)
 >
-> 用于复杂多步骤操作的嵌套图> [卡][Streaming](/oss/javascript/langgraph/streaming)
+> 用于复杂多步骤操作的嵌套图
+
+> [卡][Streaming](/oss/javascript/langgraph/streaming)
 >
 > 为用户实时更新进度
 

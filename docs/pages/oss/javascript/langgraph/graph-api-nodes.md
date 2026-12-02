@@ -53,6 +53,10 @@ console.log(await graph.invoke({}, { context: { myRuntimeValue: "a" } }));  // [
 console.log(await graph.invoke({}, { context: { myRuntimeValue: "b" } }));  // [!code highlight]
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/3749ae7c-304a-46ea-91d5-7fbbfde59b32/r)
+>
+> Open a public LangSmith run for this example.
+
 ```
 { myStateValue: 1 }
 { myStateValue: 2 }
@@ -192,6 +196,10 @@ const builder = new StateGraph(State)
   .addNode("nodeName", nodeFunction, { retryPolicy: {} });
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/c93adddb-1905-423c-8ece-a4d8d81c7acc/r)
+>
+> Open a public LangSmith run for this example.
+
 Retries are opt-in: without a `retryPolicy`, the first failure ends the attempt. If the policy omits `retryOn`, LangGraph retries thrown errors except:
 
 * Abort and cancellation errors (`error.name === "AbortError"`, or `error.message` starts with `"Cancel"` or `"AbortError"`)
@@ -311,6 +319,10 @@ try {
 }
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/8f44aa01-0217-4704-8468-950e1dd13a24/r)
+>
+> Open a public LangSmith run for this example.
+
 When a node exceeds its timeout, LangGraph raises [`NodeTimeoutError`](https://reference.langchain.com/javascript/langchain-langgraph/index/NodeTimeoutError), clears writes from the failed attempt, and lets the retry policy decide whether to retry. The timeout applies to each attempt independently.
 
 See [Fault tolerance](/oss/javascript/langgraph/fault-tolerance#timeouts) for the full timeout lifecycle, idle-timeout refresh sources, and heartbeats.
@@ -367,6 +379,10 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/b4e821f0-0314-49df-9a6b-1569c96d0508/r)
+>
+> Open a public LangSmith run for this example.
+
 See [Fault tolerance](/oss/javascript/langgraph/fault-tolerance#error-handling) for compensation patterns and `Command` routing.
 
 ## Set graph-wide node defaults
@@ -391,6 +407,10 @@ const graph = new StateGraph(State)
   .addEdge(START, "a")
   .compile();
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/7feba350-fa94-4333-9786-6d15e799edc5/r)
+>
+> Open a public LangSmith run for this example.
 
 `retryPolicy` and `timeout` defaults apply to every node, including error-handler nodes. `cachePolicy` and `errorHandler` defaults apply only to regular nodes. Handlers never catch themselves, and caching a handler result is unsafe. Defaults are not inherited by subgraphs.
 
@@ -435,6 +455,10 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/51c85a91-53c2-4418-899d-778a46279d5e/r)
+>
+> Open a public LangSmith run for this example.
+
 #### Adjust behavior based on retry state
 
 When a node has a retry policy, use `executionInfo` to inspect the current attempt number and switch to a fallback after the first attempt fails:
@@ -462,6 +486,10 @@ const graph = new StateGraph(State)
   .addEdge("my_node", END)
   .compile();
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/18c998fe-c963-41a7-bf8d-e65bf0af1bc3/r)
+>
+> Open a public LangSmith run for this example.
 
 `executionInfo` is set once the node task is prepared. Even without a retry policy, `nodeAttempt` defaults to `1`, and `nodeFirstAttemptTime` is set when the node starts executing.
 
@@ -500,6 +528,10 @@ const graph = new StateGraph(State)
   .addEdge("my_node", END)
   .compile();
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/eb3027a7-aa08-4fb2-9dc6-96bcf052cb47/r)
+>
+> Open a public LangSmith run for this example.
 
 `serverInfo` is `undefined` when the graph is not running on Agent Server.
 
@@ -581,6 +613,10 @@ await graph.invoke({ x: 5 }, { streamMode: "updates" });  // [!code highlight]
 await graph.invoke({ x: 5 }, { streamMode: "updates" });  // [!code highlight]
 // [{"expensive_node": {"result": 10}, "__metadata__": {"cached": true}}]
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/d21cff58-78d7-4c92-8de3-f4cd2cc376e5/r)
+>
+> Open a public LangSmith run for this example.
 
 You can also set `cachePolicy` (and other node options) once for the graph with `setNodeDefaults`. See [Set graph-wide node defaults](#set-graph-wide-node-defaults).
 

@@ -405,7 +405,7 @@ class Sections(BaseModel):
 planner = llm.with_structured_output(Sections)
 ```
 
-### 在LangGraph中创建工人Orchestrator-worker 工作流程很常见，LangGraph 内置了对它们的支持。 `Send` API 允许您动态创建工作节点并向它们发送特定输入。每个工作人员都有自己的状态，所有工作人员输出都写入编排器图可访问的共享状态键。这使协调器可以访问所有工作输出，并允许将它们合成为最终输出。下面的示例迭代部分列表，并使用 `Send` API 将部分发送给每个工作人员。
+### 在LangGraph中创建工人Orchestrator-worker 工作流程很常见，LangGraph 内置了对它们的支持。 `Send` API 允许您动态创建工作节点并向它们发送特定输入。每个工作人员都有自己的状态，所有工作人员输出都写入编排器图可访问的共享状态键。这使协调器可以访问所有工作人员输出，并允许将它们合成为最终输出。下面的示例迭代部分列表，并使用 `Send` API 将部分发送给每个工作人员。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.types import Send
@@ -832,7 +832,7 @@ result = graph.invoke(
 )
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/b6a9bdb0-7f6c-44ed-b11e-af804484b5e1/r)
+> [卡][View example trace](https://smith.langchain.com/public/672b17e6-4748-4161-b23d-a478efbd6d6e/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 

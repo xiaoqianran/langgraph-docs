@@ -29,6 +29,11 @@ class State(TypedDict):
 
 This state tracks a list of [message](/oss/python/langchain/messages) objects and an extra integer field. There is no reducer yet, so a node that updates `messages` must return the full list.
 
+With a checkpointer, state fields persist across runs on the same thread by default. Annotate a field with a channel type from `langgraph.channels` when you need a different lifetime:
+
+* `Annotated[str, UntrackedValue]` keeps the value across steps in the current run but is never checkpointed. Recreate it when resuming from a checkpoint.
+* `Annotated[str, EphemeralValue]` keeps the value for the next step, then clears it if that step does not write the field. This clearing happens with or without a checkpointer. A checkpoint can still store and restore the value while it is present.
+
 ## Update state
 
 Build a graph with a single [node](/oss/python/langgraph/graph-api#nodes). The node is a Python function that reads graph state and returns updates. The first argument is always the state:
@@ -507,7 +512,7 @@ graph.invoke({"user_input": "My"})
 # {'graph_output': 'My name is Lance'}
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/370fbbfd-be69-4403-8123-716a0c2c9be6/r)
+> [card] [View example trace](https://smith.langchain.com/public/062f4bae-f835-464d-9326-4e8ea662d62b/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -523,7 +528,7 @@ for snapshot in stream.values:
 # {'foo': 'My name', 'user_input': 'My', 'graph_output': 'My name is Lance', 'bar': 'My name is'}
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/7d0325bb-3a2a-425f-a551-a636b297d0fb/r)
+> [card] [View example trace](https://smith.langchain.com/public/bc695f27-6b08-4227-9449-9b3c21e2ff9a/r)
 >
 > Open a public LangSmith run for this example.
 

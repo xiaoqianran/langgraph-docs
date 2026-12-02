@@ -71,7 +71,7 @@ print(result.interrupts)
 resumed = graph.invoke(Command(resume=True), config=config, version="v2")
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/cd7406ad-294e-4d98-b0ae-d9ed7930e117/r)
+> [card] [View example trace](https://smith.langchain.com/public/d852b0de-f1f3-413e-a644-951b363c14a3/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -195,7 +195,7 @@ while True:
     stream_input = Command(resume=user_response)
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/acab7c09-a2a5-46f3-96fb-15bd36c8df80/r)
+> [card] [View example trace](https://smith.langchain.com/public/2989c7ee-e76f-420f-90a6-1aa416a13a69/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -263,7 +263,7 @@ print("Final state:", resumed.output)
 # Final state: {'vals': ['a:answer for question_a', 'b:answer for question_b']}
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/abe5fd52-e2d3-41fc-ab1d-c812bc885c3e/r)
+> [card] [View example trace](https://smith.langchain.com/public/f3b6dc4a-40f2-4f55-9edd-d8209f641ad8/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -361,7 +361,7 @@ graph.stream_events(Command(resume=False), config=config, version="v3").output
 > print(resumed.output["status"])
 > ```
 >
-> > [card] [View example trace](https://smith.langchain.com/public/125fbf83-2cf8-4dc7-a148-94f39bc31b8a/r)
+> > [card] [View example trace](https://smith.langchain.com/public/8c291315-dc32-4b0b-b8a0-478fd91595bb/r)
 > >
 > > Open a public LangSmith run for this example.
 
@@ -442,7 +442,7 @@ graph.stream_events(
 > print(final_state.output["generated_text"])  # -> "Improved draft after review"
 > ```
 >
-> > [card] [View example trace](https://smith.langchain.com/public/0698f1a4-d39f-459b-be4c-1d189f830d06/r)
+> > [card] [View example trace](https://smith.langchain.com/public/064614fb-e203-4435-b1e4-46cd11db898b/r)
 > >
 > > Open a public LangSmith run for this example.
 

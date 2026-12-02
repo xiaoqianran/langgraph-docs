@@ -400,7 +400,7 @@ type SectionsSchema = {
 const planner = llm.withStructuredOutput(sectionsSchema);
 ```
 
-### 在LangGraph中创建工人Orchestrator-worker 工作流程很常见，LangGraph 内置了对它们的支持。 `Send` API 允许您动态创建工作节点并向它们发送特定输入。每个工作人员都有自己的状态，所有工作人员输出都写入编排器图可访问的共享状态键。这使协调器可以访问所有工作输出，并允许将它们合成为最终输出。下面的示例迭代部分列表，并使用 `Send` API 将部分发送给每个工作人员。
+### 在LangGraph中创建工人Orchestrator-worker 工作流程很常见，LangGraph 内置了对它们的支持。 `Send` API 允许您动态创建工作节点并向它们发送特定输入。每个工作人员都有自己的状态，所有工作人员输出都写入编排器图可访问的共享状态键。这使协调器可以访问所有工作人员输出，并允许将它们合成为最终输出。下面的示例迭代部分列表，并使用 `Send` API 将部分发送给每个工作人员。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { StateGraph, StateSchema, ReducedValue, GraphNode, Send } from "@langchain/langgraph";
@@ -750,7 +750,7 @@ const toolNode = new ToolNode([search, calculator]);
 
 > [!注意]
 >
-> 工具只能访问传递给`ToolNode` 的状态值。当
+> 工具只能访问传递给`ToolNode`的状态值。当
 > `ToolNode`直接添加为`StateGraph`节点，输入为当前
 > 图形状态。如果您从另一个节点手动调用 `ToolNode`，请传递
 > 当工具需要自定义状态字段时的完整状态。例如`tool_node.invoke(state)`
@@ -828,7 +828,7 @@ const result = await graph.invoke(
 );
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/02f51418-8d32-4340-8c49-2194880ca59d/r)
+> [卡][View example trace](https://smith.langchain.com/public/bd64ee5b-f1ed-4ea2-b3a2-eae9f9e691f5/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 

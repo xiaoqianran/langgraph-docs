@@ -358,6 +358,10 @@ const lookupUserInfo = tool(
 );
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/e2d8acca-ba0c-4c2f-8ee0-5965be9e110b/r)
+>
+> Open a public LangSmith run for this example.
+
 > [!WARNING]
 >
 > When returning [`Command`](https://reference.langchain.com/javascript/langchain-langgraph/index/Command) from a tool, include `messages` (or whichever state key holds the message history) in `Command.update`, and that list must contain a `ToolMessage`. LLM providers require an AI message with tool calls to be followed by tool result messages.

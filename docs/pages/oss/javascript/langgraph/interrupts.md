@@ -191,7 +191,7 @@ while (true) {
 }
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/2818dd63-f00f-459c-89de-f0a12e750ed1/r)
+> [card] [View example trace](https://smith.langchain.com/public/bf8692b2-5bcf-4e0f-adf6-6676095347b0/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -621,7 +621,7 @@ const getAgeNode: typeof State.Node = (state) => {
 // );
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/d4bdea8c-04d3-499b-af7c-14d35c5e9ee3/r)
+> [card] [View example trace](https://smith.langchain.com/public/8ad4ca81-0b27-4418-bd87-9a7806093f52/r)
 >
 > Open a public LangSmith run for this example.
 

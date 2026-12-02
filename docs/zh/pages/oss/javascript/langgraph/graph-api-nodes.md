@@ -55,12 +55,16 @@ console.log(await graph.invoke({}, { context: { myRuntimeValue: "a" } }));  // [
 console.log(await graph.invoke({}, { context: { myRuntimeValue: "b" } }));  // [!code highlight]
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/3749ae7c-304a-46ea-91d5-7fbbfde59b32/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 ```
 { myStateValue: 1 }
 { myStateValue: 2 }
 ```
 
-> [accordion] 扩展示例：在运行时指定LLM
+> [accordion] 扩展示例：在运行时指定 LLM
 >
 > 在调用时选择OpenAI 或Anthropic。这些示例调用实时提供程序并需要 API 密钥。
 >
@@ -192,6 +196,10 @@ const builder = new StateGraph(State)
   .addNode("nodeName", nodeFunction, { retryPolicy: {} });
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/c93adddb-1905-423c-8ece-a4d8d81c7acc/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 重试是可选的：如果没有`retryPolicy`，第一次失败就会结束尝试。如果策略忽略 `retryOn`，LangGraph 会重试抛出的错误，但以下情况除外：
 
 * 中止和取消错误（`error.name === "AbortError"`或`error.message`以`"Cancel"`或`"AbortError"`开头）
@@ -200,9 +208,7 @@ const builder = new StateGraph(State)
 * 状态为 400、401、402、403、404、405、406、407 或 409 的 HTTP 客户端错误
 * OpenAI 式配额错误 (`error.error?.code === "insufficient_quota"`)
 
-有关完整的默认列表和参数，请参阅[Fault tolerance](/oss/javascript/langgraph/fault-tolerance#retries)。
-
-> [accordion]扩展示例：自定义重试策略
+有关完整的默认列表和参数，请参阅[Fault tolerance](/oss/javascript/langgraph/fault-tolerance#retries)。> [accordion]扩展示例：自定义重试策略
 >
 > 这些片段展示了如何附加不同的重试策略。他们不创建数据库表或调用图形。
 >
@@ -268,7 +274,9 @@ const builder = new StateGraph(State)
 > const graph = workflow.compile();
 > ```
 
-## 设置节点超时> [!注意]
+## 设置节点超时
+
+> [!注意]
 >
 > 需要 `@langchain/langgraph` v1.4.0 或更高版本。
 
@@ -308,6 +316,10 @@ try {
   }
 }
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/8f44aa01-0217-4704-8468-950e1dd13a24/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 当节点超过超时时，LangGraph引发[⟦T33⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/NodeTimeoutError)，清除失败尝试中的写入，并让重试策略决定是否重试。超时独立地应用于每次尝试。
 
@@ -365,7 +377,9 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
-请参阅[Fault tolerance](/oss/javascript/langgraph/fault-tolerance#error-handling)了解补偿模式和`Command`布线。
+> [卡][View example trace](https://smith.langchain.com/public/b4e821f0-0314-49df-9a6b-1569c96d0508/r)
+>
+> 为此示例打开公共 LangSmith 运行。请参阅[Fault tolerance](/oss/javascript/langgraph/fault-tolerance#error-handling)了解补偿模式和`Command`布线。
 
 ## 设置图范围节点默认值
 
@@ -388,15 +402,19 @@ const graph = new StateGraph(State)
   .addNode("b", nodeB, { retryPolicy: { maxAttempts: 5 } }) // overrides default
   .addEdge(START, "a")
   .compile();
-````retryPolicy` 和 `timeout` 默认值适用于每个节点，包括错误处理程序节点。 `cachePolicy` 和 `errorHandler` 默认值仅适用于常规节点。处理程序永远不会捕获自己，并且缓存处理程序结果是不安全的。子图不会继承默认值。
+```
+
+> [卡][View example trace](https://smith.langchain.com/public/7feba350-fa94-4333-9786-6d15e799edc5/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
+`retryPolicy` 和 `timeout` 默认值适用于每个节点，包括错误处理程序节点。 `cachePolicy` 和 `errorHandler` 默认值仅适用于常规节点。处理程序永远不会捕获自己，并且缓存处理程序结果是不安全的。子图不会继承默认值。
 
 有关完整的优先级规则和适用性表，请参阅[Fault tolerance](/oss/javascript/langgraph/fault-tolerance#graph-defaults)。
 
 ## 访问节点内的执行信息
 
-通过节点的第二个参数 (`LangGraphRunnableConfig`) 上的`config.executionInfo` 访问执行身份和重试信息。这会显示线程、运行和检查点标识符以及重试状态。
-
-|属性|类型 |描述 |
+通过节点的第二个参数 (`LangGraphRunnableConfig`) 上的`config.executionInfo` 访问执行身份和重试信息。这会显示线程、运行和检查点标识符以及重试状态。|属性 |类型 |描述 |
 | - | - | - |
 | `threadId` | `string \| undefined` |当前执行的线程 ID。 |
 | `runId` | `string \| undefined` |当前执行的运行 ID。 |
@@ -429,9 +447,15 @@ const graph = new StateGraph(State)
   .addEdge(START, "my_node")
   .addEdge("my_node", END)
   .compile();
-```#### 根据重试状态调整行为
+```
 
-当节点有重试策略时，使用`executionInfo`检查当前的尝试次数，并在第一次尝试失败后切换到回退：
+> [卡][View example trace](https://smith.langchain.com/public/51c85a91-53c2-4418-899d-778a46279d5e/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
+#### 根据重试状态调整行为
+
+当节点有重试策略时，使用 `executionInfo` 检查当前的尝试次数，并在第一次尝试失败后切换到回退：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { StateGraph, StateSchema, GraphNode, START, END } from "@langchain/langgraph";
@@ -457,13 +481,15 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/18c998fe-c963-41a7-bf8d-e65bf0af1bc3/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 `executionInfo` 在节点任务准备好后设置。即使没有重试策略，`nodeAttempt`默认为`1`，并且`nodeFirstAttemptTime`在节点开始执行时设置。
 
-## 访问节点内的服务器信息
+## 访问节点内的服务器信息当您的图表在LangSmith代理服务器上运行时，您可以通过`config.serverInfo`访问特定于服务器的元数据。
 
-当您的图表在LangSmith代理服务器上运行时，您可以通过`config.serverInfo`访问特定于服务器的元数据。
-
-|属性|类型 |描述 |
+|属性 |类型 |描述 |
 | - | - | - |
 | `assistantId` | `string` |当前部署的助手 ID。 |
 | `graphId` | `string` |当前部署的图形 ID。 |
@@ -494,6 +520,10 @@ const graph = new StateGraph(State)
   .addEdge("my_node", END)
   .compile();
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/eb3027a7-aa08-4fb2-9dc6-96bcf052cb47/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 当图表未在代理服务器上运行时，`serverInfo` 为`undefined`。
 
@@ -528,7 +558,9 @@ const myNode = async (
 |物业 |类型 |描述 |
 | - | - | - |
 | `control.drainRequested` | `boolean` | `true` 如果本次运行已请求排水。 |
-| `control.drainReason` | `string \| undefined` |传递给 `requestDrain` 的原因字符串（如果有）。 |> [!注意]
+| `control.drainReason` | `string \| undefined` |传递给 `requestDrain` 的原因字符串（如果有）。 |
+
+> [!注意]
 >
 > 请参阅 [Graceful shutdown](/oss/javascript/langgraph/fault-tolerance#graceful-shutdown) 了解完整的 `RunControl` API。
 
@@ -536,9 +568,7 @@ const myNode = async (
 
 当步骤成本高昂并且您希望对同一输入重用结果时，请使用节点缓存。
 
-要启用缓存：
-
-1. 编译图时传递一个缓存（例如`InMemoryCache`）。 `SqliteCache` 也可以在 Python 中使用。
+要启用缓存：1. 编译图时传递一个缓存（例如`InMemoryCache`）。 `SqliteCache` 也可以在 Python 中使用。
 2. 在节点上附加[⟦T95⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/CachePolicy)。
 
 [⟦T96⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/CachePolicy)选项：
@@ -573,6 +603,10 @@ await graph.invoke({ x: 5 }, { streamMode: "updates" });  // [!code highlight]
 await graph.invoke({ x: 5 }, { streamMode: "updates" });  // [!code highlight]
 // [{"expensive_node": {"result": 10}, "__metadata__": {"cached": true}}]
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/d21cff58-78d7-4c92-8de3-f4cd2cc376e5/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 您还可以使用 `setNodeDefaults` 为图形设置一次 `cachePolicy` （和其他节点选项）。参见[Set graph-wide node defaults](#set-graph-wide-node-defaults)。
 

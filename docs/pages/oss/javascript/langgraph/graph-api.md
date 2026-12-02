@@ -58,6 +58,10 @@ await graph.invoke({ text: "" });
 // { text: 'a' }
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/60fd9269-e7f3-4eb4-aa3e-fabf62f7e851/r)
+>
+> Open a public LangSmith run for this example.
+
 ## State
 
 State is the shared data that nodes read and update. LangGraph stores that data in **channels**: named slots in the state schema (the keys of your state object). Each channel holds a value and defines how updates merge into it. Most channels use last-write-wins. Channels with a [reducer](#reducers) combine values instead, for example by appending to a list.
@@ -99,6 +103,10 @@ const AgentState = new StateSchema({
   tempCache: new UntrackedValue(z.record(z.string(), z.unknown())),
 });
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/674333e5-6833-46ef-8c93-d4252c8885fd/r)
+>
+> Open a public LangSmith run for this example.
 
 ### Schema
 
@@ -149,7 +157,7 @@ const State = new StateSchema({
 });
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/0eeebb28-e5e3-4fbd-b760-257fdd6bf8b4/r)
+> [card] [View example trace](https://smith.langchain.com/public/56d8d23f-558f-4835-8816-bffd092bb275/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -184,6 +192,10 @@ const State = new StateSchema({
 });
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/957e66bb-48e0-4762-ba06-95b0c0334bf0/r)
+>
+> Open a public LangSmith run for this example.
+
 Here `foo` overwrites. `bar` concatenates. From `{ foo: 1, bar: ["hi"] }`, an update of `{ bar: ["bye"] }` becomes `{ foo: 1, bar: ["hi", "bye"] }`.
 
 #### Overwrite
@@ -208,6 +220,10 @@ const State = new StateSchema({
   tempCache: new UntrackedValue(z.record(z.string(), z.unknown()), { guard: false }),
 });
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/c02a915e-6413-40e6-b151-fd6067ab6b7e/r)
+>
+> Open a public LangSmith run for this example.
 
 With `guard: true` (default), multiple writes in one step raise an error. With `guard: false`, the last write wins. Do not use `UntrackedValue` for data you need across interrupts or time travel.
 
@@ -243,6 +259,10 @@ const State = new StateSchema({
   documents: z.array(z.string()),
 });
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/6fc88599-159d-47f9-a6ae-ca0c94e13d6c/r)
+>
+> Open a public LangSmith run for this example.
 
 #### Serialization
 
@@ -284,6 +304,10 @@ const myNode: GraphNode<typeof State> = (state, config) => {
 
 const builder = new StateGraph(State).addNode("myNode", myNode);
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/bf5b00c9-c8ac-4c66-8a5f-acd719a96ed0/r)
+>
+> Open a public LangSmith run for this example.
 
 Behind the scenes, LangGraph wraps functions as [`RunnableLambda`](https://reference.langchain.com/javascript/langchain-core/runnables/RunnableLambda) so they gain batching, async support, and [tracing](/langsmith/observability).
 
@@ -434,6 +458,10 @@ graph.addConditionalEdges("nodeA", (state) => {
 });
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/c3d910f7-416a-42f5-ae26-98ac565a1c78/r)
+>
+> Open a public LangSmith run for this example.
+
 For a full map-reduce example, see [Use Send for map-reduce](/oss/javascript/langgraph/graph-api-send-command#use-send-for-map-reduce).
 
 ## `Command`
@@ -476,6 +504,10 @@ graph.addNode("myNode", (state) => {
 });
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/8b138b95-4b08-4950-9290-e31c61c4a2f7/r)
+>
+> Open a public LangSmith run for this example.
+
 When you use `Command`, pass `ends` to `addNode` so LangGraph knows the valid destinations.
 
 Use `Command` when you need both an update and a route. For routing alone, prefer [conditional edges](#conditional-edges).
@@ -502,6 +534,10 @@ const myNode = (state: State): Command => {
 };
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/f51d73eb-17c9-4b1d-ad0f-bb9dcc8b5def/r)
+>
+> Open a public LangSmith run for this example.
+
 When you update a parent key that the subgraph also uses, define a [reducer](#reducers) for that key in the parent. See [Navigate to a node in a parent graph](/oss/javascript/langgraph/graph-api-send-command#navigate-to-a-node-in-a-parent-graph).
 
 ### Input to `invoke` or `stream`
@@ -525,6 +561,10 @@ Use `new Command({ resume: ... })` after an [interrupt](/oss/javascript/langgrap
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 await graph.invoke(new Command({ resume: "yes" }), config);
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/80fd468f-e7d5-465f-b6e5-e197d087e0b9/r)
+>
+> Open a public LangSmith run for this example.
 
 See [Interrupts](/oss/javascript/langgraph/interrupts) for full patterns.
 
@@ -584,6 +624,10 @@ const graph = new StateGraph(State, ContextSchema)
 const inputs = { input: "hi" };
 await graph.invoke(inputs, { context: { llm: "anthropic" } });
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/26431aa4-f211-4986-b12c-a4c1cb31b054/r)
+>
+> Open a public LangSmith run for this example.
 
 See [Add runtime configuration](/oss/javascript/langgraph/graph-api-nodes#add-runtime-configuration).
 

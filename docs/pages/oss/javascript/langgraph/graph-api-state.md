@@ -233,7 +233,7 @@ const State = new StateSchema({
 // state.errors is still ["bad sql"]; the empty array is merged in, not cleared
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/4eafb2c7-d0bc-431c-9616-3efc73a43a46/r)
+> [card] [View example trace](https://smith.langchain.com/public/4bb59c07-1d05-4467-b5bb-d8fa0c1e9a53/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -253,7 +253,7 @@ const State = new StateSchema({
 // node can now clear the field with { errors: [] }
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/9a3650c7-8f46-4cb6-b05c-120ca7009ca7/r)
+> [card] [View example trace](https://smith.langchain.com/public/918cd6b4-8e97-4abb-b36b-ac42e7a91b6a/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -329,6 +329,10 @@ const result = await graph.invoke({ messages: ["initial"] });
 console.log(result.messages);
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/8a37614a-74da-4b07-908e-5027997a002d/r)
+>
+> Open a public LangSmith run for this example.
+
 ```
 ["replacement message"]
 ```
@@ -340,6 +344,10 @@ const replaceMessages = () => {
   return { messages: { __overwrite__: ["replacement message"] } };
 };
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/bae3e167-ba20-497d-a01c-7a9a634a11ad/r)
+>
+> Open a public LangSmith run for this example.
 
 > [!WARNING]
 >
@@ -393,6 +401,10 @@ const graph = new StateGraph({
 // Invoke the graph with an input and print the result
 console.log(await graph.invoke({ question: "hi" }));
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/f748f4b6-828d-4442-8faf-cdd41c61b4fc/r)
+>
+> Open a public LangSmith run for this example.
 
 ```
 { answer: 'bye' }
@@ -463,6 +475,10 @@ const response = await graph.invoke({ a: "set at start" });
 
 console.log(`\nOutput of graph invocation: ${JSON.stringify(response)}`);
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/daf6550e-3f82-4165-b278-ecf1c00a5b96/r)
+>
+> Open a public LangSmith run for this example.
 
 ```
 Entered node 'node1':
@@ -540,7 +556,7 @@ await graph.invoke({ userInput: "My" });
 // { graphOutput: 'My name is Lance' }
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/9e51e055-c781-40e7-9c11-ab0529e5a028/r)
+> [card] [View example trace](https://smith.langchain.com/public/bd4bad8d-eb13-4e80-953a-9378d4f543de/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -602,7 +618,7 @@ for await (const snapshot of stream.values) {
 // { foo: 'My name', userInput: 'My', graphOutput: 'My name is Lance', bar: 'My name is' }
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/bdecebeb-78fe-4831-ac5d-3bae88b8ddf6/r)
+> [card] [View example trace](https://smith.langchain.com/public/69810763-36e8-4a96-b5ce-47601b80e14d/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -617,6 +633,10 @@ for await (const snapshot of await graph.stream(
 }
 // { graphOutput: 'My name is Lance' }
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/153a017f-755f-4c66-b5c8-eced859d27e3/r)
+>
+> Open a public LangSmith run for this example.
 
 If you only need the channels a node produced in each step (not the full accumulated state), use `streamMode: "updates"` instead. See [Streaming](/oss/javascript/langgraph/streaming).
 
@@ -662,6 +682,10 @@ const workflow = new StateGraph<WorkflowState>({
   },
 });
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/9a2b7576-77e9-490b-8de4-469dc8fb4822/r)
+>
+> Open a public LangSmith run for this example.
 
 **Using channel classes directly:**
 
@@ -718,6 +742,10 @@ const State = Annotation.Root({
 const graph = new StateGraph(State);
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/49973501-4cc2-484e-a7e5-3fa46583e703/r)
+>
+> Open a public LangSmith run for this example.
+
 ### Zod objects with Zod v3
 
 When using Zod v3, you can define state with plain `z.object()` schemas. LangGraph extends Zod v3 with a `.langgraph` plugin that provides `.reducer()` and `.metadata()` methods:
@@ -746,6 +774,10 @@ const State = z.object({
 
 const graph = new StateGraph(State);
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/2c84ab1a-1b66-4f13-8613-90845dbbb6ed/r)
+>
+> Open a public LangSmith run for this example.
 
 ### Zod objects with Zod v4
 
@@ -777,6 +809,10 @@ const State = z.object({
 
 const graph = new StateGraph(State);
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/2a563f03-31ae-40ac-9c2d-e3c3e6bb7c69/r)
+>
+> Open a public LangSmith run for this example.
 
 ### Comparison table
 
