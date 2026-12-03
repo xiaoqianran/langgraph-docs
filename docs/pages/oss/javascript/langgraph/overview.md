@@ -23,6 +23,10 @@ If you want a higher-level agent loop first, use [Deep Agents](/oss/javascript/d
 
 For a comparison of the open source stack, see [Frameworks, runtimes, and harnesses](/oss/javascript/concepts/products).
 
+> [!TIP]
+>
+> The [`langchain-build-agent`](https://github.com/langchain-ai/langchain-skills/tree/main/skills/langchain-build-agent) skill helps your coding agent choose between Deep Agents, LangGraph, and LangChain and use their current APIs. To install it, see [LangSmith skills](/langsmith/skills).
+
 ## &#x20;Install
 
 ```bash npm theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}

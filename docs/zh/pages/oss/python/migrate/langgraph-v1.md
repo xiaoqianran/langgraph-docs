@@ -84,7 +84,7 @@ agent = create_react_agent(  # [!code highlight]
 
 ### 放弃了 Python 3.9 支持
 
-所有 LangChain 软件包现在都需要 **Python 3.10 或更高版本**。 Python 3.9 于 2025 年 10 月达到 [end of life](https://devguide.python.org/versions/)。
+LangGraph 需要 Python 3.10 或更高版本。 Python 3.9 于 2025 年 10 月达到 [end of life](https://devguide.python.org/versions/)。对于 `langchain` 1.5 和 `langchain-core` 1.8，最低版本是 Python 3.11。请参阅[LangChain v1 migration guide](/oss/python/migrate/langchain-v1#raised-minimum-python-version)。
 
 ***
 

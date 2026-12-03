@@ -1,8 +1,8 @@
 {
   "files": {
     "langsmith/agent-server.md": {
-      "hash": "c3c724e41dc2cd395cc18352f187dd7790c6c4b3",
-      "translatedAt": "2026-11-30T22:50:41.802Z"
+      "hash": "21d23195b3b09a189d5db28754ad7813e4498f04",
+      "translatedAt": "2026-12-03T11:56:23.201Z"
     },
     "langsmith/langgraph-python-sdk.md": {
       "hash": "5cc1862e3d16225ae49614e4371bd671bb2fabcf",
@@ -17,8 +17,8 @@
       "translatedAt": "2026-12-02T07:10:35.498Z"
     },
     "langsmith/trace-with-langgraph.md": {
-      "hash": "aa35e539ba4c1d64e15b29e222a795cbfb21e13c",
-      "translatedAt": "2026-12-02T07:10:35.894Z"
+      "hash": "28f95a9e5ce059240c9e414b4cf0863645e6a5e2",
+      "translatedAt": "2026-12-03T11:56:19.956Z"
     },
     "oss/javascript/langgraph/add-memory.md": {
       "hash": "d77ae9e85f23c5670b06b30531e31b965ab6a015",
@@ -173,8 +173,8 @@
       "translatedAt": "2026-11-16T19:46:42.174Z"
     },
     "oss/python/langgraph/add-memory.md": {
-      "hash": "5585101ebb6dbd2e0fafd3f53e1d016063632d18",
-      "translatedAt": "2026-11-07T15:51:18.952Z"
+      "hash": "175dae24877d73a649b7f40d4f830ce299de8f3e",
+      "translatedAt": "2026-12-03T11:56:24.997Z"
     },
     "oss/python/langgraph/agentic-rag.md": {
       "hash": "80ad3748b0a285167830d2b8cef86e778bb7abe6",
@@ -325,8 +325,8 @@
       "translatedAt": "2026-08-09T08:56:13.675Z"
     },
     "oss/python/migrate/langgraph-v1.md": {
-      "hash": "ce5b787505915231f089c5aadbd759b67dfc0441",
-      "translatedAt": "2026-10-23T14:22:07.066Z"
+      "hash": "2a629d276c68095cfb63a1c5ff866b2126f2ce1f",
+      "translatedAt": "2026-12-03T11:56:25.275Z"
     },
     "reference/javascript/langchain-langgraph-checkpoint-sqlite.md": {
       "hash": "3e7844357a784e221147c1fef07b366c51b9bd8f",
@@ -417,8 +417,8 @@
       "translatedAt": "2026-11-07T15:51:34.306Z"
     },
     "langsmith/agent-server-overview.md": {
-      "hash": "b5d307968d8c48197c0257de3889f40dacddbee4",
-      "translatedAt": "2026-11-30T22:50:40.770Z"
+      "hash": "f0e554dea117fcfe19a42f43e9e4e1f94dde0306",
+      "translatedAt": "2026-12-03T11:56:22.682Z"
     },
     "index.md": {
       "hash": "29eb3a662856c63a81b1be41799128f58ccc4021",
@@ -437,8 +437,8 @@
       "translatedAt": "2026-12-02T07:11:01.923Z"
     },
     "oss/javascript/langgraph/overview.md": {
-      "hash": "b84b95c9e0aac88b6b60f11bfce31811e76ddf09",
-      "translatedAt": "2026-11-16T19:46:40.465Z"
+      "hash": "79c1f0fb0c4e9ef244848eea0f8e3e8bd29f0607",
+      "translatedAt": "2026-12-03T11:56:21.460Z"
     },
     "oss/python/langgraph/install.md": {
       "hash": "918a479186136922fa3527d3342a02266b6711f3",
@@ -453,12 +453,12 @@
       "translatedAt": "2026-12-02T07:11:12.856Z"
     },
     "oss/python/langgraph/overview.md": {
-      "hash": "91c2efb58747780db0441989bb112f65759c195b",
-      "translatedAt": "2026-11-16T19:46:46.247Z"
+      "hash": "d8226eb40f8129cc48962c73fd84cf0f3058d029",
+      "translatedAt": "2026-12-03T11:56:25.232Z"
     },
     "reference/javascript/langchain-langgraph.md": {
-      "hash": "6de318224036df1348c604db2e0ba465363b1b4d",
-      "translatedAt": "2026-11-06T16:53:07.968Z"
+      "hash": "5379cc84119a9ee57ddf7c91d044c0e6b61accb7",
+      "translatedAt": "2026-12-03T11:56:29.228Z"
     },
     "oss/javascript/langgraph/sql-agent.md": {
       "hash": "a142e7d0152932b19437615174ab6f7ce369e5a4",
@@ -541,8 +541,8 @@
       "translatedAt": "2026-11-12T17:42:52.572Z"
     },
     "oss/python/langgraph/graph-api-visualize.md": {
-      "hash": "6202806b94f23880de7a25e46aa817988acedb1c",
-      "translatedAt": "2026-11-03T17:15:13.637Z"
+      "hash": "2a8e4295634f4efde0708f06d92491abe4f6edba",
+      "translatedAt": "2026-12-03T11:56:23.168Z"
     },
     "oss/python/langgraph/graph-api-control-flow.md": {
       "hash": "984159557f4f95ab0a6d2face32715a49f219f01",
@@ -561,10 +561,10 @@
       "translatedAt": "2026-11-07T15:51:37.995Z"
     }
   },
-  "updatedAt": "2026-12-02T07:11:23.566Z",
+  "updatedAt": "2026-12-03T11:56:29.228Z",
   "stats": {
-    "translated": 25,
-    "skipped": 89,
+    "translated": 9,
+    "skipped": 105,
     "failed": 0,
     "total": 114
   }

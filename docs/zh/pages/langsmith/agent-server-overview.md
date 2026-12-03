@@ -57,11 +57,11 @@
 
 ### 坚持
 
-Agent Server 持久保存三种类型的数据，默认情况下均由 [PostgreSQL](https://www.postgresql.org/) 支持：
+Agent Server 保存三种类型的数据，默认情况下均由 [PostgreSQL](https://www.postgresql.org/) 支持：
 
 * **核心资源数据**：助手、线程、运行和 cron 作业。始终存储在 PostgreSQL 中。
 * **检查点（短期记忆）**：每一步写入的图执行状态的快照。它们使运行持久：如果工作线程被中断，运行可以从最后一个检查点而不是从头开始恢复。持久性模式控制检查点频率—`async`（默认）在每个步骤后写入； `exit` 仅存储最终状态。 LangSmith 默认将其存储在 PostgreSQL 中；但您可以切换到 [MongoDB](https://www.mongodb.com/) 或自定义实现。详情请参阅[Configure checkpointer backend](https://docs.langchain.com/langsmith/configure-checkpointer.md)。
-* **存储（长期记忆）**：跨线程持续存在的内存，使代理能够保留单独对话之间的信息。默认存储在 PostgreSQL 中，但可以用自定义实现替换。详情请参阅[Add custom store](https://docs.langchain.com/langsmith/custom-store.md)。在 [LangSmith Cloud](https://docs.langchain.com/langsmith/cloud-platform-features.md#database-provisioning) 和[self-hosted control plane](https://docs.langchain.com/langsmith/deploy-with-control-plane.md) 上，控制平面为每个代理服务器创建 PostgreSQL 数据库。自托管设置可以用 [use their own PostgreSQL instance](https://docs.langchain.com/langsmith/self-hosted-platform-features.md#custom-postgresql) 代替。 [standalone Agent Server](https://docs.langchain.com/langsmith/deploy-standalone-server.md)（包括 [Hybrid](https://docs.langchain.com/langsmith/hybrid.md) 设置中的一个）没有控制平面，因此您提供数据库并在 `DATABASE_URI` 中传递其连接字符串。
+* **存储（长期记忆）**：跨线程持续存在的内存，使代理能够保留单独对话之间的信息。默认存储在 PostgreSQL 中，但可以用自定义实现替换。详情请参阅[Add custom store](https://docs.langchain.com/langsmith/custom-store.md)。在 [LangSmith Cloud](https://docs.langchain.com/langsmith/cloud-platform-features.md#database-provisioning) 和[self-hosted control plane](https://docs.langchain.com/langsmith/deploy-with-control-plane.md) 上，控制平面为每个代理服务器创建 PostgreSQL 数据库。自托管设置可以用 [use their own PostgreSQL instance](https://docs.langchain.com/langsmith/self-hosted-platform-features#custom-postgresql) 代替。 [standalone Agent Server](https://docs.langchain.com/langsmith/deploy-standalone-server.md)（包括 [Hybrid](https://docs.langchain.com/langsmith/hybrid.md) 设置中的一个）没有控制平面，因此您提供数据库并在 `DATABASE_URI` 中传递其连接字符串。
 
 使旧线程、检查点和存储项目过期，[add TTLs](https://docs.langchain.com/langsmith/configure-ttl.md)。要通过含义而不是确切的键来搜索商店，[add semantic search](https://docs.langchain.com/langsmith/semantic-search.md)。
 
@@ -69,9 +69,9 @@ Agent Server 持久保存三种类型的数据，默认情况下均由 [PostgreS
 
 当客户端创建运行时，API 服务器将其放入队列，然后队列工作线程将其拾取以执行。还可以通知工作人员取消正在进行的运行，并发布打开 `/stream` 连接的输出事件，实时转发到客户端。
 
-[Redis](https://redis.io/) 处理 API 服务器和队列工作人员之间的信令、取消和流媒体发布/订阅。它仅存储临时数据 - Redis 中不会保留任何用户或运行数据。运行数据本身始终从 PostgreSQL 读取和写入。
+[Redis](https://redis.io/) 处理 API 服务器和队列工作人员之间的信令、取消和流媒体发布/订阅。它仅存储临时数据——Redis 中不会保留任何用户或运行数据。运行数据本身总是从 PostgreSQL 读取和写入。
 
-控制平面与数据库一起创建一个 Redis 实例，并且自托管设置可以使用 [use their own Redis instance](https://docs.langchain.com/langsmith/self-hosted-platform-features.md#custom-redis) 来代替。使用独立的代理服务器，您可以提供 Redis 并在 `REDIS_URI` 中传递其连接字符串。有关 Agent Server 如何使用 PostgreSQL 和 Redis 的更多信息，请参阅[Data plane](https://docs.langchain.com/langsmith/data-plane.md)。
+控制平面与数据库一起创建一个 Redis 实例，并且自托管设置可以使用 [use their own Redis instance](https://docs.langchain.com/langsmith/self-hosted-platform-features#custom-redis) 来代替。使用独立的代理服务器，您可以提供 Redis 并在 `REDIS_URI` 中传递其连接字符串。有关 Agent Server 如何使用 PostgreSQL 和 Redis 的更多信息，请参阅[Data plane](https://docs.langchain.com/langsmith/data-plane.md)。
 
 ## 运行时架构代理服务器作为共享 PostgreSQL 和 Redis 的 API 服务器和队列工作线程运行。部署模式决定这些进程如何跨主机拆分。本节介绍部署模式、它们运行的​​容器以及运行如何在它们之间移动。
 

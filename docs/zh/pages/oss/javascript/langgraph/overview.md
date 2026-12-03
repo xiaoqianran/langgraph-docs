@@ -6,7 +6,7 @@
 
 用于长期运行、有状态代理的低级编排框架和运行时
 
-LangGraph 是一个低级编排框架和运行时，适用于长时间运行的有状态代理。您将工作流程定义为共享状态、节点和边的图，并且可以在同一图中混合确定性步骤与 LLM 驱动的步骤。
+LangGraph 是一个低级编排框架和运行时，用于长时间运行的有状态代理。您将工作流程定义为共享状态、节点和边的图，并且可以在同一图中混合确定性步骤与 LLM 驱动的步骤。
 
 LangGraph重点关注[durable execution](/oss/javascript/langgraph/persistence)、[streaming](/oss/javascript/langgraph/streaming)、[human-in-the-loop](/oss/javascript/langgraph/interrupts)等编排能力。它没有规定提示或代理架构。
 
@@ -22,6 +22,10 @@ LangGraph重点关注[durable execution](/oss/javascript/langgraph/persistence)�
 * [LangSmith Fleet](/langsmith/fleet/index) 是用于模板、集成和例程自动化的无代码代理构建器。
 
 有关开源堆栈的比较，请参阅[Frameworks, runtimes, and harnesses](/oss/javascript/concepts/products)。
+
+> [!提示]
+>
+> [⟦T5⟧](https://github.com/langchain-ai/langchain-skills/tree/main/skills/langchain-build-agent) 技能可帮助您的编码代理在 Deep Agents、LangGraph 和 LangChain 之间进行选择，并使用其当前的 API。要安装它，请参阅[LangSmith skills](/langsmith/skills)。
 
 ## 安装
 
@@ -67,7 +71,7 @@ await graph.invoke({ messages: [{ role: "user", content: "hi!" }] });
 
 ## 能力
 
-LangGraph 为有状态、长时间运行的工作流程提供运行时原语。它不会抽象提示或强制采用固定的代理架构。* **确定性和代理步骤**：将手工编码的节点与模型驱动的节点组合在一个图中。
+LangGraph 为有状态、长时间运行的工作流程提供运行时原语。它不会抽象提示或强制采用固定的代理架构。* **确定性和代理步骤**：将手工编码的节点与模型驱动的节点组合在一张图中。
 * [**Persistence**](/oss/javascript/langgraph/persistence)：检查点状态并在失败或暂停后恢复。
 * [**Human-in-the-loop**](/oss/javascript/langgraph/interrupts)：暂停执行，检查或编辑状态，然后继续。
 * [**Memory**](/oss/javascript/concepts/memory)：跨会话的短期线程状态和长期记忆。
@@ -75,7 +79,7 @@ LangGraph 为有状态、长时间运行的工作流程提供运行时原语。�
 
 ## 集成、部署和可观察性
 
-LangGraph 可以独立工作。但是，您也可以将其与其他LangChain产品配对：
+LangGraph 可以独立工作。不过，您也可以将其与其他LangChain产品配对：
 
 > [卡][LangChain](/oss/javascript/langchain/overview)
 >
@@ -85,7 +89,7 @@ LangGraph 可以独立工作。但是，您也可以将其与其他LangChain产�
 >
 > 通过 Studio 中的可视化原型来部署和扩展有状态代理。
 
-> [卡][LangSmith Observability](/langsmith/observability)
+> [卡片][LangSmith Observability](/langsmith/observability)
 >
 > 跟踪请求、评估输出并监控部署。
 

@@ -516,9 +516,11 @@ graph = builder.compile(store=store)  # [!code highlight]
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from dataclasses import dataclass
-from langgraph.runtime import Runtime
-from langgraph.graph import StateGraph, MessagesState, START
+
 from langchain_core.utils.uuid import uuid7
+from langgraph.graph import START, MessagesState, StateGraph
+from langgraph.runtime import Runtime
+
 @dataclass
 class Context:
     user_id: str
@@ -546,7 +548,7 @@ builder.add_edge(START, "call_model")
 graph = builder.compile(store=store)
 
 # Pass context at invocation time
-graph.invoke(
+await graph.ainvoke(
     {"messages": [{"role": "user", "content": "hi"}]},
     {"configurable": {"thread_id": "1"}},
     context=Context(user_id="1"),  # [!code highlight]
@@ -581,6 +583,7 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 >> ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > > from dataclasses import dataclass
 > > from langchain.chat_models import init_chat_model
+> > from langchain_core.utils.uuid import uuid7
 > > from langgraph.graph import StateGraph, MessagesState, START
 > > from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 > > from langgraph.store.postgres.aio import AsyncPostgresStore  # [!code highlight]
@@ -659,6 +662,7 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 >> ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > > from dataclasses import dataclass
 > > from langchain.chat_models import init_chat_model
+> > from langchain_core.utils.uuid import uuid7
 > > from langgraph.graph import StateGraph, MessagesState, START
 > > from langgraph.checkpoint.postgres import PostgresSaver
 > > from langgraph.store.postgres import PostgresStore  # [!code highlight]
@@ -930,6 +934,7 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 >> ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > > from dataclasses import dataclass
 > > from langchain.chat_models import init_chat_model
+> > from langchain_core.utils.uuid import uuid7
 > > from langgraph.graph import StateGraph, MessagesState, START
 > > from langgraph.checkpoint.redis.aio import AsyncRedisSaver
 > > from langgraph.store.redis.aio import AsyncRedisStore  # [!code highlight]
@@ -1006,6 +1011,7 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 >> ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > > from dataclasses import dataclass
 > > from langchain.chat_models import init_chat_model
+> > from langchain_core.utils.uuid import uuid7
 > > from langgraph.graph import StateGraph, MessagesState, START
 > > from langgraph.checkpoint.redis import RedisSaver
 > > from langgraph.store.redis import RedisStore  # [!code highlight]
@@ -1099,6 +1105,7 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > > from langchain.chat_models import init_chat_model
 > > from langchain.embeddings import init_embeddings
 > > from langchain_core.runnables import RunnableConfig
+> > from langchain_core.utils.uuid import uuid7
 > > from langgraph.graph import StateGraph, MessagesState, START
 > > from langgraph.store.base import BaseStore
 > > from langgraph_oracledb.checkpoint.oracle import OracleSaver
@@ -1188,6 +1195,7 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > > from langchain.chat_models import init_chat_model
 > > from langchain.embeddings import init_embeddings
 > > from langchain_core.runnables import RunnableConfig
+> > from langchain_core.utils.uuid import uuid7
 > > from langgraph.graph import StateGraph, MessagesState, START
 > > from langgraph.store.base import BaseStore
 > > from langgraph_oracledb.checkpoint.oracle import AsyncOracleSaver
@@ -1355,7 +1363,7 @@ items = store.search(
 
 ## 管理短期记忆
 
-启用 [short-term memory](#add-short-term-memory) 后，检查指针会在同一线程内的各个回合中保持图形状态。调用模型的节点控制状态中的哪些数据包含在模型输入中。持久状态不会自动将所有状态发送到模型。将长消息历史记录传递给模型可能会超出其上下文窗口。常见的解决方案有：* [Trim messages](#trim-messages)：删除前N条或后N条消息（在调用LLM之前）
+启用 [short-term memory](#add-short-term-memory) 后，检查指针会在同一线程内的轮次中保持图形状态。调用模型的节点控制状态中的哪些数据包含在模型输入中。持久状态不会自动将所有状态发送到模型。将长消息历史记录传递给模型可能会超出其上下文窗口。常见的解决方案有：* [Trim messages](#trim-messages)：删除前N条或后N条消息（在调用LLM之前）
 * [Delete messages](#delete-messages)从LangGraph状态永久
 * [Summarize messages](#summarize-messages)：总结历史记录中较早的消息并用摘要替换它们
 * [Manage checkpoints](#manage-checkpoints) 存储和检索消息历史记录
@@ -1397,15 +1405,15 @@ builder.add_node(call_model)
 > [accordion] 完整示例：修剪消息
 >
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-> from langchain_core.messages.utils import (
->     trim_messages,  # [!code highlight]
->     count_tokens_approximately  # [!code highlight]
-> )
 > from langchain.chat_models import init_chat_model
-> from langgraph.graph import StateGraph, START, MessagesState
+> from langchain_core.messages.utils import (
+>     count_tokens_approximately,  # [!code highlight]
+>     trim_messages,  # [!code highlight]
+> )
+> from langgraph.checkpoint.memory import InMemorySaver
+> from langgraph.graph import START, MessagesState, StateGraph
 >
 > model = init_chat_model("claude-sonnet-4-6")
-> summarization_model = model.bind(max_tokens=128)
 >
 > def call_model(state: MessagesState):
 >     messages = trim_messages(  # [!code highlight]
@@ -1655,7 +1663,7 @@ def summarize_conversation(state: State):
 >
 > ```
 > StateSnapshot(
->     values={'messages': [HumanMessage(content="hi! I'm bob"), AIMessage(content='Hi Bob! How are you doing today?), HumanMessage(content="what's my name?"), AIMessage(content='Your name is Bob.')]}, next=(),
+>     values={'messages': [HumanMessage(content="hi! I'm bob"), AIMessage(content='Hi Bob! How are you doing today? Is there anything I can help you with?'), HumanMessage(content="what's my name?"), AIMessage(content='Your name is Bob.')]}, next=(),
 >     config={'configurable': {'thread_id': '1', 'checkpoint_ns': '', 'checkpoint_id': '1f029ca3-1f5b-6704-8004-820c16b69a5a'}},
 >     metadata={
 >         'source': 'loop',
@@ -1694,7 +1702,7 @@ def summarize_conversation(state: State):
 >         'ts': '2025-05-05T16:01:24.680462+00:00',
 >         'id': '1f029ca3-1f5b-6704-8004-820c16b69a5a',
 >         'channel_versions': {'__start__': '00000000000000000000000000000005.0.5290678567601859', 'messages': '00000000000000000000000000000006.0.3205149138784782', 'branch:to:call_model': '00000000000000000000000000000006.0.14611156755133758'}, 'versions_seen': {'__input__': {}, '__start__': {'__start__': '00000000000000000000000000000004.0.5736472536395331'}, 'call_model': {'branch:to:call_model': '00000000000000000000000000000005.0.1410174088651449'}},
->         'channel_values': {'messages': [HumanMessage(content="hi! I'm bob"), AIMessage(content='Hi Bob! How are you doing today?), HumanMessage(content="what's my name?"), AIMessage(content='Your name is Bob.')]},
+>         'channel_values': {'messages': [HumanMessage(content="hi! I'm bob"), AIMessage(content='Hi Bob! How are you doing today? Is there anything I can help you with?'), HumanMessage(content="what's my name?"), AIMessage(content='Your name is Bob.')]},
 >     },
 >     metadata={
 >         'source': 'loop',
@@ -1739,7 +1747,7 @@ def summarize_conversation(state: State):
 >         config={'configurable': {'thread_id': '1', 'checkpoint_ns': '', 'checkpoint_id': '1f029ca3-1790-6b0a-8003-baf965b6a38f'}},
 >         metadata={'source': 'loop', 'writes': None, 'step': 3, 'parents': {}, 'thread_id': '1'},
 >         created_at='2025-05-05T16:01:23.863421+00:00',
->         parent_config={...}
+>         parent_config={...},
 >         tasks=(PregelTask(id='8ab4155e-6b15-b885-9ce5-bed69a2c305c', name='call_model', path=('__pregel_pull', 'call_model'), error=None, interrupts=(), state=None, result={'messages': AIMessage(content='Your name is Bob.')}),),
 >         interrupts=()
 >     ),
@@ -1749,7 +1757,7 @@ def summarize_conversation(state: State):
 >         config={...},
 >         metadata={'source': 'input', 'writes': {'__start__': {'messages': [{'role': 'user', 'content': "what's my name?"}]}}, 'step': 2, 'parents': {}, 'thread_id': '1'},
 >         created_at='2025-05-05T16:01:23.863173+00:00',
->         parent_config={...}
+>         parent_config={...},
 >         tasks=(PregelTask(id='24ba39d6-6db1-4c9b-f4c5-682aeaf38dcd', name='__start__', path=('__pregel_pull', '__start__'), error=None, interrupts=(), state=None, result={'messages': [{'role': 'user', 'content': "what's my name?"}]}),),
 >         interrupts=()
 >     ),
@@ -1759,7 +1767,7 @@ def summarize_conversation(state: State):
 >         config={...},
 >         metadata={'source': 'loop', 'writes': {'call_model': {'messages': AIMessage(content='Hi Bob! How are you doing today? Is there anything I can help you with?')}}, 'step': 1, 'parents': {}, 'thread_id': '1'},
 >         created_at='2025-05-05T16:01:23.862295+00:00',
->         parent_config={...}
+>         parent_config={...},
 >         tasks=(),
 >         interrupts=()
 >     ),
@@ -1769,7 +1777,7 @@ def summarize_conversation(state: State):
 >         config={...},
 >         metadata={'source': 'loop', 'writes': None, 'step': 0, 'parents': {}, 'thread_id': '1'},
 >         created_at='2025-05-05T16:01:22.278960+00:00',
->         parent_config={...}
+>         parent_config={...},
 >         tasks=(PregelTask(id='8cbd75e0-3720-b056-04f7-71ac805140a0', name='call_model', path=('__pregel_pull', 'call_model'), error=None, interrupts=(), state=None, result={'messages': AIMessage(content='Hi Bob! How are you doing today? Is there anything I can help you with?')}),),
 >         interrupts=()
 >     ),
