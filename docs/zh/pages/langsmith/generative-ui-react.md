@@ -14,9 +14,9 @@
 
 生成式用户界面（Generative UI）允许代理超越文本并生成丰富的用户界面。这使得能够创建更具交互性和上下文感知的应用程序，其中 UI 根据对话流和 AI 响应进行调整。
 
-![Agent Chat showing a prompt about booking/lodging and a generated set of hotel listing cards (images, titles, prices, locations) rendered inline as UI components.](https://mintcdn.com/langchain-5e9cc07a/JOyLr_spVEW0t2KF/langsmith/images/generative-ui-sample.jpg?fit=max\&auto=format\&n=JOyLr_spVEW0t2KF\&q=85\&s=105943c6c28853fad0a9bc3b4af3a999)
+![A chat UI showing a prompt about booking/lodging and a generated set of hotel listing cards (images, titles, prices, locations) rendered inline as UI components.](https://mintcdn.com/langchain-5e9cc07a/JOyLr_spVEW0t2KF/langsmith/images/generative-ui-sample.jpg?fit=max\&auto=format\&n=JOyLr_spVEW0t2KF\&q=85\&s=105943c6c28853fad0a9bc3b4af3a999)
 
-LangSmith 支持将 React 组件与图形代码并置。这使您可以专注于为图表构建特定的 UI 组件，同时轻松插入现有的聊天界面（例如 [Agent Chat](https://agentchat.vercel.app)）并仅在实际需要时加载代码。
+LangSmith 支持将 React 组件与图形代码并置。这使您可以专注于为图表构建特定的 UI 组件，同时轻松地将它们插入使用 [⟦T21⟧](/oss/python/langchain/frontend/overview) 构建的聊天 UI 中，并仅在实际需要时加载代码。
 
 ## 教程
 
@@ -207,7 +207,7 @@ export default function Page() {
 }
 ```
 
-在幕后，`LoadExternalComponent`将从LangSmith获取UI组件的JS和CSS，并将它们渲染在shadow DOM中，从而确保与应用程序的其余部分的样式隔离。
+在幕后，`LoadExternalComponent`将从LangSmith获取UI组件的JS和CSS，并将它们渲染在影子DOM中，从而确保与应用程序的其余部分的样式隔离。
 
 ## 操作指南
 

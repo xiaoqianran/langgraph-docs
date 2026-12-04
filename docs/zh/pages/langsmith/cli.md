@@ -57,29 +57,29 @@
 > |关键|描述 |
 > | - | - |
 > | `dependencies` | **必需**，除非设置了 [⟦T61⟧](#configuration-file)。代理服务器的依赖项数组。依赖项可以是以下之一： <ul><li>单个句点（`"."`），它将查找本地Python包。</li><li>`pyproject.toml`、`setup.py`或`requirements.txt`所在的目录路径。例如，如果`requirements.txt`位于项目目录的根目录中，则指定`"./"`。如果它位于名为 `local_package` 的子目录中，请指定 `"./local_package"`。请勿指定字符串 `"requirements.txt"` 本身。</li><li>Python 包名称。</li></ul> |
-> | `graphs` | **必需的**。从图形 ID 映射到定义已编译图形或生成图形的函数的路径。示例：<ul><li>`./your_package/your_file.py:variable`，其中`variable`是`langgraph.graph.state.CompiledStateGraph`</li><li>`./your_package/your_file.py:make_graph`的实例，其中`make_graph`是采用配置字典的函数(`langchain_core.runnables.RunnableConfig`) 并返回`langgraph.graph.state.StateGraph`或`langgraph.graph.state.CompiledStateGraph`的实例。更多详情请参阅[how to rebuild a graph at runtime](https://docs.langchain.com/langsmith/graph-rebuild.md)。</li></ul> |> | `auth` | *（v0.0.11中添加）* 身份验证和授权配置。包含： <ul><li>`path`（必需）：身份验证处理程序的路径（例如，`./your_package/auth.py:auth`），其中`auth`是`langgraph_sdk.Auth`的实例。请参阅 [authentication guide](https://docs.langchain.com/langsmith/auth.md)。</li><li>`disable_studio_auth`（可选）：如果 `true`，Studio 无法使用 LangSmith 身份验证作为后备。默认为 `false`.</li><li>`allow_langsmith_api_keys`（可选，代理服务器 v0.14.0rc2+）：如果 `true`，请与自定义身份验证一起运行 LangSmith API 密钥身份验证。带有 `Authorization` 标头的请求将进入自定义身份验证；所有其他人都转到LangSmith（`x-api-key`）。自定义 `@auth.on` 处理程序仍在运行。默认为`false`。</li><li>`openapi`（可选）：在 OpenAPI 中记录的安全方案。请参阅[OpenAPI security](https://docs.langchain.com/langsmith/openapi-security.md)。</li></ul> |
+> | `graphs` | **必需的**。从图形 ID 映射到定义已编译图形或生成图形的函数的路径。示例：<ul><li>`./your_package/your_file.py:variable`，其中`variable`是`langgraph.graph.state.CompiledStateGraph`</li><li>`./your_package/your_file.py:make_graph`的实例，其中`make_graph`是采用配置字典的函数(`langchain_core.runnables.RunnableConfig`) 并返回`langgraph.graph.state.StateGraph`或`langgraph.graph.state.CompiledStateGraph`的实例。更多详情请参见[how to rebuild a graph at runtime](https://docs.langchain.com/langsmith/graph-rebuild.md)。</li></ul> |> | `auth` | *（v0.0.11中添加）* 身份验证和授权配置。包含： <ul><li>`path`（必需）：身份验证处理程序的路径（例如，`./your_package/auth.py:auth`），其中`auth`是`langgraph_sdk.Auth`的实例。请参阅 [authentication guide](https://docs.langchain.com/langsmith/auth.md)。</li><li>`disable_studio_auth`（可选）：如果 `true`，Studio 无法使用 LangSmith 身份验证作为后备。默认为 `false`.</li><li>`allow_langsmith_api_keys`（可选，代理服务器 v0.14.0rc2+）：如果 `true`，请与自定义身份验证一起运行 LangSmith API 密钥身份验证。带有 `Authorization` 标头的请求将进入自定义身份验证；所有其他人都转到LangSmith（`x-api-key`）。自定义 `@auth.on` 处理程序仍在运行。默认为`false`。</li><li>`openapi`（可选）：在 OpenAPI 中记录的安全方案。参见[OpenAPI security](https://docs.langchain.com/langsmith/openapi-security.md)。</li></ul> |
 > | `priority` | *(v0.18.0 中新增)* 运行优先级配置。包含： <ul><li>`path`（必需）：`Priority` 实例的路径（例如，`./priority.py:priority`），其中 `priority` 是 `langgraph_sdk.Priority` 的实例。需要`langgraph-cli>=0.4.38`。</li></ul> 请参阅[Prioritize runs](https://docs.langchain.com/langsmith/run-priority.md)。 |
 > | `base_image` |选修的。用于代理服务器的基础映像。默认为 `langchain/langgraph-api` 或 `langchain/langgraphjs-api`。使用它可以将您的构建固定到 langgraph API 的特定版本，例如 `"langchain/langgraph-server:0.2"`。更多详情请参见[https://hub.docker.com/r/langchain/langgraph-server/tags](https://hub.docker.com/r/langchain/langgraph-server/tags)。 （在`langgraph-cli==0.2.8`中添加）|> | `image_distro` |选修的。基础镜像的 Linux 发行版。必须是 `"debian"`、`"wolfi"`、`"bookworm"` 或 `"bullseye"` 之一。如果省略，则默认为`"debian"`。适用于`langgraph-cli>=0.2.11`。 |
 > | `env` | `.env` 文件的路径或从环境变量到其值的映射。 |
-> | `store` |用于向 BaseStore 添加语义搜索和/或生存时间 (TTL) 的配置。包含以下字段： <ul><li>`index`（可选）：使用字段 `embed`、`dims` 和可选字段进行语义搜索索引配置`fields`.</li><li>`ttl`（可选）：项目过期配置。具有可选字段的对象：`refresh_on_read`（布尔值，默认为`true`），`default_ttl`（浮点型，生命周期以**分钟**为单位；仅适用于新创建的项目；现有项目不变；默认不过期）和`sweep_interval_minutes`（整数，检查过期项目的频率，默认为否扫地）。</li></ul> |
+> | `store` |用于向 BaseStore 添加语义搜索和/或生存时间 (TTL) 的配置。包含以下字段： <ul><li>`index`（可选）：使用字段 `embed`、`dims` 和可选字段进行语义搜索索引配置`fields`.</li><li>`ttl`（可选）：项目过期配置。具有可选字段的对象：`refresh_on_read`（布尔值，默认为`true`），`default_ttl`（浮点型，生命周期以**分钟**为单位；仅适用于新创建的项目；现有项目不变；默认不过期）和`sweep_interval_minutes`（整数，检查过期项目的频率，默认为否扫）。</li></ul> |
 > | `ui` |选修的。代理发出的 UI 组件的命名定义，每个组件都指向一个 JS/TS 文件。 （在`langgraph-cli==0.1.84`中添加）|
 > | `python_version` | `3.11`、`3.12` 或 `3.13`。默认为`3.11`。 |
 > | `node_version` |指定`node_version: 20`以使用LangGraph.js。 |
 > | `pip_config_file` | `pip` 配置文件的路径。 |> | `pip_installer` | *（在 v0.3 中添加）* 可选。基于 `dependencies` 的安装路径的 Python 包安装程序选择器。可设置为 `"auto"`、`"pip"` 或 `"uv"`。从版本 0.3 开始，默认策略是运行 `uv pip`，它通常可以提供更快的构建，同时保持直接替代。在 `uv` 无法处理您的依赖关系图或 `pyproject.toml` 结构的罕见情况下，请在此处指定 `"pip"` 以恢复到之前的行为。该字段不控制构建是否使用`uv.lock`文件；使用 [⟦T147⟧](#configuration-file) 进行锁定文件安装。 |> | `source` | *（添加于`langgraph-cli>=0.4.20`）* 可选。从 [uv](https://docs.astral.sh/uv/) 项目或工作区锁定文件而不是从 `dependencies` 安装 Python 依赖项。对象字段： <ul><li>`kind`（必填）：必须是 `"uv"`。</li><li>`root`（可选）：包含 `pyproject.toml` 和 `uv.lock` 的目录路径。默认为 `"."`（`langgraph.json` 旁边）。当`langgraph.json`位于工作空间成员内部时，请使用相对路径，例如`"../.."`。</li><li>`package`（可选）：当`root`是uv工作空间并且目标是时要部署的工作空间成员包名称不明确。</li></ul> 需要 `python_version`。与`dependencies`互斥：设置`source`时省略`dependencies`。构建从锁定文件运行`uv export --frozen`，然后安装导出的需求。当项目已经使用 uv 管理依赖项时更喜欢这样做，因此云和本地安装使用相同的固定版本。 |> | `keep_pkg_tools` | *（在 v0.3.4 中添加）* 可选。控制最终镜像中是否保留Python打包工具（`pip`、`setuptools`、`wheel`）。接受的值： <ul><li>`true` ：保留所有三个工具（跳过卸载）。</li><li>`false` / 省略：卸载所有三个工具（默认）行为）。</li><li>`list[str]`：**要保留**的工具名称。每个值必须是“pip”、“setuptools”、“wheel”之一。</li></ul>。默认情况下，所有三个工具均已卸载。 |
 > | `dockerfile_lines` |从父映像导入后添加到 Dockerfile 的附加行数组。 |
-> | `checkpointer` |检查点的配置。支持：<ul><li>`backend`（可选）：`"default"`、`"mongo"`或`"custom"`。默认为 `"default"` (PostgreSQL)。请参阅[Configure checkpointer backend](https://docs.langchain.com/langsmith/configure-checkpointer.md)。</li><li>`path`（可选）：自定义检查点工厂的路径（当`backend`为`"custom"`时）。请参阅 [Custom checkpointer](https://docs.langchain.com/langsmith/custom-checkpointer.md)。</li><li>`ttl`（可选）：具有 `strategy`、`sweep_interval_minutes`、`default_ttl` 和 `sweep_limit` (Agent Server v0.8+) 控制检查点的对象</li><li>`serde`（可选，代理服务器 v0.5+）：带有 `allowed_json_modules` 和 `pickle_fallback` 的对象，用于调整反序列化行为。</li></ul> |> | `http` |具有以下字段的 HTTP 服务器配置： <ul><li>`app`：自定义 Starlette/FastAPI 应用程序的路径（例如，`"./src/agent/webapp.py:app"`）。请参阅[custom routes guide](https://docs.langchain.com/langsmith/custom-routes.md)。</li><li>`cors`：CORS 配置，包含`allow_origins`、`allow_methods`、`allow_headers`、`allow_credentials`、`allow_origin_regex`、 `expose_headers` 和 `max_age`。</li><li>`configurable_headers`：通过 `includes` / `excludes` 定义要公开为可配置值的请求标头</li><li>`logging_headers`：`configurable_headers`的镜像，用于从日志中排除敏感标头。</li><li>`middleware_order`：选择自定义中间件和身份验证的交互方式。 `auth_first` 在自定义中间件之前运行身份验证挂钩，而`middleware_first`（默认）首先运行中间件。</li><li>`enable_custom_route_auth`：对通过`app`添加的路由应用身份验证检查。</li><li>路由禁用标志，选择性地关闭内置端点组：<ul><li>`disable_meta`：禁用`/`（根）、`/info`、`/metrics`、`/docs`和`/openapi.json`系统路由。 `/ok` 健康检查仍然可用。</li><li>`disable_assistants`：禁用所有 `/assistants/*` 路由。</li><li>`disable_runs`：禁用所有 `/runs/*`路线。</li><li>`disable_threads`：禁用所有`/threads/*`路线。</li><li>`disable_store`：禁用所有`/store/*` </li><li>`disable_ui`：禁用所有 `/ui/*` 路由。</li><li>`disable_mcp`：禁用e `/mcp` 端点。请参阅[Disable MCP](https://docs.langchain.com/langsmith/server-mcp.md#disable-mcp)。</li><li>`disable_a2a`：禁用`/a2a/*`端点。请参阅[Disable A2A](https://docs.langchain.com/langsmith/server-a2a.md#disable-a2a)。</li><li>`disable_webhooks`：在运行完成时禁用 Webhook 传递（不是路由切换）。请参阅[Disable webhooks](https://docs.langchain.com/langsmith/use-webhooks.md#disable-webhooks)。</li></ul></li><li>`mount_prefix`：挂载路由的前缀（例如“/my-deployment/api”）。</li></ul> |
-> | `webhooks` | *（在 v0.5.36 中添加）* 出站 Webhook 传递的配置。包含： <ul><li>`env_prefix`：标头模板中引用的环境变量所需的前缀（默认为`LG_WEBHOOK_`）。</li><li>`headers`：Webhook 请求中包含的静态标头。值可能包含类似 `${{ env.VAR }}`.</li><li>`url` 的模板：具有 `allowed_domains`、`allowed_ports`、`require_https`、`disable_loopback` 的 URL 验证策略和`max_url_length`.</li></ul> |
-> | `api_version` | *（在 v0.3.7 中添加）* 使用代理服务器的语义版本（例如，`"0.3"`）。默认为最新。检查服务器[changelog](https://docs.langchain.com/langsmith/agent-server-changelog.md)以了解每个版本的详细信息。 |> [标签] JS
+> | `checkpointer` |检查点的配置。支持：<ul><li>`backend`（可选）：`"default"`、`"mongo"`或`"custom"`。默认为 `"default"` (PostgreSQL)。请参阅[Configure checkpointer backend](https://docs.langchain.com/langsmith/configure-checkpointer.md)。</li><li>`path`（可选）：自定义检查点工厂的路径（当`backend`为`"custom"`时）。请参阅 [Custom checkpointer](https://docs.langchain.com/langsmith/custom-checkpointer.md)。</li><li>`ttl`（可选）：具有 `strategy`、`sweep_interval_minutes`、`default_ttl` 和 `sweep_limit` (Agent Server v0.8+) 控制检查点的对象</li><li>`serde`（可选，代理服务器 v0.5+）：具有 `allowed_json_modules` 和 `pickle_fallback` 的对象，用于调整反序列化行为。</li></ul> |> | `http` |具有以下字段的 HTTP 服务器配置： <ul><li>`app`：自定义 Starlette/FastAPI 应用程序的路径（例如，`"./src/agent/webapp.py:app"`）。请参阅[custom routes guide](https://docs.langchain.com/langsmith/custom-routes.md)。</li><li>`cors`：CORS 配置，包含`allow_origins`、`allow_methods`、`allow_headers`、`allow_credentials`、`allow_origin_regex`、 `expose_headers` 和 `max_age`。</li><li>`configurable_headers`：通过 `includes` / `excludes` 定义要公开为可配置值的请求标头</li><li>`logging_headers`：`configurable_headers`的镜像，用于从日志中排除敏感标头。</li><li>`middleware_order`：选择自定义中间件和身份验证的交互方式。 `auth_first` 在自定义中间件之前运行身份验证挂钩，而`middleware_first`（默认）首先运行中间件。</li><li>`enable_custom_route_auth`：对通过`app`添加的路由应用身份验证检查。</li><li>路由禁用标志，选择性地关闭内置端点组：<ul><li>`disable_meta`：禁用`/`（根）、`/info`、`/metrics`、`/docs`和`/openapi.json`系统路由。 `/ok` 健康检查仍然可用。</li><li>`disable_assistants`：禁用所有 `/assistants/*` 路由。</li><li>`disable_runs`：禁用所有 `/runs/*`路线。</li><li>`disable_threads`：禁用所有`/threads/*`路线。</li><li>`disable_store`：禁用所有`/store/*` </li><li>`disable_ui`：禁用所有`/ui/*`路由。</li><li>`disable_mcp`：禁用所有`/ui/*`路由。e `/mcp` 端点。请参阅[Disable MCP](https://docs.langchain.com/langsmith/server-mcp.md#disable-mcp)。</li><li>`disable_a2a`：禁用`/a2a/*`端点。请参阅[Disable A2A](https://docs.langchain.com/langsmith/server-a2a.md#disable-a2a)。</li><li>`disable_webhooks`：在运行完成时禁用 Webhook 传递（不是路由切换）。请参阅[Disable webhooks](https://docs.langchain.com/langsmith/use-webhooks.md#disable-webhooks)。</li></ul></li><li>`mount_prefix`：挂载路由的前缀（例如“/my-deployment/api”）。</li></ul> |
+> | `webhooks` | *（在 v0.5.36 中添加）* 出站 Webhook 传递的配置。包含： <ul><li>`env_prefix`：标头模板中引用的环境变量所需的前缀（默认为`LG_WEBHOOK_`）。</li><li>`headers`：要包含在 Webhook 请求中的静态标头。值可能包含类似 `${{ env.VAR }}`.</li><li>`url` 的模板：具有 `allowed_domains`、`allowed_ports`、`require_https`、`disable_loopback` 的 URL 验证策略和`max_url_length`.</li></ul> |
+> | `api_version` | *（在 v0.3.7 中添加）* 使用代理服务器的语义版本。设置精确版本（例如，`"0.18.1"`）以固定特定补丁，设置兼容版本范围（例如，`"~=0.18.0"`）以保留最新的`0.18.x`版本，或设置稳定浮动范围（例如，`">~=0.18.0"`）以移动到较新的稳定次要版本。参见[Pinning API version](#pinning-api-version)。默认为最新。检查服务器[changelog](https://docs.langchain.com/langsmith/agent-server-changelog.md)以获取每个版本的详细信息。 |> [标签] JS
 >
 > |关键|描述 |
 > | - | - |
-> | `graphs` | **必需的**。从图形 ID 映射到定义已编译图形或生成图形的函数的路径。示例：<ul><li>`./src/graph.ts:variable`，其中`variable`是[⟦T252⟧](https://reference.langchain.com/python/langgraph/graph/state/CompiledStateGraph)</li><li>`./src/graph.ts:makeGraph`的实例，其中`makeGraph`是采用配置字典的函数(`LangGraphRunnableConfig`) 并返回[⟦T256⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph)或[⟦T257⟧](https://reference.langchain.com/python/langgraph/graph/state/CompiledStateGraph)的实例。详情请参阅[how to rebuild a graph at runtime](https://docs.langchain.com/langsmith/graph-rebuild.md)。</li></ul> |
+> | `graphs` | **必需的**。从图形 ID 映射到定义已编译图形或生成图形的函数的路径。示例：<ul><li>`./src/graph.ts:variable`，其中`variable`是[⟦T255⟧](https://reference.langchain.com/python/langgraph/graph/state/CompiledStateGraph)</li><li>`./src/graph.ts:makeGraph`的实例，其中`makeGraph`是采用配置字典的函数(`LangGraphRunnableConfig`) 并返回[⟦T259⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph)或[⟦T260⟧](https://reference.langchain.com/python/langgraph/graph/state/CompiledStateGraph)的实例。详情请参阅[how to rebuild a graph at runtime](https://docs.langchain.com/langsmith/graph-rebuild.md)。</li></ul> |
 > | `env` | `.env` 文件的路径或从环境变量到其值的映射。 |
-> | `store` |用于向 BaseStore 添加语义搜索和/或生存时间 (TTL) 的配置。包含以下字段： <ul><li>`index`（可选）：使用字段 `embed`、`dims` 和可选字段进行语义搜索索引配置`fields`.</li><li>`ttl`（可选）：项目过期配置。具有可选字段的对象：`refresh_on_read`（布尔值，默认为`true`），`default_ttl`（浮点型，生命周期以**分钟**为单位；仅适用于新创建的项目；现有项目不变；默认不过期）和`sweep_interval_minutes`（整数，检查过期项目的频率，默认为否扫）。</li></ul> |
-> | `node_version` |指定`node_version: 20`以使用LangGraph.js。 |> | `dockerfile_lines` |从父映像导入后添加到 Dockerfile 的附加行数组。 |
+> | `store` |用于向 BaseStore 添加语义搜索和/或生存时间 (TTL) 的配置。包含以下字段： <ul><li>`index`（可选）：使用字段 `embed`、`dims` 和可选字段进行语义搜索索引配置`fields`.</li><li>`ttl`（可选）：项目过期配置。具有可选字段的对象：`refresh_on_read`（布尔值，默认为`true`），`default_ttl`（浮点型，生命周期以**分钟**为单位；仅适用于新创建的项目；现有项目不变；默认不过期）和`sweep_interval_minutes`（整数，检查过期项目的频率，默认为否扫地）。</li></ul> |
+> | `node_version` |指定 `node_version: 20` 使用 LangGraph.js。 |> | `dockerfile_lines` |从父映像导入后添加到 Dockerfile 的附加行数组。 |
 > | `checkpointer` |检查点的配置。支持：<ul><li>`backend`（可选）：`"default"`、`"mongo"`或`"custom"`。默认为 `"default"` (PostgreSQL)。请参阅[Configure checkpointer backend](https://docs.langchain.com/langsmith/configure-checkpointer.md)。</li><li>`path`（可选）：自定义检查点工厂的路径（当`backend`为`"custom"`时）。请参阅 [Custom checkpointer](https://docs.langchain.com/langsmith/custom-checkpointer.md)。</li><li>`ttl`（可选）：具有 `strategy`、`sweep_interval_minutes`、`default_ttl` 和 `sweep_limit` (Agent Server v0.8+) 控制检查点的对象</li><li>`serde`（可选，代理服务器 v0.5+）：带有 `allowed_json_modules` 和 `pickle_fallback` 的对象，用于调整反序列化行为。</li></ul> |
-> | `http` | HTTP 服务器配置镜像 Python 选项：<ul><li>`cors` 与 `allow_origins`、`allow_methods`、`allow_headers`、`allow_credentials`、`allow_origin_regex`、`expose_headers`、 `max_age`。</li><li>`configurable_headers` 和 `logging_headers` 模式列表。</li><li>`middleware_order`（`auth_first` 或`middleware_first`)。</li><li>`enable_custom_route_auth`加上与上面相同的布尔路由切换。</li></ul> |> | `webhooks` | *（在 v0.5.36 中添加）* 出站 Webhook 传递的配置。包含： <ul><li>`env_prefix`：标头模板中引用的环境变量所需的前缀（默认为`LG_WEBHOOK_`）。</li><li>`headers`：要包含在 Webhook 请求中的静态标头。值可能包含类似 `${{ env.VAR }}`.</li><li>`url` 的模板：具有 `allowed_domains`、`allowed_ports`、`require_https`、`disable_loopback` 的 URL 验证策略和`max_url_length`.</li></ul> |
-> | `api_version` | *（在 v0.3.7 中添加）* 使用LangGraph API 服务器的语义版本（例如，`"0.3"`）。默认为最新。检查服务器[changelog](https://docs.langchain.com/langsmith/agent-server-changelog.md)以了解每个版本的详细信息。 |
+> | `http` | HTTP 服务器配置镜像 Python 选项：<ul><li>`cors` 与 `allow_origins`、`allow_methods`、`allow_headers`、`allow_credentials`、`allow_origin_regex`、`expose_headers`、 `max_age`。</li><li>`configurable_headers` 和 `logging_headers` 模式列表。</li><li>`middleware_order`（`auth_first` 或`middleware_first`)。</li><li>`enable_custom_route_auth`加上与上面相同的布尔路由切换。</li></ul> |> | `webhooks` | *（在 v0.5.36 中添加）* 出站 Webhook 传递的配置。包含： <ul><li>`env_prefix`：标头模板中引用的环境变量所需的前缀（默认为`LG_WEBHOOK_`）。</li><li>`headers`：要包含在 Webhook 请求中的静态标头。值可能包含类似 `${{ env.VAR }}`.</li><li>`url` 的模板：带有 `allowed_domains`、`allowed_ports`、`require_https`、`disable_loopback` 的 URL 验证策略和`max_url_length`.</li></ul> |
+> | `api_version` | *（在 v0.3.7 中添加）* 使用LangGraph API 服务器的语义版本。设置精确版本（例如，`"0.18.1"`）以固定特定补丁，设置兼容版本范围（例如，`"~=0.18.0"`）以保留最新的`0.18.x`版本，或设置稳定浮动范围（例如，`">~=0.18.0"`）以移动到更新的稳定次要版本。独立的 JS CLI 仅接受精确版本。参见[Pinning API version](#pinning-api-version)。默认为最新。检查服务器[changelog](https://docs.langchain.com/langsmith/agent-server-changelog.md)以获取每个版本的详细信息。 |
 
 ### 示例> [选项卡] Python
 >
@@ -97,9 +97,9 @@
 >
 > #### 从 uv 锁定文件安装
 >
-> 当项目已有 `uv.lock` 时，将 `source.kind` 设置为 `"uv"`，以便镜像构建安装锁定版本。在此模式下省略`dependencies`。 CLI 使用 `uv export --frozen` 导出需求并将其安装到映像中。
+> 当项目已有 `uv.lock` 时，将 `source.kind` 设置为 `"uv"`，以便映像构建安装锁定版本。在此模式下省略`dependencies`。 CLI 使用 `uv export --frozen` 导出需求并将其安装到映像中。
 >
-> **单包项目**（`pyproject.toml` 和 `uv.lock` 位于 `langgraph.json` 旁边）：
+> **单包项目**（`pyproject.toml` 和`uv.lock` 紧邻`langgraph.json`）：
 >
 > ```json theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > {
@@ -131,7 +131,7 @@
 > }
 > ```
 >
-> 如果没有 `source`，`"dependencies": ["."]` 构建会在映像构建时重新解析来自 `pyproject.toml` 的包，并且不使用 `uv.lock`。当锁文件可重复性很重要时，将版本固定在`pyproject.toml`或使用`source.kind: "uv"`。
+> 如果没有 `source`，`"dependencies": ["."]` 构建会在映像构建时重新解析来自 `pyproject.toml` 的包，并且不使用 `uv.lock`。当锁定文件可重复性很重要时，将版本固定在`pyproject.toml`或使用`source.kind: "uv"`。
 >
 > #### 使用 Wolfi 基础镜像
 >
@@ -184,7 +184,7 @@
 >> * `cohere:embed-english-v3.0`: 1024
 >> *`cohere:embed-english-light-v3.0`：384
 >> * `cohere:embed-multilingual-v3.0`: 1024
->> *`cohere:embed-multilingual-light-v3.0`：384
+>> * `cohere:embed-multilingual-light-v3.0`: 384
 >
 > #### 使用自定义嵌入函数进行语义搜索
 >
@@ -246,7 +246,7 @@
 > 请参阅 [authentication conceptual guide](https://docs.langchain.com/langsmith/auth.md) 了解详细信息，并参阅 [setting up custom authentication](https://docs.langchain.com/langsmith/set-up-custom-auth.md) 指南以实际演练该过程。
 >
 > #### 配置商店商品生存时间
->> 您可以使用 `store.ttl` 键为 BaseStore 中的项目/内存配置默认数据过期时间。这决定了项目在上次访问后保留的时间（读取可能会根据`refresh_on_read`刷新计时器）。请注意，可以通过修改 `get`、`search` 等中的相应参数来覆盖每次调用的默认值。
+>> 您可以使用 `store.ttl` 键为 BaseStore 中的项目/内存配置默认数据过期时间。这决定了项目在上次访问后保留的时间（读取可能会刷新基于`refresh_on_read`的计时器）。请注意，通过修改 `get`、`search` 等中的相应参数，可以在每次调用的基础上覆盖这些默认值。
 >
 > `ttl` 配置是一个包含可选字段的对象：
 >
@@ -304,8 +304,8 @@
 >
 > `checkpointer.serde` 对象形状反序列化：
 >
-> * `allowed_json_modules` 定义自定义 Python 对象的允许列表，您希望服务器能够从以“json”模式保存的有效负载进行反序列化。这是`[path, to, module, file, symbol]`序列的列表。如果省略，则仅允许LangChain安全默认值。您可以不安全地设置为 `true` 以允许任何模块被反序列化。
-> * `pickle_fallback`：当 JSON 解码失败时是否回退到 pickle 反序列化。
+> * `allowed_json_modules` 定义自定义 Python 对象的允许列表，您希望服务器能够从以“json”模式保存的有效负载进行反序列化。这是`[path, to, module, file, symbol]`序列的列表。如果省略，则仅允许使用LangChain安全默认值。您可以不安全地设置为 `true` 以允许任何模块被反序列化。
+> * `pickle_fallback`：JSON解码失败时是否回退到pickle反序列化。
 >
 > ```json theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > {
@@ -347,7 +347,7 @@
 >
 >> [!注意]
 >>
->> 自定义服务器的 CORS 配置将覆盖设置 [⟦T390⟧ environment variable](https://docs.langchain.com/langsmith/env-var-cloud) 的功能。
+>> 自定义服务器的 CORS 配置将覆盖设置 [⟦T396⟧ environment variable](https://docs.langchain.com/langsmith/env-var-cloud) 的功能。
 >
 > #### 配置 webhook
 >
@@ -378,7 +378,19 @@
 >
 > *（在 v0.3.7 中添加）*
 >
-> 您可以使用 `api_version` 键固定代理服务器的 API 版本。如果您想确保您的服务器使用特定版本的 API，这非常有用。> 默认情况下，云上代理服务器的构建使用服务器的最新稳定版本。这可以通过将 `api_version` 键设置为特定版本来固定。
+> 您可以使用 `api_version` 键固定代理服务器的 API 版本。如果您想确保您的服务器使用特定版本的 API，这非常有用。> 默认情况下，云上代理服务器的构建使用服务器的最新稳定版本。要控制构建使用哪个版本，请将 `api_version` 设置为以下选项之一：
+>
+> |版本选择|示例 `api_version` |构建时使用的版本 |
+> | - | - | - |
+> |确切版本 | `"0.18.1"`​​ |指定的补丁版本。 |
+> |兼容发布范围 | `"~=0.18.0"` | `0.18.x` 系列的最新合格版本，从 `0.18.0` 开始。 |
+> |稳定浮动范围 | `">~=0.18.0"` | `0.18.0` 或以上的最新合格版本。较新的次要版本和主要版本仅在稳定时才符合资格。 `0.18.x` 系列的预售赛可以获得资格。 |
+>
+> 兼容且稳定的浮动范围需要`langgraph-cli>=0.4.30`。
+>
+>> [!警告]
+>>
+>> 将补丁号包含在一个范围内。由两部分组成的范围（例如 `"~=0.18"` 或 `">~=0.18"`）跨越每个 `0.x` 版本，因此它可以解析为更高次要版本的 dev 或 rc 版本。
 >
 > ```json theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > {
@@ -387,15 +399,14 @@
 >   "graphs": {
 >     "chat": "chat.graph:graph"
 >   },
->   "api_version": "0.2"
+>   "api_version": "~=0.18.0"
 > }
 > ```
 >
 > #### 禁用内置路由
 >
 > 您可以使用 `http` 配置块中的布尔标志有选择地禁用内置 HTTP 路由组。这对于您想要最小化服务器暴露表面积的生产代理服务器非常有用。
->
-> 例如，要禁用系统信息和文档路由：
+>> 例如，要禁用系统信息和文档路由：
 >
 > ```json theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > {
@@ -438,7 +449,18 @@
 > *（在 v0.3.7 中添加）*
 >
 > 您可以使用 `api_version` 键固定代理服务器的 API 版本。如果您想确保您的服务器使用特定版本的 API，这非常有用。
-> 默认情况下，云上代理服务器的构建使用服务器的最新稳定版本。这可以通过将 `api_version` 键设置为特定版本来固定。
+> 默认情况下，云上代理服务器的构建使用服务器的最新稳定版本。要控制构建使用哪个版本，请将 `api_version` 设置为以下选项之一：
+>
+> |版本选择|示例 `api_version` |构建时使用的版本 |
+> | - | - | - |
+> |确切版本 | `"0.18.1"` |指定的补丁版本。 |
+> |兼容发布范围 | `"~=0.18.0"` | `0.18.x` 系列的最新合格版本，从 `0.18.0` 开始。 |
+> |稳定浮动范围 | `">~=0.18.0"` | `0.18.0` 或以上的最新合格版本。较新的次要版本和主要版本仅在稳定时才符合资格。 `0.18.x` 系列的预售赛可以获得资格。 |
+>
+>> [!警告]
+>>
+>> 将补丁号包含在一个范围内。由两部分组成的范围（例如 `"~=0.18"` 或 `">~=0.18"`）跨越每个 `0.x` 版本，因此它可以解析为更高次要版本的 dev 或 rc 版本。
+>> 独立的 JS CLI (`npx @langchain/langgraph-cli`) 不接受范围，因此在使用它构建或部署时设置准确的版本。
 >
 > ```json theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > {
@@ -447,7 +469,7 @@
 >   "graphs": {
 >     "chat": "./src/chat/graph.ts:graph"
 >   },
->   "api_version": "0.2"
+>   "api_version": "0.18.1"
 > }
 > ```
 >
@@ -476,9 +498,10 @@
 > * `/metrics` — Prometheus 和 JSON 指标
 > * `/docs` — API 文档 UI
 > * `/openapi.json` — OpenAPI 规范
->> 即使设置了 `disable_meta`，`/ok` 健康检查端点仍然可用，因此像 Kubernetes 这样的编排器仍然可以执行活性和就绪性探测。
 >
-> 其他路由禁用标志包括 `disable_assistants`、`disable_runs`、`disable_threads`、`disable_store` 和 `disable_ui`。对于 MCP、A2A 和 webhook，请参阅各自的指南：[Disable MCP](https://docs.langchain.com/langsmith/server-mcp.md#disable-mcp)、[Disable A2A](https://docs.langchain.com/langsmith/server-a2a.md#disable-a2a)、[Disable webhooks](https://docs.langchain.com/langsmith/use-webhooks.md#disable-webhooks)。
+> 即使设置了 `disable_meta`，`/ok` 健康检查端点仍然可用，因此像 Kubernetes 这样的编排器仍然可以执行活性和就绪性探测。
+>
+> 其他路由禁用标志包括 `disable_assistants`、`disable_runs`、`disable_threads`、`disable_store` 和 `disable_ui`。对于 MCP、A2A 和 webhooks，请参阅各自的指南：[Disable MCP](https://docs.langchain.com/langsmith/server-mcp.md#disable-mcp)、[Disable A2A](https://docs.langchain.com/langsmith/server-a2a.md#disable-a2a)、[Disable webhooks](https://docs.langchain.com/langsmith/use-webhooks.md#disable-webhooks)。
 
 ## 命令
 
@@ -490,9 +513,7 @@
 >
 > ```
 > langgraph [OPTIONS] COMMAND [ARGS]
-> ```
-
-> [标签] JS
+> ```> [标签] JS
 >
 > LangGraph.js CLI 的基本命令是 `langgraphjs`。
 >
@@ -502,7 +523,9 @@
 >
 > 我们建议使用 `npx` 始终使用最新版本的 CLI。
 
-### `dev`> [选项卡] Python
+### `dev`
+
+> [选项卡] Python
 >
 > 在开发模式下运行代理服务器，并具有热重载和调试功能。这种轻量级服务器不需要安装 Docker，适合开发和测试。状态保存到本地目录。
 >
@@ -537,14 +560,12 @@
 > | `--port INTEGER` | `2024` |将服务器绑定到的端口 |
 > | `--no-reload` | |禁用自动重新加载 |
 > | `--n-jobs-per-worker INTEGER` | `1` |每个工人的最大并发作业数 |
-> | `--debug-port INTEGER` | |调试器监听的端口 |
-> | `--wait-for-client` | `False` |在启动服务器之前等待调试器客户端连接到调试端口 |
-> | `--no-browser` | |跳过服务器启动时自动打开浏览器 |> | `--studio-url TEXT` | |要连接的 Studio 实例的 URL。默认为 [https://smith.langchain.com](https://smith.langchain.com) |
+> | `--debug-port INTEGER` | |调试器监听的端口 |> | `--wait-for-client` | `False` |在启动服务器之前等待调试器客户端连接到调试端口 |
+> | `--no-browser` | |跳过服务器启动时自动打开浏览器 |
+> | `--studio-url TEXT` | |要连接的 Studio 实例的 URL。默认为 [https://smith.langchain.com](https://smith.langchain.com) |
 > | `--allow-blocking` | `False` |不要在代码中引发同步 I/O 阻塞操作的错误（在 `0.2.6` 中添加）|
 > | `--tunnel` | `False` |通过公共隧道 (Cloudflare) 公开本地服务器以进行远程前端访问。这可以避免 Safari 等浏览器或网络阻止本地主机连接出现问题 |
-> | `--help` | |显示命令文档 |
-
-> [标签] JS
+> | `--help` | |显示命令文档 |> [标签] JS
 >
 > 以开发模式运行LangGraph API 服务器，并具有热重载功能。这种轻量级服务器不需要安装 Docker，适合开发和测试。状态保存到本地目录。
 >
@@ -563,14 +584,16 @@
 > | `--port INTEGER` | `2024` |将服务器绑定到的端口 |
 > | `--no-reload` | |禁用自动重新加载 |
 > | `--n-jobs-per-worker INTEGER` | |每个工人的工作数量。默认值为 10 |
-> | `--debug-port INTEGER` | |调试器监听的端口 |> | `--wait-for-client` | `False` |在启动服务器之前等待调试器客户端连接到调试端口 |
+> | `--debug-port INTEGER` | |调试器监听的端口 |
+> | `--wait-for-client` | `False` |在启动服务器之前等待调试器客户端连接到调试端口 |
 > | `--no-browser` | |跳过服务器启动时自动打开浏览器 |
 > | `--studio-url TEXT` | |要连接的 Studio 实例的 URL。默认为 [https://smith.langchain.com](https://smith.langchain.com) |
-> | `--allow-blocking` | `False` |不要在代码中引发同步 I/O 阻塞操作的错误 |
-> | `--tunnel` | `False` |通过公共隧道 (Cloudflare) 公开本地服务器以进行远程前端访问。这可以避免浏览器或网络阻止本地主机连接的问题 |
+> | `--allow-blocking` | `False` |不要在代码中引发同步 I/O 阻塞操作的错误 |> | `--tunnel` | `False` |通过公共隧道 (Cloudflare) 公开本地服务器以进行远程前端访问。这可以避免浏览器或网络阻止本地主机连接的问题 |
 > | `--help` | |显示命令文档 |
 
-### `build`> [选项卡] Python
+### `build`
+
+> [选项卡] Python
 >
 > 构建代理服务器 Docker 镜像。
 >
@@ -636,7 +659,7 @@
 > langgraph deploy [OPTIONS] [DOCKER_BUILD_ARGS]
 > ```
 >
-> 此命令还接受所有 [⟦T498⟧](#build) 标志（`--platform`、`-t`、`--pull`、`--no-pull`、`-c`）。详情请参阅`langgraph build --help`。
+> 此命令还接受所有 [⟦T528⟧](#build) 标志（`--platform`、`-t`、`--pull`、`--no-pull`、`-c`）。详情请参阅`langgraph build --help`。
 >
 > **选项**
 >
@@ -645,12 +668,12 @@
 > | `--name TEXT` |当前目录名称 |代理服务器名称。也可以通过 `LANGSMITH_DEPLOYMENT_NAME` 环境变量或 `.env` 文件设置。 |
 > | `--agent-server-id TEXT` | |要更新的现有代理服务器的 ID。如果省略，`--name` 用于查找或创建代理服务器。 |
 > | `--agent-id TEXT` | |按标识符部署到的代理。需要`--agent-environment`，且不能与`--name`或`--agent-server-id`组合使用。也可以通过`LANGSMITH_AGENT_ID`设置。参见[Deploy to an agent environment](https://docs.langchain.com/langsmith/deploy-to-agent-environment.md)。提供`langgraph-cli>=0.4.32`。 |
-> | `--agent-environment TEXT` | |代理服务器报告的环境：`development`、`staging` 或 `production`。需要`--agent-id`。也可以通过`LANGSMITH_AGENT_ENVIRONMENT`设置。提供`langgraph-cli>=0.4.32`。 |
+> | `--agent-environment TEXT` | | Agent 服务器报告的环境：`development`、`staging` 或 `production`。需要`--agent-id`。也可以通过`LANGSMITH_AGENT_ENVIRONMENT`设置。提供`langgraph-cli>=0.4.32`。 |
 > | `--agent-server-type TEXT` | `serverless` |在云上创建新代理服务器时的代理服务器类型。通过 `dedicated` 以获得始终在线的容量。旧版 `dev` 和 `prod` 也被接受。 |
-> | `--remote / --no-remote` | |强制远程或本地构建。默认情况下，如果 Docker 本地不可用，则远程构建。 |> | `--push-to TEXT` | |将映像推送到您管理的注册表中的此存储库（例如`123456789.dkr.ecr.us-east-1.amazonaws.com/agents/my-agent`），然后从中进行部署。自托管 LangSmith 和通过侦听器部署的工作区是必需的，除非您使用 `--image-uri` 代替。使用您现有的 Docker 凭据。在值中给出标签或使用`-t`。不能与`--remote`或`--image-uri`组合使用。 |
+> | `--remote / --no-remote` | |强制远程或本地构建。默认情况下，如果 Docker 本地不可用，则远程构建。 |> | `--push-to TEXT` | |将映像推送到您管理的注册表中的此存储库（例如`123456789.dkr.ecr.us-east-1.amazonaws.com/agents/my-agent`），然后从中进行部署。自托管 LangSmith 以及通过侦听器部署的工作区是必需的，除非您改用 `--image-uri`。使用您现有的 Docker 凭据。在值中给出标签或使用`-t`。不能与`--remote`或`--image-uri`组合使用。 |
 > | `--image TEXT` | |使用现有的本地镜像（例如`my-agent:dev`）而不是构建。该图像必须定位`linux/amd64`。使用`--push-to`，图像会被重新标记并推送。 |
 > | `-t, --tag TEXT` | `latest` |推送图像的标签。 |
-> | `--image-uri TEXT` | |部署您管理的注册表中已有的映像（例如 `123456789.dkr.ecr.us-east-1.amazonaws.com/agents/my-agent@sha256:<digest>`），无需构建、重新标记或推送。对于自托管 LangSmith 以及通过侦听器部署的工作区。必须包括摘要；可变标签会被拒绝，因为 Kubernetes 可以按标签缓存图像，并且会默默地继续运行前一个标签。不能与 `--push-to`、`--image`、`-t` 或 `--remote` 组合使用。 |> | `--listener-id TEXT` | |将运行代理服务器的侦听器，适用于通过您自己的集群中的侦听器部署的工作区。仅在使用 `--push-to` 或 `--image-uri` 创建代理服务器时使用。在 LangSmith Cloud 上，默认为工作区的唯一侦听器。 |
+> | `--image-uri TEXT` | |部署您管理的注册表中已有的映像（例如 `123456789.dkr.ecr.us-east-1.amazonaws.com/agents/my-agent@sha256:<digest>`），无需构建、重新标记或推送。对于自托管 LangSmith 以及通过侦听器部署的工作区。必须包括摘要；可变标签会被拒绝，因为 Kubernetes 可以按标签缓存图像，并且会默默地继续运行前一个标签。不能与 `--push-to`、`--image`、`-t` 或 `--remote` 组合使用。 |> | `--listener-id TEXT` | |将运行代理服务器的侦听器，适用于通过您自己的集群中的侦听器部署的工作区。仅在使用 `--push-to` 或 `--image-uri` 创建代理服务器时使用。在 LangSmith 云上，默认为工作区的唯一侦听器。 |
 > | `--k8s-namespace TEXT` | |侦听器部署到的 Kubernetes 命名空间。仅在使用 `--push-to` 或 `--image-uri` 创建代理服务器时使用。默认为侦听器的唯一命名空间。 |
 > | `--image-pull-secret TEXT` | |代理服务器命名空间中的 Kubernetes 密钥名称（类型 `kubernetes.io/dockerconfigjson`），用于从私有注册表中提取映像。重复给予多个。仅在使用 `--push-to` 或 `--image-uri` 创建代理服务器时使用。 |
 > | `--no-wait` | `False` |推送后跳过等待部署状态。 |
@@ -690,7 +713,7 @@
 >
 > #### 从您管理的注册表进行部署
 >
-> 自托管 LangSmith 和 LangSmith 云工作区通过侦听器部署在您自己的集群（[legacy hybrid model](https://docs.langchain.com/langsmith/hybrid-legacy.md)）中，从您管理的注册表运行映像。将 `--push-to` 传递给该注册表中的存储库。 CLI 构建映像，使用现有的 Docker 凭据推送它，并根据推送的映像创建或更新代理服务器。
+> 自托管 LangSmith 和 LangSmith 通过侦听器部署在您自己的集群（[legacy hybrid model](https://docs.langchain.com/langsmith/hybrid-legacy.md)）中的云工作区，从您管理的注册表运行映像。将 `--push-to` 传递给该注册表中的存储库。 CLI 构建映像，使用现有的 Docker 凭据推送它，并根据推送的映像创建或更新代理服务器。
 >
 > ```bash theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > # Log in to your registry first, for example with AWS ECR
@@ -706,7 +729,7 @@
 > # Push an image you already built
 > langgraph deploy --image my-agent:dev --push-to 123456789.dkr.ecr.us-east-1.amazonaws.com/agents/my-agent
 > ```
->> 控制平面 URL 源自 `LANGSMITH_ENDPOINT`，从项目 `.env` 文件或环境中读取：对于自托管实例，`https://<host>/api-host`，以及用于云端点的匹配LangSmith 云控制平面。要覆盖它，请将 `LANGGRAPH_HOST_URL` 环境变量设置为完整控制平面 URL，包括自托管实例上的 `/api-host`（例如 `https://langsmith.example.com/api-host`）。
+>> 控制平面 URL 源自 `LANGSMITH_ENDPOINT`，从项目 `.env` 文件或环境中读取：对于自托管实例，`https://<host>/api-host`；对于云端点，匹配 LangSmith 云控制平面。要覆盖它，请将 `LANGGRAPH_HOST_URL` 环境变量设置为完整控制平面 URL，包括自托管实例上的 `/api-host`（例如 `https://langsmith.example.com/api-host`）。
 >
 > #### 部署已经推送的镜像
 >
@@ -736,7 +759,7 @@
 >   --listener-id 2b1f0e9c-2d4a-4f1e-9a3b-2c7d8e5f4a10 --k8s-namespace agents
 > ```
 >
-> 在自托管实例上，CLI 仅当您传递 `--listener-id` 或 `--k8s-namespace` 时才会查找侦听器。要提前查找侦听器的 id 和命名空间，例如从脚本传递 `--listener-id` 而不对其进行硬编码，请将 [⟦T603⟧](#deploy-listeners-list) 与 `--json` 一起使用：
+> 在自托管实例上，仅当您传递 `--listener-id` 或 `--k8s-namespace` 时，CLI 才会查找侦听器。要提前查找侦听器的 id 和命名空间，例如从脚本传递 `--listener-id` 而不对其进行硬编码，请将 [⟦T633⟧](#deploy-listeners-list) 与 `--json` 一起使用：
 >
 > ```bash theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > listener_id=$(langgraph deploy listeners list --json | jq -r '.[0].id')
@@ -745,7 +768,7 @@
 > ```
 >
 > 侦听器和命名空间在创建 Agent Server 时是固定的，之后无法更改，因此在现有 Agent Server 上这两个选项都会被拒绝。后期修改只需`--push-to`。
->> 使用 `--push-to` 创建的代理服务器使用 `external_docker` 源。没有`--push-to`创建的代理服务器无法切换​​到它；请改用新的`--name`。
+>> 使用 `--push-to` 创建的代理服务器使用 `external_docker` 源。没有`--push-to`创建的代理服务器无法切换​​到它；请改用新的 `--name`。
 >
 > #### 向私有注册表进行身份验证
 >
@@ -806,7 +829,7 @@
 >
 > 将侦听器的 id 传递给 `langgraph deploy --listener-id` 以通过它进行部署。参见[Choose a listener and namespace](#choose-a-listener-and-namespace)。
 >
-> 传递 `--json` 以 JSON 数组而不是表的形式获取监听器，用于脚本编写（例如，将监听器的 id 通过管道传输到 `--listener-id`）。
+> 传递 `--json` 以 JSON 数组而不是表的形式获取侦听器，用于脚本编写（例如，将侦听器的 id 通过管道传输到 `--listener-id`）。
 >
 > **使用**
 >
@@ -847,7 +870,7 @@
 >
 > \[Beta] 列出代理服务器的修订版本。
 >
-> 使用 [⟦T655⟧](#deploy-list) 列出代理服务器 ID。
+> 使用 [⟦T685⟧](#deploy-list) 列出代理服务器 ID。
 >
 > **使用**
 >
@@ -867,7 +890,7 @@
 >
 > 删除代理服务器。
 >
-> 使用[⟦T665⟧](#deploy-list)找到要删除的代理服务器ID。
+> 使用 [⟦T695⟧](#deploy-list) 查找要删除的代理服务器 ID。
 >
 > **使用**
 >
@@ -912,11 +935,11 @@
 
 > [选项卡] Python
 >
-> 启动代理服务器。对于本地测试，需要具有 LangSmith 访问权限的 LangSmith API 密钥。需要许可证密钥才能用于生产。
+> 启动代理服务器。对于本地测试，需要具有 LangSmith ​​访问权限的 LangSmith API 密钥。需要许可证密钥才能用于生产。
 >
 >> [!提示]
 >>
->> 如果您需要更多关于何时使用`langgraph dev` vs `langgraph up`的信息，请参阅[Local development & testing guide](https://docs.langchain.com/langsmith/local-dev-testing.md)进行详细比较。
+>> 如果您需要了解何时使用`langgraph dev` vs `langgraph up`，请参阅[Local development & testing guide](https://docs.langchain.com/langsmith/local-dev-testing.md)进行详细比较。
 >
 > **使用**
 >
@@ -934,11 +957,11 @@
 > | `--postgres-uri TEXT` |本地数据库|用于数据库的 Postgres URI。 |
 > | `--watch` | |文件更改后重新启动 |
 > | `--api-url TEXT` | `http://127.0.0.1:[PORT]` | Studio 用于访问 API 的 URL。 |
-> | `--studio-url TEXT` | |要连接的 Studio 实例的 URL。默认为`https://smith.langchain.com`。 |
+> | `--studio-url TEXT` | |要连接的 Studio 实例的 URL。默认为 `https://smith.langchain.com`。 |
 > | `--verbose` | |显示服务器日志的更多输出。 |> | `-c, --config FILE` | `langgraph.json` |声明依赖项、图表和环境变量的配置文件的路径。 |
 > | `-d, --docker-compose FILE` | | docker-compose.yml 文件的路径以及要启动的附加服务。 |
 > | `-p, --port INTEGER` | `8123` |要暴露的端口。示例：`langgraph up --port 8000` |
-> | `--pull / --no-pull` | `pull` |拉取最新镜像。使用 `--no-pull` 运行带有本地构建的镜像的服务器。示例：`langgraph up --no-pull` |
+> | `--pull / --no-pull` | `pull` |拉取最新镜像。使用 `--no-pull` 运行带有本地构建镜像的服务器。示例：`langgraph up --no-pull` |
 > | `--recreate / --no-recreate` | `no-recreate` |即使容器的配置和映像未更改，也重新创建容器 |
 > | `--help` | |显示命令文档。 |
 >

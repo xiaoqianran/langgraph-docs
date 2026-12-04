@@ -148,7 +148,7 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 ## 常见模式中断解锁的关键是能够暂停执行并等待外部输入。这对于各种用例都很有用，包括：
 
 * [Approval workflows](#approve-or-reject)：在执行关键操作（API 调用、数据库更改、金融交易）之前暂停
-* [Handling multiple interrupts](#handling-multiple-interrupts)：在单次调用中恢复多个中断时，将中断 ID 与恢复值配对
+* [Handling multiple interrupts](#handling-multiple-interrupts)：在单次调用中恢复多个中断时将中断 ID 与恢复值配对
 * [Review and edit](#review-and-edit-state)：让人们在继续之前检查和修改LLM输出或工具调用
 * [Interrupting tool calls](#interrupts-in-tools)：执行工具调用前暂停，以在执行前查看和编辑工具调用
 * [Validating human input](#validating-human-input)：在继续下一步验证人工输入之前暂停
@@ -941,7 +941,7 @@ def node_in_subgraph(state: State):
     # ...
 ```
 
-## 使用中断进行调试要调试和测试图形，您可以使用静态中断作为断点，一次单步执行一个节点的图形执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interrupt_before` 和 `interrupt_after` 来设置这些。
+## 使用中断进行调试要调试和测试图表，您可以使用静态中断作为断点，一次单步执行一个节点的图表执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interrupt_before` 和 `interrupt_after` 来设置这些。
 
 > [!注意]
 >
@@ -992,15 +992,20 @@ def node_in_subgraph(state: State):
 >     config=config,
 > )
 >
-> # Resume the graph
-> graph.invoke(None, config=config)  # [!code highlight]
+> # Resume the graph. Pass the same interrupt settings again.
+> graph.invoke(
+>     None,
+>     interrupt_before=["node_a"],  # [!code highlight]
+>     interrupt_after=["node_b", "node_c"],  # [!code highlight]
+>     config=config,
+> )
 > ```
 >
-> 1. 使用`interrupt_before`和`interrupt_after`参数调用`graph.invoke`。这是一个运行时配置，可以针对每次调用进行更改。
+> 1. 在每次 `invoke` 调用时传递 `interrupt_before` 和 `interrupt_after`。这些是运行时设置，不会在调用过程中持续存在。
 > 2. `interrupt_before` 指定执行该节点之前应暂停执行的节点。
 > 3. `interrupt_after` 指定该节点执行完毕后应暂停执行的节点。
 > 4. 运行图表直至遇到第一个断点。
-> 5. 通过传入 `None` 作为输入来恢复图表。这将运行图表直到遇到下一个断点。
+> 5. 通过传递 `None` 作为输入和相同的中断设置来恢复。该图运行直到下一个断点。如果在恢复时忽略中断设置，则执行将在没有这些断点的情况下继续。
 
 > [!提示]
 >

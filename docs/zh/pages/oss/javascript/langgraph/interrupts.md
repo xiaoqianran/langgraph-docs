@@ -354,7 +354,7 @@ await graph.invoke(new Command({ resume: false }), config);
 > console.log(resumed.status); // -> "approved"
 > ```
 
-### 查看和编辑状态有时您希望在继续之前让人工检查并编辑部分图形状态。这对于纠正法学硕士、添加缺失的信息或进行调整非常有用。
+### 查看和编辑状态有时，您希望在继续之前让人工检查并编辑部分图形状态。这对于纠正法学硕士、添加缺失的信息或进行调整非常有用。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { interrupt } from "@langchain/langgraph";
@@ -962,7 +962,7 @@ async function nodeInSubgraph(state: State) {
 }
 ```
 
-## 使用中断进行调试要调试和测试图形，您可以使用静态中断作为断点，一次单步执行一个节点的图形执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interruptBefore` 和 `interruptAfter` 来设置这些。
+## 使用中断进行调试要调试和测试图表，您可以使用静态中断作为断点，一次单步执行一个节点的图表执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interruptBefore` 和 `interruptAfter` 来设置这些。
 
 > [!注意]
 >
@@ -998,24 +998,26 @@ async function nodeInSubgraph(state: State) {
 > 6. 通过传入 `null` 作为输入来恢复图表。这将运行图表直到遇到下一个断点。> [选项卡] 在运行时
 >
 > ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-> // Run the graph until the breakpoint
-> graph.invoke(inputs, {
+> const config = {
 >     interruptBefore: ["node_a"],  // [!code highlight]
 >     interruptAfter: ["node_b", "node_c"],  // [!code highlight]
 >     configurable: {
 >         thread_id: "some_thread"
 >     }
-> });
+> };
 >
-> // Resume the graph
-> await graph.invoke(null, config);  // [!code highlight]
+> // Run the graph until the breakpoint
+> await graph.invoke(inputs, config);
+>
+> // Resume the graph. Pass the same interrupt settings again.
+> await graph.invoke(null, config);
 > ```
 >
-> 1. 使用`interruptBefore`和`interruptAfter`参数调用`graph.invoke`。这是一个运行时配置，可以针对每次调用进行更改。
+> 1. 在每次 `invoke` 调用时传递 `interruptBefore` 和 `interruptAfter`。这些是运行时设置，不会在调用过程中持续存在。
 > 2. `interruptBefore` 指定执行该节点之前应暂停执行的节点。
 > 3. `interruptAfter` 指定该节点执行完毕后应暂停执行的节点。
 > 4. 运行图表直至遇到第一个断点。
-> 5. 通过传入 `null` 作为输入来恢复图表。这将运行图表直到遇到下一个断点。
+> 5. 通过传递 `null` 作为输入和相同的中断设置来恢复。该图运行直到下一个断点。如果在恢复时忽略中断设置，则执行将在没有这些断点的情况下继续。
 
 > [!提示]
 >

@@ -12,9 +12,9 @@
 
 Generative user interfaces (Generative UI) allows agents to go beyond text and generate rich user interfaces. This enables creating more interactive and context-aware applications where the UI adapts based on the conversation flow and AI responses.
 
-![Agent Chat showing a prompt about booking/lodging and a generated set of hotel listing cards (images, titles, prices, locations) rendered inline as UI components.](https://mintcdn.com/langchain-5e9cc07a/JOyLr_spVEW0t2KF/langsmith/images/generative-ui-sample.jpg?fit=max\&auto=format\&n=JOyLr_spVEW0t2KF\&q=85\&s=105943c6c28853fad0a9bc3b4af3a999)
+![A chat UI showing a prompt about booking/lodging and a generated set of hotel listing cards (images, titles, prices, locations) rendered inline as UI components.](https://mintcdn.com/langchain-5e9cc07a/JOyLr_spVEW0t2KF/langsmith/images/generative-ui-sample.jpg?fit=max\&auto=format\&n=JOyLr_spVEW0t2KF\&q=85\&s=105943c6c28853fad0a9bc3b4af3a999)
 
-LangSmith supports colocating your React components with your graph code. This allows you to focus on building specific UI components for your graph while easily plugging into existing chat interfaces such as [Agent Chat](https://agentchat.vercel.app) and loading the code only when actually needed.
+LangSmith supports colocating your React components with your graph code. This allows you to focus on building specific UI components for your graph while easily plugging them into a chat UI built with [`useStream`](/oss/python/langchain/frontend/overview) and loading the code only when actually needed.
 
 ## Tutorial
 

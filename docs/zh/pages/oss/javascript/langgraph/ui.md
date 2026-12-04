@@ -1,64 +1,30 @@
 <!-- langgraph-docs: machine-translated zh-CN from English source -->
 
-<!-- langgraph-docs: Agent Chat UI | https://docs.langchain.com/oss/javascript/langgraph/ui -->
+<!-- langgraph-docs: Build a chat UI | https://docs.langchain.com/oss/javascript/langgraph/ui -->
 
-# 代理聊天界面
+# 构建一个聊天界面
 
-[Agent Chat UI](https://github.com/langchain-ai/agent-chat-ui) 是一个 Next.js 应用程序，提供用于与任何 LangChain 代理交互的对话界面。它支持实时聊天、工具可视化以及时间旅行调试和状态分叉等高级功能。代理聊天 UI 与使用 [⟦T2⟧](https://reference.langchain.com/javascript/langchain/index/createAgent) 创建的代理无缝协作，并以最少的设置为您的代理提供交互式体验，无论您是在本地运行还是在部署的上下文中（例如 [LangSmith](/langsmith/observability)）运行。
+使用 useStream 和组件库（例如 AI Elements 或 CopilotKit）将聊天 UI 连接到您的代理
 
-代理聊天 UI 是开源的，可以根据您的应用程序需求进行调整。
+使用 [⟦T0⟧](https://reference.langchain.com/javascript/langchain-react/index/useStream) 将您的代理连接到聊天 UI，然后使用下面的组件库之一进行渲染。 `useStream` 可与 [local](/oss/javascript/langgraph/studio#set-up-local-agent-server) 和 [deployed](/oss/javascript/langgraph/deploy) 代理配合使用。对于工具调用、人机交互和时间旅行等模式，请参阅[frontend overview](/oss/javascript/langgraph/frontend/overview)。
 
-[Agent Chat UI](https://www.youtube.com/embed/lInrwVnZ83o?si=Uw66mPtCERJm0EjU)
+## 组件库
 
-> [!提示]
+> [卡][AI Elements](/oss/javascript/langchain/frontend/integrations/ai-elements)
 >
-> 您可以在代理聊天 UI 中使用生成 UI。有关更多信息，请参阅[Implement generative user interfaces with LangGraph](/langsmith/generative-ui-react)。
+> 用于 AI 聊天的可组合的基于 shadcn/ui 的组件。放入 `Conversation`、`Message`、`Tool` 和 `Reasoning`，并将它们直接连接到 `stream.messages`。
 
-### 快速开始
-
-最快的入门方法是使用托管版本：
-
-1. **参观[Agent Chat UI](https://agentchat.vercel.app)**
-2. **通过输入您的部署 URL 或本地服务器地址来连接您的代理**
-3. **开始聊天** - UI会自动检测并渲染工具调用和中断
-
-### 本地发展
-
-对于自定义或本地开发，您可以在本地运行代理聊天 UI：
-
-```bash Use npx theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-# Create a new Agent Chat UI project
-npx create-agent-chat-app --project-name my-chat-ui
-cd my-chat-ui
-
-# Install dependencies and start
-pnpm install
-pnpm dev
-```
-
-```bash Clone repository theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-# Clone the repository
-git clone https://github.com/langchain-ai/agent-chat-ui.git
-cd agent-chat-ui
-
-# Install dependencies and start
-pnpm install
-pnpm dev
-```
-
-### 连接到您的代理
-
-代理聊天 UI 可以连接到 [local](/oss/javascript/langgraph/studio#set-up-local-agent-server) 和 [deployed agents](/oss/javascript/langgraph/deploy)。
-
-启动代理聊天 UI 后，您需要将其配置为连接到您的代理：1. **图表 ID**：输入您的图表名称（可在 `langgraph.json` 文件中的 `graphs` 下找到）
-2. **部署 URL**：您的代理服务器的端点（例如，用于本地开发的`http://localhost:2024`，或您部署的代理的 URL）
-3. **LangSmith API 密钥（可选）**：添加您的 LangSmith API 密钥（如果您使用本地代理服务器则不需要）
-
-配置完成后，代理聊天 UI 将自动获取并显示代理中任何中断的线程。
-
-> [!提示]
+> [卡][CopilotKit](/oss/javascript/langchain/frontend/integrations/copilotkit)
 >
-> 代理聊天 UI 对呈现工具调用和工具结果消息提供开箱即用的支持。要自定义显示的消息，请参阅[Hiding Messages in the Chat](https://github.com/langchain-ai/agent-chat-ui?tab=readme-ov-file#hiding-messages-in-the-chat)。
+> 完整的人工智能聊天运行时，具有结构化生成 UI 支持。将自定义 CopilotKit 端点添加到您的 LangGraph 部署中，然后在 React 中渲染动态组件树。
+
+> [卡][assistant-ui](/oss/javascript/langchain/frontend/integrations/assistant-ui)
+>
+> 具有完整运行时层的 Headless React 框架。通过 `useExternalStoreRuntime` 适配器将 `useStream` 桥接到 `AssistantRuntimeProvider`。
+
+> [卡][OpenUI](/oss/javascript/langchain/frontend/integrations/openui)
+>
+> 生成式 UI 库，使代理可以在声明性组件 DSL 中生成完整的交互式仪表板。专为数据丰富的报告式 UI 而构建。
 
 ***
 
