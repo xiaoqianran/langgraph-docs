@@ -6,11 +6,11 @@
 
 中断允许您在特定点暂停图形执行并在继续之前等待外部输入。这可以实现需要外部输入才能继续的人机交互模式。当触发中断时，LangGraph 使用其[persistence](https://docs.langchain.com/oss/javascript/langgraph/persistence.md) 层保存图形状态，并无限期等待，直到恢复执行。
 
-中断通过在图形节点中的任意点调用 `interrupt()` 函数来工作。该函数接受向调用者显示的任何 JSON 可序列化值。当您准备好继续时，您可以通过使用 `Command` 重新调用图形来恢复执行，然后该图将成为从节点内部调用 `interrupt()` 的返回值。
+中断通过在图形节点中的任意点调用 `interrupt()` 函数来工作。该函数接受向调用者显示的任何 JSON 可序列化值。 When you're ready to continue, you resume execution by re-invoking the graph using `Command`, which then becomes the return value of the `interrupt()` call from inside the node.
 
-与静态断点（在特定节点之前或之后暂停）不同，中断是动态的：它们可以放置在代码中的任何位置，并且可以根据应用程序逻辑设置条件。* **检查点保留您的位置：** 检查点写入准确的图形状态，以便您可以稍后恢复，即使处于错误状态也是如此。
+Unlike static breakpoints (which pause before or after specific nodes), interrupts are **dynamic**: they can be placed anywhere in your code and can be conditional based on your application logic.* **检查点保留您的位置：** 检查点写入准确的图形状态，以便您可以稍后恢复，即使处于错误状态也是如此。
 * **`thread_id` 是您的指针：** 使用 `{ configurable: { thread_id: ... } }` 作为 `invoke` 方法的选项来告诉检查指针要加载哪个状态。
-* **中断有效负载表面为`__interrupt__`：**您传递给`interrupt()`的值返回到`__interrupt__`字段中的调用者，以便您知道图表正在等待什么。
+* **Interrupt payloads surface as `__interrupt__`:** the values you pass to `interrupt()` return to the caller in the `__interrupt__` field so you know what the graph is waiting on.
 
 您选择的 `thread_id` 实际上是您的持久光标。重用它会恢复相同的检查点；使用新值启动一个处于空状态的全新线程。
 
@@ -36,7 +36,7 @@ async function approvalNode(state: State) {
 }
 ```
 
-当您拨打 [⟦T48⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 时，会发生以下情况：1. **图形执行在调用 [⟦T49⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 的确切位置暂停**
+当您拨打 [⟦T48⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 时，会发生以下情况：1. **Graph execution gets suspended** at the exact point where [⟦T49⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) is called
 
 2. **使用检查指针保存状态**，以便稍后可以恢复执行，在生产中，这应该是一个持久的检查指针（例如由数据库支持）
 
@@ -44,7 +44,7 @@ async function approvalNode(state: State) {
 
 4. **Graph 无限期地等待**，直到您通过响应恢复执行
 
-5. 当您恢复时，**响应会被传回**节点，成为`interrupt()`调用的返回值
+5. **Response is passed back** into the node when you resume, becoming the return value of the `interrupt()` call
 
 ## 恢复中断
 
@@ -77,7 +77,7 @@ await graph.invoke(new Command({ resume: true }), config);
 >
 > `new Command({ resume: ... })` 是**唯一** `Command` 模式，旨在作为 `invoke()`/`stream()`/`stream_events()` 的输入。其他`Command`参数（`update`、`goto`、`graph`）是为[returning from node functions](https://docs.langchain.com/oss/javascript/langgraph/graph-api.md#command)设计的。不要传递 `new Command({ update: ... })` 作为输入来继续多轮对话，而是传递一个普通的输入对象。
 
-## 定义中断响应模式
+## Define an interrupt response schema
 
 [⟦T70⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 的 `responseSchema` 选项描述了恢复图表时预期的输入。客户端可以使用该架构来呈现键入的输入表单。
 
@@ -85,7 +85,7 @@ await graph.invoke(new Command({ resume: true }), config);
 >
 > 中断响应模式需要 `@langchain/langgraph` 版本 1.4.16 或更高版本。
 
-传递 Zod 架构来验证简历值。 LangGraph 将其转换为 JSON 架构，并将其包含在 `Interrupt.response_schema` 中，与中断的 `value` 负载分开。该模式可用于返回调用者的中断和检查点任务中断。此示例使用 LangGraph 中断测试的批准模式：
+Pass a Zod schema to validate resume values. LangGraph 将其转换为 JSON 架构，并将其包含在 `Interrupt.response_schema` 中，与中断的 `value` 负载分开。该模式可用于返回调用者的中断和检查点任务中断。此示例使用 LangGraph 中断测试的批准模式：
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import {
@@ -134,7 +134,7 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 
 ![Studio interrupt form with an approval toggle, a note field, and a numeric amount set to 125.50](https://mintcdn.com/langchain-5e9cc07a/u62GP5wl5NeQqwjE/images/langgraph-interrupt-response-schema.png?fit=max\&auto=format\&n=u62GP5wl5NeQqwjE\&q=85\&s=b10304786d356849862616a60b74aa3d)
 
-## 常见模式
+## Common patterns
 
 中断解锁的关键是能够暂停执行并等待外部输入。这对于各种用例都很有用，包括：* [Approval workflows](#approve-or-reject)：在执行关键操作（API 调用、数据库更改、金融交易）之前暂停
 * [Handling multiple interrupts](#handling-multiple-interrupts)：在单次调用中恢复多个中断时，将中断 ID 与恢复值配对
@@ -153,7 +153,7 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 * 通过`stream.interrupted`检测中断并从`stream.interrupts`读取中断负载
 * 通过使用`Command(resume=...)`再次调用`stream_events`来恢复执行，并重复直到`stream.interrupted`为假
 
-```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { Command } from "@langchain/langgraph";
 
 let streamInput: Record<string, unknown> | Command = initialInput;
@@ -354,7 +354,7 @@ await graph.invoke(new Command({ resume: false }), config);
 > console.log(resumed.status); // -> "approved"
 > ```
 
-### 查看和编辑状态有时您希望在继续之前让人工检查并编辑部分图形状态。这对于纠正法学硕士、添加缺失的信息或进行调整非常有用。
+### 查看和编辑状态有时，您希望在继续之前让人工检查并编辑部分图形状态。这对于纠正法学硕士、添加缺失的信息或进行调整非常有用。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { interrupt } from "@langchain/langgraph";
@@ -587,7 +587,7 @@ const sendEmailTool = tool(
 3. 如果答案无效，则返回更新后的`pendingQuestion`，以便下次调用重新提示。
 4. 使用`addConditionalEdges`路由回节点，直到收集到有效值。
 
-```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { interrupt } from "@langchain/langgraph";
 
 const getAgeNode: typeof State.Node = (state) => {
@@ -962,7 +962,7 @@ async function nodeInSubgraph(state: State) {
 }
 ```
 
-## 使用中断进行调试要调试和测试图表，您可以使用静态中断作为断点，一次单步执行一个节点的图表执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interruptBefore` 和 `interruptAfter` 来设置这些。
+## 使用中断进行调试要调试和测试图形，您可以使用静态中断作为断点，一次单步执行一个节点的图形执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interruptBefore` 和 `interruptAfter` 来设置这些。
 
 > [!注意]
 >
@@ -985,9 +985,9 @@ async function nodeInSubgraph(state: State) {
 > };
 >
 > // Run the graph until the breakpoint
-> await graph.invoke(inputs, config);# [!code highlight]
+> await graph.invoke(inputs, config); // [!code highlight]
 >
-> await graph.invoke(null, config);  # [!code highlight]
+> await graph.invoke(null, config);  // [!code highlight]
 > ```
 >
 > 1. 断点在`compile`时间内设置。

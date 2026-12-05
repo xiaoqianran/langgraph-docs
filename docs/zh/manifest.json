@@ -85,12 +85,12 @@
       "translatedAt": "2026-12-02T07:10:43.410Z"
     },
     "oss/javascript/langgraph/human-in-the-loop.md": {
-      "hash": "497b734ec732ac091aec04ba92ec3d417adaf814",
-      "translatedAt": "2026-12-04T18:16:35.634Z"
+      "hash": "4bfc6c467080b0ce657eb4a3896a0ac55b3b3506",
+      "translatedAt": "2026-12-05T18:20:31.383Z"
     },
     "oss/javascript/langgraph/interrupts.md": {
-      "hash": "16035aef15e8c6a78ca4211904235705da177cfa",
-      "translatedAt": "2026-12-04T18:16:37.846Z"
+      "hash": "a0fba6d280582760dbb906c172a55314316b5942",
+      "translatedAt": "2026-12-05T18:20:30.929Z"
     },
     "oss/javascript/langgraph/observability.md": {
       "hash": "adee9a37b3ea7481472cbddaef1794119a533d70",
@@ -561,10 +561,10 @@
       "translatedAt": "2026-11-07T15:51:37.995Z"
     }
   },
-  "updatedAt": "2026-12-04T18:16:58.471Z",
+  "updatedAt": "2026-12-05T18:20:31.383Z",
   "stats": {
-    "translated": 9,
-    "skipped": 105,
+    "translated": 2,
+    "skipped": 112,
     "failed": 0,
     "total": 114
   }
