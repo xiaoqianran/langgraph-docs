@@ -6,23 +6,23 @@
 
 中断允许您在特定点暂停图形执行并在继续之前等待外部输入。这可以实现需要外部输入才能继续的人机交互模式。当触发中断时，LangGraph 使用其[persistence](/oss/javascript/langgraph/persistence) 层保存图形状态，并无限期等待，直到恢复执行。
 
-中断通过在图形节点中的任意点调用 `interrupt()` 函数来工作。该函数接受向调用者显示的任何 JSON 可序列化值。 When you're ready to continue, you resume execution by re-invoking the graph using `Command`, which then becomes the return value of the `interrupt()` call from inside the node.
+中断通过在图形节点中的任意点调用 `interrupt()` 函数来工作。该函数接受向调用者显示的任何 JSON 可序列化值。当您准备好继续时，您可以通过使用 `Command` 重新调用图形来恢复执行，然后该图将成为从节点内部调用 `interrupt()` 的返回值。
 
-Unlike static breakpoints (which pause before or after specific nodes), interrupts are **dynamic**: they can be placed anywhere in your code and can be conditional based on your application logic.* **Checkpointing keeps your place:** the checkpointer writes the exact graph state so you can resume later, even when in an error state.
-* **`thread_id` is your pointer:** use `{ configurable: { thread_id: ... } }` as options to the `invoke` method to tell the checkpointer which state to load.
-* **Interrupt payloads surface as `__interrupt__`:** the values you pass to `interrupt()` return to the caller in the `__interrupt__` field so you know what the graph is waiting on.
+与静态断点（在特定节点之前或之后暂停）不同，中断是动态的：它们可以放置在代码中的任何位置，并且可以根据应用程序逻辑设置条件。* **检查点保留您的位置：** 检查点写入准确的图形状态，以便您可以稍后恢复，即使处于错误状态也是如此。
+* **`thread_id` 是您的指针：** 使用 `{ configurable: { thread_id: ... } }` 作为 `invoke` 方法的选项来告诉检查指针要加载哪个状态。
+* **中断有效负载表面为`__interrupt__`：**您传递给`interrupt()`的值返回到`__interrupt__`字段中的调用者，以便您知道图表正在等待什么。
 
-The `thread_id` you choose is effectively your persistent cursor.重用它会恢复相同的检查点； using a new value starts a brand-new thread with an empty state.
+您选择的 `thread_id` 实际上是您的持久光标。重用它会恢复相同的检查点；使用新值启动一个处于空状态的全新线程。
 
 ## 使用 `interrupt` 暂停
 
-The [⟦T44⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) function pauses graph execution and returns a value to the caller. When you call [⟦T45⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) within a node, LangGraph saves the current graph state and waits for you to resume execution with input.
+[⟦T44⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 函数暂停图形执行并向调用者返回一个值。当您在节点内调用 [⟦T45⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 时，LangGraph 会保存当前图形状态并等待您通过输入恢复执行。
 
 要使用[⟦T46⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)，您需要：
 
-1. A **checkpointer** to persist the graph state (use a durable checkpointer in production)
-2. A **thread ID** in your config so the runtime knows which state to resume from
-3. To call `interrupt()` where you want to pause (payload must be JSON-serializable)
+1. 用于持久化图形状态的**检查点**（在生产中使用持久检查点）
+2. 配置中的 **线程 ID**，以便运行时知道从哪个状态恢复
+3. 在要暂停的地方调用`interrupt()`（有效负载必须是JSON可序列化的）
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { interrupt } from "@langchain/langgraph";
@@ -68,7 +68,7 @@ console.log(result.__interrupt__);
 await graph.invoke(new Command({ resume: true }), config);
 ```
 
-**Key points about resuming:*** 恢复时必须使用与中断发生时使用的**相同的线程 ID**
+**恢复要点：*** 恢复时必须使用与中断发生时使用的**相同的线程 ID**
 * 传递给`new Command({ resume: ... })`的值成为[⟦T55⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)调用的返回值
 * 节点从恢复时调用[⟦T56⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)的节点开始重新启动，因此[⟦T57⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)之前的任何代码都会再次运行
 * 您可以传递任何 JSON 可序列化值作为恢复值，当您指定 Zod `responseSchema` 时需要进行验证
@@ -77,7 +77,7 @@ await graph.invoke(new Command({ resume: true }), config);
 >
 > `new Command({ resume: ... })` 是**唯一** `Command` 模式，旨在作为 `invoke()`/`stream()`/`stream_events()` 的输入。其他`Command`参数（`update`、`goto`、`graph`）是为[returning from node functions](/oss/javascript/langgraph/graph-api#command)设计的。不要传递 `new Command({ update: ... })` 作为输入来继续多轮对话，而是传递一个普通的输入对象。
 
-## Define an interrupt response schema
+## 定义中断响应模式
 
 [⟦T70⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 的 `responseSchema` 选项描述了恢复图表时预期的输入。客户端可以使用该架构来呈现键入的输入表单。
 
@@ -85,7 +85,7 @@ await graph.invoke(new Command({ resume: true }), config);
 >
 > 中断响应模式需要 `@langchain/langgraph` 版本 1.4.16 或更高版本。
 
-Pass a Zod schema to validate resume values. LangGraph 将其转换为 JSON 架构，并将其包含在 `Interrupt.response_schema` 中，与中断的 `value` 负载分开。该模式可用于返回调用者的中断和检查点任务中断。此示例使用 LangGraph 中断测试的批准模式：
+传递 Zod 架构来验证简历值。 LangGraph 将其转换为 JSON 架构，并将其包含在 `Interrupt.response_schema` 中，与中断的 `value` 负载分开。该模式可用于返回调用者的中断和检查点任务中断。此示例使用 LangGraph 中断测试的批准模式：
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import {
@@ -134,7 +134,7 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 
 ![Studio interrupt form with an approval toggle, a note field, and a numeric amount set to 125.50](https://mintcdn.com/langchain-5e9cc07a/u62GP5wl5NeQqwjE/images/langgraph-interrupt-response-schema.png?fit=max\&auto=format\&n=u62GP5wl5NeQqwjE\&q=85\&s=b10304786d356849862616a60b74aa3d)
 
-## Common patterns
+## 常见模式
 
 中断解锁的关键是能够暂停执行并等待外部输入。这对于各种用例都很有用，包括：* [Approval workflows](#approve-or-reject)：在执行关键操作（API 调用、数据库更改、金融交易）之前暂停
 * [Handling multiple interrupts](#handling-multiple-interrupts)：在单次调用中恢复多个中断时，将中断 ID 与恢复值配对
@@ -153,7 +153,7 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 * 通过`stream.interrupted`检测中断并从`stream.interrupts`读取中断负载
 * 通过使用`Command(resume=...)`再次调用`stream_events`来恢复执行，并重复直到`stream.interrupted`为假
 
-```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { Command } from "@langchain/langgraph";
 
 let streamInput: Record<string, unknown> | Command = initialInput;
@@ -354,7 +354,7 @@ await graph.invoke(new Command({ resume: false }), config);
 > console.log(resumed.status); // -> "approved"
 > ```
 
-### 查看和编辑状态有时，您希望在继续之前让人工检查并编辑部分图形状态。这对于纠正法学硕士、添加缺失的信息或进行调整非常有用。
+### 查看和编辑状态有时您希望在继续之前让人工检查并编辑部分图形状态。这对于纠正法学硕士、添加缺失的信息或进行调整非常有用。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { interrupt } from "@langchain/langgraph";
@@ -587,7 +587,7 @@ const sendEmailTool = tool(
 3. 如果答案无效，则返回更新后的`pendingQuestion`，以便下次调用重新提示。
 4. 使用`addConditionalEdges`路由回节点，直到收集到有效值。
 
-```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}} theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { interrupt } from "@langchain/langgraph";
 
 const getAgeNode: typeof State.Node = (state) => {

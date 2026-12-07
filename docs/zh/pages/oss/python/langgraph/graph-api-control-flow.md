@@ -30,7 +30,7 @@ flowchart LR
     class startNode terminal
 ```
 
-在 [StateGraph](/oss/python/langgraph/graph-api#stategraph) 上添加一系列带有 [⟦T43⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node) 和 [⟦T44⟧](https://reference.langchain.com/python/langgraph/pregel/_draw/add_edge) 的节点：
+在 [StateGraph](/oss/python/langgraph/graph-api#stategraph) 上添加带有 [⟦T43⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node) 和 [⟦T44⟧](https://reference.langchain.com/python/langgraph/pregel/_draw/add_edge) 的节点序列：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.graph import START, StateGraph
@@ -137,9 +137,7 @@ builder.add_edge("step_2", "step_3")
 
 * [⟦T49⟧](https://reference.langchain.com/python/langgraph/pregel/_draw/add_edge) 采用节点名称。对于裸函数，默认名称为`node.__name__`。
 * 该图需要一个入口点：从[START node](/oss/python/langgraph/graph-api#start-node)添加一条边。
-* 当没有更多节点要执行时，图表将停止。
-
-然后[compile](/oss/python/langgraph/graph-api#compiling-your-graph)图表。编译运行基本结构检查（例如，孤立节点）。当应用程序需要持久性时，在此处传递 [checkpointer](/oss/python/langgraph/persistence)。
+* 当没有更多节点要执行时，图表将停止。然后[compile](/oss/python/langgraph/graph-api#compiling-your-graph)图表。编译运行基本的结构检查，例如来自`START`的入口点和指向现有节点的边。它不会标记没有边到达的节点。当应用程序需要持久性时，在此处传递 [checkpointer](/oss/python/langgraph/persistence)。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 graph = builder.compile()
@@ -155,7 +153,9 @@ graph.invoke({"value_1": "c"})
 {'value_1': 'a b', 'value_2': 10}
 ```
 
-请注意：* 此调用传递一个状态键的值。节点还可以写入不在输入中的键。
+请注意：
+
+* 此调用传递一个状态键的值。节点还可以写入不在输入中的键。
 * 第一个节点覆盖传入的值。
 * 第二个节点更新该值。
 * 第三个节点填充不同的键。
@@ -163,7 +163,7 @@ graph.invoke({"value_1": "c"})
 > [!提示]
 >
 > **内置速记**
-> `langgraph>=0.2.46` 包含用于添加节点序列的内置速记法 `add_sequence`。您可以按如下方式编译相同的图表：
+> `langgraph>=0.2.46` 包含用于添加节点序列的内置简写 `add_sequence`。您可以按如下方式编译相同的图表：
 >
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > builder = StateGraph(State).add_sequence([step_1, step_2, step_3])  # [!code highlight]
@@ -180,9 +180,7 @@ graph.invoke({"value_1": "c"})
 
 ### 并行运行图节点
 
-此示例从 `Node A` 扇出到 `B` 和 `C`，然后扇入到 `D`。该状态使用[reducer](/oss/python/langgraph/graph-api#reducers)，因此该键的值会累积而不是覆盖。对于列表，这意味着将新列表连接到现有列表上。参见[Process state updates with reducers](/oss/python/langgraph/graph-api-state#process-state-updates-with-reducers)。
-
-```mermaid theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+此示例从 `Node A` 扇出到 `B` 和 `C`，然后扇入到 `D`。该状态使用[reducer](/oss/python/langgraph/graph-api#reducers)，因此该键的值会累积而不是覆盖。对于列表，这意味着将新列表连接到现有列表上。参见[Process state updates with reducers](/oss/python/langgraph/graph-api-state#process-state-updates-with-reducers)。```mermaid theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 %%{init:{'theme':'base','themeVariables':{'lineColor':'#40668D','primaryColor':'#E5F4FF','primaryTextColor':'#030710','primaryBorderColor':'#006DDD'}}}%%
 flowchart LR
     startNode([START]) --> a[a]
@@ -257,7 +255,9 @@ Adding "A" to []
 Adding "B" to ['A']
 Adding "C" to ['A']
 Adding "D" to ['A', 'B', 'C']
-```> [!注意]
+```
+
+> [!注意]
 >
 > 在上面的例子中，节点`"b"`和`"c"`在同一个[superstep](/oss/python/langgraph/graph-api#super-steps)中并发执行。由于它们处于同一步骤，因此节点 `"d"` 在 `"b"` 和 `"c"` 都完成后执行。
 >
@@ -270,7 +270,7 @@ Adding "D" to ['A', 'B', 'C']
 > 对于不稳定的工作，例如不可靠的 API 调用，请使用：
 >
 > 1. 节点内的普通`try` / `except`（或等效）。
-> 2. 节点上的 **[⟦T64⟧](https://reference.langchain.com/python/langgraph/types/#langgraph.types.RetryPolicy)**，因此 LangGraph 重试选定的异常。只有失败的分支才会重试，因此成功的同级分支不会重新运行。
+> 2. 节点上的 **[⟦T65⟧](https://reference.langchain.com/python/langgraph/types/#langgraph.types.RetryPolicy)**，因此 LangGraph 重试选定的异常。只有失败的分支才会重试，因此成功的同级分支不会重新运行。
 >
 > 这些共同保持并行执行，同时您可以控制故障的处理方式。如需完整指南，请参阅[Fault tolerance](/oss/python/langgraph/fault-tolerance)。
 
@@ -371,9 +371,9 @@ Adding "B_2" to ['A', 'B', 'C']
 Adding "D" to ['A', 'B', 'C', 'B_2']
 ```
 
-节点 `"b"` 和 `"c"` 在同一超级步中同时运行。节点 `d` 上的`defer=True` 会阻止其运行，直到所有挂起的任务完成，因此 `"d"` 等待完整的 `"b"` 分支。
+节点 `"b"` 和 `"c"` 在同一超级步中同时运行。节点 `d` 上的 `defer=True` 会阻止其运行，直到所有挂起的任务完成，因此 `"d"` 等待完整的 `"b"` 分支。
 
-当每个分支始终运行时，您可以使用列表形式的边缘而不是`defer=True`等待​​。 `add_edge` 还接受起始节点列表。这不是单独的 `add_edge` 调用的简写；这两种形式的行为不同：
+当每个分支始终运行时，您可以使用列表形式的边缘来等待，而不是`defer=True`。 `add_edge` 还接受起始节点列表。这不是单独的 `add_edge` 调用的简写；这两种形式的行为不同：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 builder.add_edge(["b_2", "c"], "d")  # d runs once, after both b_2 and c complete
@@ -381,7 +381,7 @@ builder.add_edge(["b_2", "c"], "d")  # d runs once, after both b_2 and c complet
 * **单独的边** 在每个超级步骤中运行 `d` 一次，其中任何传入分支都完成。如果分支长度相等，则为单行；对于不同长度的分支，`d`运行不止一次。
 * **使用`defer=True`**（上例中的模式）的单独边在每个选定分支完成后运行`d`一次，无论扇出选择了所有分支还是仅选择了其中一些分支。
 
-`defer=True` 推迟节点，直到图中任何地方都没有待处理的任务，而不仅仅是在为其提供数据的分支中。寻址到该节点的[⟦T88⟧](/oss/python/langgraph/graph-api-send-command)仍然单独调用它。
+`defer=True` 推迟节点，直到图中任何地方都没有待处理的任务，而不仅仅是在为其提供数据的分支中。寻址到该节点的[⟦T89⟧](/oss/python/langgraph/graph-api-send-command)仍然单独调用它。
 
 ### 条件分支
 
@@ -402,7 +402,7 @@ flowchart LR
     class startNode,endNode terminal
 ```
 
-虚线边是条件路线。如果您的扇出在运行时应根据状态而变化，您可以使用 [⟦T92⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_conditional_edges) 使用图形状态选择一个或多个路径。请参阅以下示例，其中节点 `a` 生成确定下一个节点的状态更新。
+虚线边是条件路线。如果您的扇出在运行时应根据状态而变化，您可以使用 [⟦T93⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_conditional_edges) 使用图形状态选择一个或多个路径。请参阅以下示例，其中节点 `a` 生成确定下一个节点的状态更新。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import operator
@@ -480,7 +480,7 @@ Adding "C" to ['A']
 
 循环需要一种停止的方法。通常的模式是 [conditional edge](/oss/python/langgraph/graph-api#conditional-edges)，当满足终止条件时路由到 [END](/oss/python/langgraph/graph-api#end-node)。
 
-您还可以在调用或流式传输时设置递归限制。该限制是在 LangGraph 引发错误之前允许的 [super-steps](/oss/python/langgraph/graph-api#super-steps) 数量。请参阅[recursion limit concept](/oss/python/langgraph/graph-api#recursion-limit)。
+您还可以在调用或流式传输时设置递归限制。限制是在 LangGraph 引发错误之前允许的 [super-steps](/oss/python/langgraph/graph-api#super-steps) 数量。请参阅[recursion limit concept](/oss/python/langgraph/graph-api#recursion-limit)。
 
 以下示例使用简单的循环图。节点`a`要么继续到`b`（返回到`a`），要么退出：
 
@@ -602,7 +602,7 @@ Node A sees ['A', 'B', 'A', 'B', 'A', 'B']
 
 ### 施加递归限制
 
-当不能保证终止条件时，设置图形的[recursion limit](/oss/python/langgraph/graph-api#recursion-limit)。 LangGraph 在多次 [supersteps](/oss/python/langgraph/graph-api#super-steps) 之后加注 `GraphRecursionError`。捕获并处理异常：
+当不能保证终止条件时，设置图形的[recursion limit](/oss/python/langgraph/graph-api#recursion-limit)。在多次 [supersteps](/oss/python/langgraph/graph-api#super-steps) 之后，LangGraph 加注 `GraphRecursionError`。捕获并处理异常：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.errors import GraphRecursionError
@@ -718,7 +718,7 @@ Recursion Error
 > Node A sees ['A', 'B', 'C', 'D', 'A', 'B', 'C', 'D']
 > ```
 >
-> 将递归限制设置为四时，仅完成一圈，因为每一圈是四个超级步骤：
+> 将递归限制设置为四时，仅完成一圈，因为每一圈是四个超级步：
 >
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > from langgraph.errors import GraphRecursionError
@@ -801,7 +801,7 @@ result = graph.invoke({"messages": []}, {"recursion_limit": 10})
 
 用`RemainingSteps`处理图内的极限，或者在图外捕获`GraphRecursionError`：|方法|检测|处理|控制流程|
 | - | - | - | - |
-|积极主动 (`RemainingSteps`) |极限前|通过条件路由在图表内部 |图继续完成路径 |
+|积极主动（`RemainingSteps`）|极限前|通过条件路由在图表内部 |图继续完成路径 |
 |反应式 (`GraphRecursionError`) |极限后| `try` / `except` 图外 |图形执行停止 |
 
 相关元数据键包括`langgraph_node`、`langgraph_triggers`、`langgraph_path`和`langgraph_checkpoint_ns`。
@@ -828,4 +828,4 @@ result = graph.invoke({"messages": []}, {"recursion_limit": 10})
 
 [Connect these docs](/use-these-docs) 通过 MCP 发送给您选择的代理以获得实时解答。
 
-[Edit this page on GitHub](https://github.com/langchain-ai/docs/edit/main/src/oss/langgraph/graph-api-control-flow.mdx) 或 [file an issue](https://github.com/langchain-ai/docs/issues/new/choose)。
+[Edit this page on GitHub](https://github.com/langchain-ai/docs/edit/main/src/oss/langgraph/graph-api-control-flow.mdx) 或[file an issue](https://github.com/langchain-ai/docs/issues/new/choose)。

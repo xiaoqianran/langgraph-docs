@@ -85,12 +85,12 @@
       "translatedAt": "2026-12-02T07:10:43.410Z"
     },
     "oss/javascript/langgraph/human-in-the-loop.md": {
-      "hash": "4bfc6c467080b0ce657eb4a3896a0ac55b3b3506",
-      "translatedAt": "2026-12-05T18:20:31.383Z"
+      "hash": "bf9f88115772f1d49b0c002611a58adc927f3d1a",
+      "translatedAt": "2026-12-07T23:11:14.208Z"
     },
     "oss/javascript/langgraph/interrupts.md": {
-      "hash": "a0fba6d280582760dbb906c172a55314316b5942",
-      "translatedAt": "2026-12-05T18:20:30.929Z"
+      "hash": "48137c3cb2d3064e4aa2092872b5d638bceb7f5f",
+      "translatedAt": "2026-12-07T23:11:18.785Z"
     },
     "oss/javascript/langgraph/observability.md": {
       "hash": "adee9a37b3ea7481472cbddaef1794119a533d70",
@@ -121,8 +121,8 @@
       "translatedAt": "2026-11-22T17:19:05.867Z"
     },
     "oss/javascript/langgraph/graph-api.md": {
-      "hash": "4041768fe320a729ee06d286512de4871b77ad0c",
-      "translatedAt": "2026-12-02T07:10:57.353Z"
+      "hash": "129598c87db2ad9ba77df8f0bba3d77f17b8b253",
+      "translatedAt": "2026-12-07T23:11:15.656Z"
     },
     "oss/javascript/langgraph/ui.md": {
       "hash": "62cc46c7d5a5256cc2512d8ddcf6e0afe4809484",
@@ -261,8 +261,8 @@
       "translatedAt": "2026-11-13T17:19:59.170Z"
     },
     "oss/python/langgraph/graph-api.md": {
-      "hash": "820ec11ee2fb9b7ddc00226076f455eaeaa59546",
-      "translatedAt": "2026-11-07T15:51:33.457Z"
+      "hash": "1151260c74c08b07dce25c0f22d30ee535b5cbd5",
+      "translatedAt": "2026-12-07T23:11:29.777Z"
     },
     "oss/python/langgraph/test.md": {
       "hash": "b5343011f380f94071122574f4e04b6b4ee098e8",
@@ -545,8 +545,8 @@
       "translatedAt": "2026-12-04T18:16:38.393Z"
     },
     "oss/python/langgraph/graph-api-control-flow.md": {
-      "hash": "984159557f4f95ab0a6d2face32715a49f219f01",
-      "translatedAt": "2026-11-13T17:19:56.017Z"
+      "hash": "2f00f6c93e3ead780b0b27909e945a85724659da",
+      "translatedAt": "2026-12-07T23:11:23.815Z"
     },
     "oss/python/langgraph/graph-api-state.md": {
       "hash": "b18bd088ca022b4c9e5fc8ebff9f5b675c61bd57",
@@ -561,10 +561,10 @@
       "translatedAt": "2026-11-07T15:51:37.995Z"
     }
   },
-  "updatedAt": "2026-12-06T18:07:25.050Z",
+  "updatedAt": "2026-12-07T23:11:29.777Z",
   "stats": {
-    "translated": 0,
-    "skipped": 114,
+    "translated": 5,
+    "skipped": 109,
     "failed": 0,
     "total": 114
   }
