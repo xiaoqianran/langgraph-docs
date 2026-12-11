@@ -36,7 +36,7 @@ For more information, see [Trace with LangGraph](/langsmith/trace-with-langgraph
 
 ## Trace selectively
 
-You may opt to trace specific invocations or parts of your agent using LangSmith's `tracing_context` context manager:
+To trace a specific invocation, pass a `LangChainTracer` in the `callbacks` option:
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { LangChainTracer } from "@langchain/core/tracers/tracer_langchain";

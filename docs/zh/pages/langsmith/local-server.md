@@ -4,14 +4,26 @@
 
 # 本地开发和测试
 
+---
+代理：
+  说明：使用此搜索 API 通过关键字或自然语言查询在本网站上查找相关内容，而不是抓取各个页面。结果以 Markdown 形式返回。
+  端点：https://docs.langchain.com/.well-known/search?q={query}
+  方法：获取
+  文档：https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## 文档索引
+> 获取完整文档索引：https://docs.langchain.com/llms.txt
+> 在进一步探索之前，使用此文件来发现所有可用页面。
+
+# 本地开发和测试
+
 > 比较 langgraph dev 和 langgraph up，以进行代理服务器应用程序的本地开发和类似生产的测试。
 
 本指南介绍了如何在本地开发和测试 [Agent Server](https://docs.langchain.com/langsmith/agent-server.md) 应用程序。 [LangGraph CLI](https://docs.langchain.com/langsmith/cli.md) 提供了两个用于本地开发的命令，每个命令都针对工作流程的不同阶段进行了优化：
 
 * [⟦T27⟧](#langgraph-dev)：快速迭代的轻量级开发服务器。
-* [⟦T28⟧](#langgraph-up)：用于验证的类似生产的测试环境。
-
-|特色 | `langgraph dev` | `langgraph up` |
+* [⟦T28⟧](#langgraph-up)：用于验证的类似生产的测试环境。|特色 | `langgraph dev` | `langgraph up` |
 | - | - | - |
 | **需要 Docker** |没有 |是的 |
 | **安装** | `pip install langgraph-cli[inmem]` | `pip install langgraph-cli` |
@@ -19,15 +31,17 @@
 | **状态持久性** |内存中并腌制到本地目录 | PostgreSQL |
 | **热重载** |是（默认）|可选（`--watch`标志）|
 | **默认端口** | `2024` | `8123` |
-| **资源使用** |轻量化|更重（为服务器、PostgreSQL 和 Redis 构建并运行单独的 docker 容器）|
-| **IDE 调试** |内置[DAP](https://microsoft.github.io/debug-adapter-protocol/)支持|定期容器调试|
+| **资源使用** |轻量化|更重（为服务器、PostgreSQL 和 Redis 构建和运行单独的 docker 容器）|
+| **IDE 调试** |内置[DAP](https://microsoft.github.io/debug-adapter-protocol/)支持 |定期容器调试|
 | **自定义授权** |是的 |是（带有许可证密钥）|
 
 > [!提示]
 >
 > 有关完整参考详细信息，请参阅[LangGraph CLI reference](https://docs.langchain.com/langsmith/cli.md) 页面。
 
-＃＃ 发展以下是构建应用程序时的典型工作流程：
+## 发展
+
+以下是构建应用程序时的典型工作流程：
 
 ```mermaid theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 flowchart LR
@@ -45,9 +59,7 @@ flowchart LR
 | **验证** | [⟦T37⟧](https://docs.langchain.com/langsmith/cli#up) |使用完整堆栈测试类似生产的行为 |
 | **部署** | [⟦T38⟧](https://docs.langchain.com/langsmith/cli#deploy) |充满信心地部署到生产中 |
 
-### 推荐的工作流程
-
-1. **日常开发**：使用`langgraph dev`进行快速迭代。
+### 推荐的工作流程1. **日常开发**：使用`langgraph dev`进行快速迭代。
 2. **定期验证**：使用`langgraph up`测试主要变更。
 3. **部署前检查**：运行 `langgraph up --recreate` 进行全新构建。
 4. **部署**：通过[LangSmith UI](https://docs.langchain.com/langsmith/deployment-quickstart.md)或[Control Plane API](https://docs.langchain.com/langsmith/api-ref-control-plane.md)推送到生产环境。
@@ -60,11 +72,11 @@ flowchart LR
 * **热重载**：更改代码时自动重新加载。
 * **快速启动**：几秒钟内即可就绪。
 * **内置 [Debug Adapter Protocol](https://microsoft.github.io/debug-adapter-protocol/) 支持**：将 IDE 调试器连接到服务器以进行行级断点和调试。
-* **本地存储**：状态保存到本地目录。> [!注意]
->
-> `dev` 服务器使用与生产相同的集成测试套件进行测试，以确保其行为在开发过程中相同，同时使用最少的资源。
+* **本地存储**：状态保存到本地目录。
 
-> [手风琴] langgraph dev 入门
+> [!注意]
+>
+> `dev` 服务器使用与生产相同的集成测试套件进行测试，以确保其行为在开发过程中相同，同时使用最少的资源。> [手风琴] langgraph dev 入门
 >
 > 开始之前，请确保您拥有：
 >
@@ -73,7 +85,7 @@ flowchart LR
 >
 > **1。创建一个LangGraph应用程序**
 >
-> 从 [⟦T45⟧ template](https://github.com/langchain-ai/new-langgraph-project) 或 [⟦T46⟧ template](https://github.com/langchain-ai/new-langgraphjs-project) 创建新应用程序。此模板演示了您可以使用自己的逻辑进行扩展的单节点应用程序。
+> 从 [⟦T45⟧ template](https://github.com/langchain-ai/new-langgraph-project) 或 [⟦T46⟧ template](https://github.com/langchain-ai/new-langgraphjs-project) 创建新应用程序。该模板演示了您可以使用自己的逻辑进行扩展的单节点应用程序。
 >
 >> [选项卡] Python 服务器
 >>
@@ -144,7 +156,8 @@ flowchart LR
 >> ```shell theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > > pip install langgraph-sdk
 > > ```
->>>> 2.向助手发送消息（无线程运行）：
+>>
+>> 2.向助手发送消息（无线程运行）：
 >>
 >> ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > > from langgraph_sdk import get_client
@@ -177,8 +190,7 @@ flowchart LR
 >> ```shell theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > > pip install langgraph-sdk
 > > ```
->>
->> 2.向助手发送消息（无线程运行）：
+>>>> 2.向助手发送消息（无线程运行）：
 >>
 >> ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > > from langgraph_sdk import get_sync_client
@@ -306,7 +318,7 @@ flowchart LR
 
 * **Docker 故障排除**：调试仅在生产中出现的容器特定问题、网络问题或环境变量配置时。
 
-## 部署前检查清单
+## 部署前检查表
 
 在部署应用程序之前，请使用 `langgraph up` 验证以下内容：* 所有[dependencies](https://docs.langchain.com/langsmith/setup-app-requirements-txt.md)正确安装在容器中。
 * 应用程序启动时没有错误。

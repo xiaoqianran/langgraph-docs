@@ -4,6 +4,20 @@
 
 # LangGraph CLI
 
+---
+代理：
+  说明：使用此搜索 API 通过关键字或自然语言查询在本网站上查找相关内容，而不是抓取各个页面。结果以 Markdown 形式返回。
+  端点：https://docs.langchain.com/.well-known/search?q={query}
+  方法：获取
+  文档：https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## 文档索引
+> 获取完整文档索引：https://docs.langchain.com/llms.txt
+> 在进一步探索之前，使用此文件来发现所有可用页面。
+
+# LangGraph CLI
+
 **LangGraph CLI** 是用于在本地构建和运行 [Agent Server](https://docs.langchain.com/langsmith/agent-server.md) 的命令行工具。生成的服务器公开运行、线程、助手等的所有 API 端点，并包括支持服务，例如用于检查点和存储的托管数据库。
 
 ## 安装
@@ -34,9 +48,7 @@
    npx @langchain/langgraph-cli --help
    ```
 
-### 快速命令
-
-|命令 |它有什么作用 |
+### 快速命令|命令 |它有什么作用 |
 | - | - |
 | [⟦T53⟧](#dev) |启动轻量级本地开发服务器（不需要 Docker），非常适合快速测试。 |
 | [⟦T54⟧](#build) |构建代理服务器的 Docker 映像以进行部署。 |
@@ -48,11 +60,11 @@
 
 ## 配置文件
 
-要构建并运行有效的应用程序，LangGraph CLI 需要遵循此[schema](https://raw.githubusercontent.com/langchain-ai/langgraph/refs/heads/main/libs/cli/schemas/schema.json) 的 JSON 配置文件。它包含以下属性：> [!注意]
->
-> LangGraph CLI 默认使用当前目录中名为 **langgraph.json** 的配置文件。
+要构建并运行有效的应用程序，LangGraph CLI 需要遵循此[schema](https://raw.githubusercontent.com/langchain-ai/langgraph/refs/heads/main/libs/cli/schemas/schema.json) 的 JSON 配置文件。它包含以下属性：
 
-> [选项卡] Python
+> [!注意]
+>
+> LangGraph CLI 默认使用当前目录中名为 **langgraph.json** 的配置文件。> [选项卡] Python
 >
 > |关键|描述 |
 > | - | - |
@@ -73,10 +85,10 @@
 >
 > |关键|描述 |
 > | - | - |
-> | `graphs` | **必需的**。从图形 ID 映射到定义已编译图形或生成图形的函数的路径。示例：<ul><li>`./src/graph.ts:variable`，其中`variable`是[⟦T255⟧](https://reference.langchain.com/python/langgraph/graph/state/CompiledStateGraph)</li><li>`./src/graph.ts:makeGraph`的实例，其中`makeGraph`是采用配置字典的函数(`LangGraphRunnableConfig`) 并返回[⟦T259⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph)或[⟦T260⟧](https://reference.langchain.com/python/langgraph/graph/state/CompiledStateGraph)的实例。详情请参阅[how to rebuild a graph at runtime](https://docs.langchain.com/langsmith/graph-rebuild.md)。</li></ul> |
+> | `graphs` | **必需的**。从图形 ID 映射到定义已编译图形或生成图形的函数的路径。示例：<ul><li>`./src/graph.ts:variable`，其中`variable`是[⟦T255⟧](https://reference.langchain.com/python/langgraph/graph/state/CompiledStateGraph)</li><li>`./src/graph.ts:makeGraph`的实例，其中`makeGraph`是采用配置字典的函数(`LangGraphRunnableConfig`) 并返回[⟦T259⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph)或[⟦T260⟧](https://reference.langchain.com/python/langgraph/graph/state/CompiledStateGraph)的实例。更多详情请参见[how to rebuild a graph at runtime](https://docs.langchain.com/langsmith/graph-rebuild.md)。</li></ul> |
 > | `env` | `.env` 文件的路径或从环境变量到其值的映射。 |
 > | `store` |用于向 BaseStore 添加语义搜索和/或生存时间 (TTL) 的配置。包含以下字段： <ul><li>`index`（可选）：使用字段 `embed`、`dims` 和可选字段进行语义搜索索引配置`fields`.</li><li>`ttl`（可选）：项目过期配置。具有可选字段的对象：`refresh_on_read`（布尔值，默认为`true`），`default_ttl`（浮点型，生命周期以**分钟**为单位；仅适用于新创建的项目；现有项目不变；默认不过期）和`sweep_interval_minutes`（整数，检查过期项目的频率，默认为否扫地）。</li></ul> |
-> | `node_version` |指定 `node_version: 20` 使用 LangGraph.js。 |> | `dockerfile_lines` |从父映像导入后添加到 Dockerfile 的附加行数组。 |
+> | `node_version` |指定`node_version: 20`以使用LangGraph.js。 |> | `dockerfile_lines` |从父映像导入后添加到 Dockerfile 的附加行数组。 |
 > | `checkpointer` |检查点的配置。支持：<ul><li>`backend`（可选）：`"default"`、`"mongo"`或`"custom"`。默认为 `"default"` (PostgreSQL)。请参阅[Configure checkpointer backend](https://docs.langchain.com/langsmith/configure-checkpointer.md)。</li><li>`path`（可选）：自定义检查点工厂的路径（当`backend`为`"custom"`时）。请参阅 [Custom checkpointer](https://docs.langchain.com/langsmith/custom-checkpointer.md)。</li><li>`ttl`（可选）：具有 `strategy`、`sweep_interval_minutes`、`default_ttl` 和 `sweep_limit` (Agent Server v0.8+) 控制检查点的对象</li><li>`serde`（可选，代理服务器 v0.5+）：带有 `allowed_json_modules` 和 `pickle_fallback` 的对象，用于调整反序列化行为。</li></ul> |
 > | `http` | HTTP 服务器配置镜像 Python 选项：<ul><li>`cors` 与 `allow_origins`、`allow_methods`、`allow_headers`、`allow_credentials`、`allow_origin_regex`、`expose_headers`、 `max_age`。</li><li>`configurable_headers` 和 `logging_headers` 模式列表。</li><li>`middleware_order`（`auth_first` 或`middleware_first`)。</li><li>`enable_custom_route_auth`加上与上面相同的布尔路由切换。</li></ul> |> | `webhooks` | *（在 v0.5.36 中添加）* 出站 Webhook 传递的配置。包含： <ul><li>`env_prefix`：标头模板中引用的环境变量所需的前缀（默认为`LG_WEBHOOK_`）。</li><li>`headers`：要包含在 Webhook 请求中的静态标头。值可能包含类似 `${{ env.VAR }}`.</li><li>`url` 的模板：带有 `allowed_domains`、`allowed_ports`、`require_https`、`disable_loopback` 的 URL 验证策略和`max_url_length`.</li></ul> |
 > | `api_version` | *（在 v0.3.7 中添加）* 使用LangGraph API 服务器的语义版本。设置精确版本（例如，`"0.18.1"`）以固定特定补丁，设置兼容版本范围（例如，`"~=0.18.0"`）以保留最新的`0.18.x`版本，或设置稳定浮动范围（例如，`">~=0.18.0"`）以移动到更新的稳定次要版本。独立的 JS CLI 仅接受精确版本。参见[Pinning API version](#pinning-api-version)。默认为最新。检查服务器[changelog](https://docs.langchain.com/langsmith/agent-server-changelog.md)以获取每个版本的详细信息。 |
@@ -246,7 +258,7 @@
 > 请参阅 [authentication conceptual guide](https://docs.langchain.com/langsmith/auth.md) 了解详细信息，并参阅 [setting up custom authentication](https://docs.langchain.com/langsmith/set-up-custom-auth.md) 指南以实际演练该过程。
 >
 > #### 配置商店商品生存时间
->> 您可以使用 `store.ttl` 键为 BaseStore 中的项目/内存配置默认数据过期时间。这决定了项目在上次访问后保留的时间（读取可能会刷新基于`refresh_on_read`的计时器）。请注意，通过修改 `get`、`search` 等中的相应参数，可以在每次调用的基础上覆盖这些默认值。
+>> 您可以使用 `store.ttl` 键为 BaseStore 中的项目/内存配置默认数据过期时间。这决定了项目在上次访问后保留的时间（读取可能会根据`refresh_on_read`刷新计时器）。请注意，通过修改 `get`、`search` 等中的相应参数，可以在每次调用的基础上覆盖这些默认值。
 >
 > `ttl` 配置是一个包含可选字段的对象：
 >
@@ -325,7 +337,7 @@
 > * `middleware_order`：选择 `"auth_first"` 在中间件之前运行身份验证，或选择 `"middleware_first"`（默认）来反转该顺序。
 > * `enable_custom_route_auth`：将身份验证扩展到通过 `http.app` 挂载的路由。
 > * `configurable_headers` / `logging_headers`：每个都接受一个带有可选 `includes` 和 `excludes` 数组的对象；支持通配符，并且排除在包含之前运行。
-> * `cors`：自定义服务器的 CORS（跨源资源共享）配置。用于配置 CORS 的示例 `langgraph.json` 文件：
+> * `cors`：自定义服务器的 CORS（跨域资源共享）配置。用于配置 CORS 的示例 `langgraph.json` 文件：
 >
 > ```json theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 >   {
@@ -670,14 +682,14 @@
 > | `--agent-id TEXT` | |按标识符部署到的代理。需要`--agent-environment`，且不能与`--name`或`--agent-server-id`组合使用。也可以通过`LANGSMITH_AGENT_ID`设置。参见[Deploy to an agent environment](https://docs.langchain.com/langsmith/deploy-to-agent-environment.md)。提供`langgraph-cli>=0.4.32`。 |
 > | `--agent-environment TEXT` | | Agent 服务器报告的环境：`development`、`staging` 或 `production`。需要`--agent-id`。也可以通过`LANGSMITH_AGENT_ENVIRONMENT`设置。提供`langgraph-cli>=0.4.32`。 |
 > | `--agent-server-type TEXT` | `serverless` |在云上创建新代理服务器时的代理服务器类型。通过 `dedicated` 以获得始终在线的容量。旧版 `dev` 和 `prod` 也被接受。 |
-> | `--remote / --no-remote` | |强制远程或本地构建。默认情况下，如果 Docker 本地不可用，则远程构建。 |> | `--push-to TEXT` | |将映像推送到您管理的注册表中的此存储库（例如`123456789.dkr.ecr.us-east-1.amazonaws.com/agents/my-agent`），然后从中进行部署。自托管 LangSmith 以及通过侦听器部署的工作区是必需的，除非您改用 `--image-uri`。使用您现有的 Docker 凭据。在值中给出标签或使用`-t`。不能与`--remote`或`--image-uri`组合使用。 |
+> | `--remote / --no-remote` | |强制远程或本地构建。默认情况下，如果 Docker 本地不可用，则远程构建。 |> | `--push-to TEXT` | |将映像推送到您管理的注册表中的此存储库（例如`123456789.dkr.ecr.us-east-1.amazonaws.com/agents/my-agent`），然后从中进行部署。自托管 LangSmith 和通过侦听器部署的工作区是必需的，除非您改用 `--image-uri`。使用您现有的 Docker 凭据。在值中给出标签或使用`-t`。不能与`--remote`或`--image-uri`组合使用。 |
 > | `--image TEXT` | |使用现有的本地镜像（例如`my-agent:dev`）而不是构建。该图像必须定位`linux/amd64`。使用`--push-to`，图像会被重新标记并推送。 |
 > | `-t, --tag TEXT` | `latest` |推送图像的标签。 |
 > | `--image-uri TEXT` | |部署您管理的注册表中已有的映像（例如 `123456789.dkr.ecr.us-east-1.amazonaws.com/agents/my-agent@sha256:<digest>`），无需构建、重新标记或推送。对于自托管 LangSmith 以及通过侦听器部署的工作区。必须包括摘要；可变标签会被拒绝，因为 Kubernetes 可以按标签缓存图像，并且会默默地继续运行前一个标签。不能与 `--push-to`、`--image`、`-t` 或 `--remote` 组合使用。 |> | `--listener-id TEXT` | |将运行代理服务器的侦听器，适用于通过您自己的集群中的侦听器部署的工作区。仅在使用 `--push-to` 或 `--image-uri` 创建代理服务器时使用。在 LangSmith 云上，默认为工作区的唯一侦听器。 |
 > | `--k8s-namespace TEXT` | |侦听器部署到的 Kubernetes 命名空间。仅在使用 `--push-to` 或 `--image-uri` 创建代理服务器时使用。默认为侦听器的唯一命名空间。 |
 > | `--image-pull-secret TEXT` | |代理服务器命名空间中的 Kubernetes 密钥名称（类型 `kubernetes.io/dockerconfigjson`），用于从私有注册表中提取映像。重复给予多个。仅在使用 `--push-to` 或 `--image-uri` 创建代理服务器时使用。 |
 > | `--no-wait` | `False` |推送后跳过等待部署状态。 |
-> | `--verbose` | `False` |显示详细的输出，包括 Docker 构建和推送日志。 |
+> | `--verbose` | `False` |显示详细输出，包括 Docker 构建和推送日志。 |
 > | `--help` | |显示命令文档。 |
 >
 >> [!注意]
@@ -729,7 +741,7 @@
 > # Push an image you already built
 > langgraph deploy --image my-agent:dev --push-to 123456789.dkr.ecr.us-east-1.amazonaws.com/agents/my-agent
 > ```
->> 控制平面 URL 源自 `LANGSMITH_ENDPOINT`，从项目 `.env` 文件或环境中读取：对于自托管实例，`https://<host>/api-host`；对于云端点，匹配 LangSmith 云控制平面。要覆盖它，请将 `LANGGRAPH_HOST_URL` 环境变量设置为完整控制平面 URL，包括自托管实例上的 `/api-host`（例如 `https://langsmith.example.com/api-host`）。
+>> 控制平面 URL 源自 `LANGSMITH_ENDPOINT`，从项目 `.env` 文件或环境中读取：对于自托管实例，`https://<host>/api-host`，以及用于云端点的匹配LangSmith 云控制平面。要覆盖它，请将 `LANGGRAPH_HOST_URL` 环境变量设置为完整控制平面 URL，包括自托管实例上的 `/api-host`（例如 `https://langsmith.example.com/api-host`）。
 >
 > #### 部署已经推送的镜像
 >
@@ -746,7 +758,7 @@
 >
 > 当工作区通过侦听器部署时，控制平面需要知道哪个侦听器运行新的代理服务器以及它部署到哪个 Kubernetes 命名空间。
 >
-> 在LangSmith Cloud 上，当只有一个可能的答案时，您不必通过其中任何一个。如果您的工作区有一个服务于单个命名空间的侦听器，则 CLI 使用它：
+> 在 LangSmith Cloud 上，当只有一个可能的答案时，您不必通过其中任何一个。如果您的工作区有一个服务于单个命名空间的侦听器，则 CLI 使用它：
 >
 > ```bash theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > langgraph deploy --push-to 123456789.dkr.ecr.us-east-1.amazonaws.com/agents/my-agent
@@ -779,7 +791,7 @@
 >   --image-pull-secret regcred
 > ```
 >
-> 重复 `--image-pull-secret` 附加多个秘密。与监听器和命名空间一样，镜像拉取机密在创建 Agent Server 时就已固定； CLI 不支持在现有代理服务器上更改它们，但您可以通过 API 或 LangSmith UI 更新代理服务器的 `resource_spec`。
+> 重复`--image-pull-secret` 以附加多个秘密。与监听器和命名空间一样，镜像拉取机密在创建 Agent Server 时就已固定； CLI 不支持在现有代理服务器上更改它们，但您可以通过 API 或 LangSmith UI 更新代理服务器的 `resource_spec`。
 >
 > #### `deploy list`
 >
@@ -796,14 +808,14 @@
 > **选项**
 >
 > |选项|默认 |描述 |
-> | - | - | - |> | `--name-contains TEXT` | |仅显示名称包含此值的代理服务器。 |
-> | `--json` | |将代理服务器打印为 `{id, name, url}` 的 JSON 数组而不是表格。提供`langgraph-cli>=0.4.39`。 `url` 字段需要 `langgraph-cli>=0.4.44`。 |
-> | `--api-key TEXT` | | API 密钥。也可以通过 `LANGGRAPH_HOST_API_KEY`、`LANGSMITH_API_KEY` 或 `LANGCHAIN_API_KEY` 环境变量或 `.env` 文件进行设置。 |
-> | `--help` | |显示此消息并退出。 |
+> | - | - | - |> | `--name-contains TEXT` | | Only show Agent Servers whose names contain this value. |
+> | `--json` | | Print the Agent Servers as a JSON array of `{id, name, url}` instead of a table.提供`langgraph-cli>=0.4.39`。 The `url` field requires `langgraph-cli>=0.4.44`. |
+> | `--api-key TEXT` | | API 密钥。 Can also be set via `LANGGRAPH_HOST_API_KEY`, `LANGSMITH_API_KEY`, or `LANGCHAIN_API_KEY` environment variable or `.env` file. |
+> | `--help` | | Show this message and exit. |
 >
 > #### `deploy listeners`
 >
-> \[Beta] 检查此工作区可用的侦听器。
+> \[Beta] Inspect listeners available to this workspace.
 >
 > **使用**
 >
@@ -815,21 +827,21 @@
 >
 > |选项|默认 |描述 |
 > | - | - | - |
-> | `--help` | |显示此消息并退出。 |
+> | `--help` | | Show this message and exit. |
 >
 > **命令**
 >
 > |命令 |描述 |
 > | - | - |
-> | `list` | \[Beta] 列出此工作区可用的侦听器。 |
+> | `list` | \[Beta] List listeners available to this workspace. |
 >
 > #### `deploy listeners list`
 >
 > \[Beta] 列出此工作区可用的侦听器及其集群 (`compute_id`) 和 Kubernetes 命名空间。
 >
-> 将侦听器的 id 传递给 `langgraph deploy --listener-id` 以通过它进行部署。参见[Choose a listener and namespace](#choose-a-listener-and-namespace)。
+> Pass a listener's id to `langgraph deploy --listener-id` to deploy through it.参见[Choose a listener and namespace](#choose-a-listener-and-namespace)。
 >
-> 传递 `--json` 以 JSON 数组而不是表的形式获取侦听器，用于脚本编写（例如，将侦听器的 id 通过管道传输到 `--listener-id`）。
+> Pass `--json` to get the listeners as a JSON array instead of a table, for scripting (for example, to pipe a listener's id into `--listener-id`).
 >
 > **使用**
 >
@@ -935,7 +947,7 @@
 
 > [选项卡] Python
 >
-> 启动代理服务器。对于本地测试，需要具有 LangSmith ​​访问权限的 LangSmith API 密钥。需要许可证密钥才能用于生产。
+> 启动代理服务器。对于本地测试，需要具有 LangSmith 访问权限的 LangSmith ​​API 密钥。需要许可证密钥才能用于生产。
 >
 >> [!提示]
 >>

@@ -1,8 +1,8 @@
 {
   "files": {
     "langsmith/agent-server.md": {
-      "hash": "21d23195b3b09a189d5db28754ad7813e4498f04",
-      "translatedAt": "2026-12-03T11:56:23.201Z"
+      "hash": "d6881d7950cda1723dc89a96104b6487515ee772",
+      "translatedAt": "2026-12-11T02:50:15.463Z"
     },
     "langsmith/langgraph-python-sdk.md": {
       "hash": "5cc1862e3d16225ae49614e4371bd671bb2fabcf",
@@ -25,8 +25,8 @@
       "translatedAt": "2026-10-31T15:28:29.201Z"
     },
     "langsmith/local-server.md": {
-      "hash": "39be97d14116713f83d52afaea16f5ee8e18a1bf",
-      "translatedAt": "2026-11-12T17:42:26.136Z"
+      "hash": "284f1dcda06a719cf5eeb1e6cff9b28e532aa796",
+      "translatedAt": "2026-12-11T02:50:20.449Z"
     },
     "oss/javascript/langgraph/agentic-rag.md": {
       "hash": "a687e7ac5aa7392981062a85e8b223878811e613",
@@ -49,8 +49,8 @@
       "translatedAt": "2026-11-04T17:26:04.731Z"
     },
     "oss/javascript/langgraph/common-errors.md": {
-      "hash": "25bac797d6a9f248ce7cefc78b551e95d5036565",
-      "translatedAt": "2026-10-24T13:31:20.667Z"
+      "hash": "b61a69bf4119fa0d6c7529b67d3e74d81962efee",
+      "translatedAt": "2026-12-11T02:50:15.818Z"
     },
     "oss/javascript/langgraph/checkpointers.md": {
       "hash": "871cb565e7057030523bec188ac236ac28c2bac6",
@@ -85,24 +85,24 @@
       "translatedAt": "2026-12-02T07:10:43.410Z"
     },
     "oss/javascript/langgraph/human-in-the-loop.md": {
-      "hash": "bf9f88115772f1d49b0c002611a58adc927f3d1a",
-      "translatedAt": "2026-12-07T23:11:14.208Z"
+      "hash": "7ca60f409b2992b758650f32f7eac610a5a88026",
+      "translatedAt": "2026-12-11T02:50:23.429Z"
     },
     "oss/javascript/langgraph/interrupts.md": {
       "hash": "48137c3cb2d3064e4aa2092872b5d638bceb7f5f",
       "translatedAt": "2026-12-07T23:11:18.785Z"
     },
     "oss/javascript/langgraph/observability.md": {
-      "hash": "adee9a37b3ea7481472cbddaef1794119a533d70",
-      "translatedAt": "2026-11-22T17:19:00.866Z"
+      "hash": "984e2e546ff95fbc8e758df37f398c228e28a76d",
+      "translatedAt": "2026-12-11T02:50:21.352Z"
     },
     "oss/javascript/langgraph/local-server.md": {
       "hash": "9a16ec55295a87beb3579a3d7169081dd76a6da7",
       "translatedAt": "2026-11-22T17:18:58.410Z"
     },
     "langsmith/cli.md": {
-      "hash": "37ecfca18a22db25128a016ce784f5d1f559e95b",
-      "translatedAt": "2026-12-04T18:16:58.471Z"
+      "hash": "f924421f2b05e9a80b1a4d392eb55c7ad12cb26d",
+      "translatedAt": "2026-12-11T02:50:33.468Z"
     },
     "oss/javascript/langgraph/persistence.md": {
       "hash": "596b01c314b41e1ba319ed7745657c9977ae8958",
@@ -141,8 +141,8 @@
       "translatedAt": "2026-11-03T17:14:51.098Z"
     },
     "oss/javascript/langgraph/use-time-travel.md": {
-      "hash": "295ad4e1b74e8f8a101cb3cd491f21507253b671",
-      "translatedAt": "2026-10-31T15:29:06.964Z"
+      "hash": "045d3e4ebc772dc5ed4c978e7f428956fec711d8",
+      "translatedAt": "2026-12-11T02:50:23.056Z"
     },
     "oss/javascript/langgraph/thinking-in-langgraph.md": {
       "hash": "55692e5369df4e70f226bd0c025383d639f9506e",
@@ -197,8 +197,8 @@
       "translatedAt": "2026-11-04T17:26:10.425Z"
     },
     "oss/python/langgraph/common-errors.md": {
-      "hash": "41e117f6ee93dd7d2f2e6adc66e91fbd661a77b3",
-      "translatedAt": "2026-10-24T13:31:24.766Z"
+      "hash": "8cb1e9852c5648c5ce6f9ce39b2da9bf5793c872",
+      "translatedAt": "2026-12-11T02:50:23.096Z"
     },
     "oss/python/langgraph/deploy.md": {
       "hash": "dd9072724487fc15b50e558357a38ed907460249",
@@ -241,8 +241,8 @@
       "translatedAt": "2026-11-22T17:19:07.177Z"
     },
     "oss/python/langgraph/human-in-the-loop.md": {
-      "hash": "6ffb8abcd49e8cd0eea5d352dfb93dde25313729",
-      "translatedAt": "2026-12-04T18:16:49.191Z"
+      "hash": "74e7ed341807220c0e071a6dd7b1b6fcd91d6b0f",
+      "translatedAt": "2026-12-11T02:50:31.439Z"
     },
     "oss/python/langgraph/interrupts.md": {
       "hash": "50c77ca33f014a92ad0a09b5e97d911d01265537",
@@ -289,8 +289,8 @@
       "translatedAt": "2026-11-03T17:15:27.002Z"
     },
     "oss/python/langgraph/use-time-travel.md": {
-      "hash": "0a69876ace1458586a02c9b69775594ce096e892",
-      "translatedAt": "2026-10-31T15:29:44.522Z"
+      "hash": "c433127d618d2a88d333ca5d5f7a30bd29e64ad4",
+      "translatedAt": "2026-12-11T02:50:23.580Z"
     },
     "oss/python/langgraph/streaming.md": {
       "hash": "cafd04280bcd9043188cea35b5f9bfb722e2af92",
@@ -325,16 +325,16 @@
       "translatedAt": "2026-08-09T08:56:13.675Z"
     },
     "oss/python/migrate/langgraph-v1.md": {
-      "hash": "2a629d276c68095cfb63a1c5ff866b2126f2ce1f",
-      "translatedAt": "2026-12-03T11:56:25.275Z"
+      "hash": "16d363d1c44417c12efaed9d05be7abde31fc07d",
+      "translatedAt": "2026-12-11T02:50:25.810Z"
     },
     "reference/javascript/langchain-langgraph-checkpoint-sqlite.md": {
       "hash": "3e7844357a784e221147c1fef07b366c51b9bd8f",
       "translatedAt": "2026-08-09T08:56:13.901Z"
     },
     "reference/javascript/langchain-langgraph-checkpoint-postgres.md": {
-      "hash": "bf9e605efc48973399b71e820ef767df12276c7c",
-      "translatedAt": "2026-08-09T08:56:14.161Z"
+      "hash": "723f9d0006119d7a0796f19b2d9146f3c7430001",
+      "translatedAt": "2026-12-11T02:50:26.181Z"
     },
     "reference/javascript/langchain-langgraph-checkpoint-redis.md": {
       "hash": "62a7dbd0b70ea7b0f4549911395039a5fa0eaaaa",
@@ -373,20 +373,20 @@
       "translatedAt": "2026-12-02T07:11:20.812Z"
     },
     "reference/python/langgraph-swarm.md": {
-      "hash": "04d89c84b30eb192555b454c70b42dd214eda4fe",
-      "translatedAt": "2026-11-21T16:54:55.522Z"
+      "hash": "1c59b6b4a4c9e94b1836a5c141cdfebce6d17fd6",
+      "translatedAt": "2026-12-11T02:50:28.674Z"
     },
     "reference/python/langgraph-supervisor.md": {
-      "hash": "64f300b1175534842f768abb2aab28b81fcd619e",
-      "translatedAt": "2026-11-21T16:54:53.982Z"
+      "hash": "de892c09f5b72e64fa05fffcada2b155c44ce7d9",
+      "translatedAt": "2026-12-11T02:50:28.284Z"
     },
     "reference/python/langgraph.checkpoint.md": {
       "hash": "19a65bdbc75ba11bd51fb41e9ef343b26c4dcd79",
       "translatedAt": "2026-11-20T17:56:41.926Z"
     },
     "reference/python/langgraph-sdk.md": {
-      "hash": "58f60b3e972f44adf5de223a4adafcfe0a28937f",
-      "translatedAt": "2026-11-21T16:54:55.618Z"
+      "hash": "b660f35dea7ce17194557a9d7ef397f33614c797",
+      "translatedAt": "2026-12-11T02:50:27.922Z"
     },
     "reference/python/langgraph.checkpoint.sqlite.md": {
       "hash": "34a2e26514b4608251b66e31740992bf501ef1e5",
@@ -417,8 +417,8 @@
       "translatedAt": "2026-11-07T15:51:34.306Z"
     },
     "langsmith/agent-server-overview.md": {
-      "hash": "f0e554dea117fcfe19a42f43e9e4e1f94dde0306",
-      "translatedAt": "2026-12-03T11:56:22.682Z"
+      "hash": "2883d177b2bbd9fccbd55621115832bbb6feae26",
+      "translatedAt": "2026-12-11T02:50:15.216Z"
     },
     "index.md": {
       "hash": "29eb3a662856c63a81b1be41799128f58ccc4021",
@@ -561,10 +561,10 @@
       "translatedAt": "2026-11-07T15:51:37.995Z"
     }
   },
-  "updatedAt": "2026-12-10T00:17:56.219Z",
+  "updatedAt": "2026-12-11T02:50:33.468Z",
   "stats": {
-    "translated": 1,
-    "skipped": 113,
+    "translated": 16,
+    "skipped": 98,
     "failed": 0,
     "total": 114
   }

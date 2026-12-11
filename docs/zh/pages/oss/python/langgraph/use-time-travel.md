@@ -4,6 +4,20 @@
 
 # 使用时间旅行
 
+---
+代理：
+  说明：使用此搜索 API 通过关键字或自然语言查询在本网站上查找相关内容，而不是抓取各个页面。结果以 Markdown 形式返回。
+  端点：https://docs.langchain.com/.well-known/search?q={query}
+  方法：获取
+  文档：https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## 文档索引
+> 获取完整文档索引：https://docs.langchain.com/llms.txt
+> 在进一步探索之前，使用此文件来发现所有可用页面。
+
+# 使用时间旅行
+
 > 重放过去的执行并分叉以探索 LangGraph 中的替代路径
 
 ## 概述
@@ -15,9 +29,7 @@ LangGraph支持通过[checkpoints](https://docs.langchain.com/oss/python/langgra
 
 两者都通过从先前的检查点恢复来工作。检查点之前的节点不会重新执行（结果已保存）。检查点之后的节点重新执行，包括任何LLM调用、API请求和[interrupts](https://docs.langchain.com/oss/python/langgraph/interrupts.md)（可能会产生不同的结果）。
 
-## 重播
-
-使用先前检查点的配置调用图表以从该点重放。
+## 重播使用先前检查点的配置调用图表以从该点重放。
 
 > [!警告]
 >
@@ -77,7 +89,9 @@ replay_result = graph.invoke(None, before_joke.config)
 
 Fork 从过去的检查点创建一个具有修改状态的新分支。在先前的检查点上调用 [⟦T10⟧](https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.update_state) 创建分叉，然后使用 `None` 调用 [⟦T11⟧](https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.invoke) 继续执行。
 
-![Fork](https://mintcdn.com/langchain-5e9cc07a/-_xGPoyjhyiDWTPJ/oss/images/checkpoints_full_story.jpg?fit=max\&auto=format\&n=-_xGPoyjhyiDWTPJ\&q=85\&s=a52016b2c44b57bd395d6e1eac47aa36)> [!警告]
+![Fork](https://mintcdn.com/langchain-5e9cc07a/-_xGPoyjhyiDWTPJ/oss/images/checkpoints_full_story.jpg?fit=max\&auto=format\&n=-_xGPoyjhyiDWTPJ\&q=85\&s=a52016b2c44b57bd395d6e1eac47aa36)
+
+> [!警告]
 >
 > `update_state` **不**回滚线程。它创建一个从指定点分支的新检查点。原始的执行历史保持不变。
 
@@ -101,9 +115,7 @@ print(fork_result["joke"])  # A joke about chickens, not socks
 
 当您调用[⟦T14⟧](https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.update_state)时，将使用指定节点的编写器（包括[reducers](https://docs.langchain.com/oss/python/langgraph/graph-api.md#reducers)）应用值。检查点将该节点记录为已生成更新，并从该节点的后继节点恢复执行。
 
-默认情况下，LangGraph从检查点的版本历史记录中推断出`as_node`。当从特定检查点分叉时，这个推论几乎总是正确的。
-
-在以下情况下明确指定 `as_node`：
+默认情况下，LangGraph从检查点的版本历史记录中推断出`as_node`。当从特定检查点分叉时，这个推论几乎总是正确的。在以下情况下明确指定 `as_node`：
 
 * **并行分支**：多个节点在同一步骤中更新状态，并且LangGraph无法确定哪一个是最后一个（`InvalidUpdateError`）。
 * **没有执行历史**：在新线程上设置状态（常见于[testing](https://docs.langchain.com/oss/python/langgraph/test.md)）。
@@ -171,7 +183,9 @@ graph.invoke(Command(resume="Bob"), fork_config)
 # Result: {"value": ["forked", "Hello, Bob!", "Done"]}
 ```
 
-### 多个中断如果您的图表在多个点收集输入（例如，多步骤表单），您可以在中断之间进行分叉以更改稍后的答案，而无需重新询问之前的问题。
+### 多个中断
+
+如果您的图表在多个点收集输入（例如，多步骤表单），您可以在中断之间进行分叉以更改稍后的答案，而无需重新询问之前的问题。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 def ask_name(state):
@@ -197,9 +211,7 @@ result = graph.invoke(None, fork_config)
 
 ## 子图
 
-[subgraphs](https://docs.langchain.com/oss/python/langgraph/use-subgraphs.md) 的时间旅行取决于子图是否有自己的检查点。这决定了您可以进行时间旅行的检查点的粒度。
-
-> [tab] 继承的检查点（默认）
+[subgraphs](https://docs.langchain.com/oss/python/langgraph/use-subgraphs.md) 的时间旅行取决于子图是否有自己的检查点。这决定了您可以进行时间旅行的检查点的粒度。> [tab] 继承的检查点（默认）
 >
 > 默认情况下，子图继承父图的检查点。父级将整个子图视为**单个超级步骤** - 整个子图执行只有一个父级检查点。从子图重新执行之前开始的时间旅行。
 >
@@ -280,7 +292,9 @@ result = graph.invoke(None, fork_config)
 > fork_config = graph.update_state(sub_config, {"value": ["forked"]})
 > result = graph.invoke(None, fork_config)
 > # step_b re-executes, step_a's result is preserved
-> ```有关配置子图检查点的更多信息，请参阅[subgraph persistence](https://docs.langchain.com/oss/python/langgraph/use-subgraphs.md#subgraph-persistence)。
+> ```
+
+有关配置子图检查点的更多信息，请参阅[subgraph persistence](https://docs.langchain.com/oss/python/langgraph/use-subgraphs.md#subgraph-persistence)。
 
 ***
 

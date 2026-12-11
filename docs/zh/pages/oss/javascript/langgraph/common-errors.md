@@ -4,6 +4,20 @@
 
 # 错误
 
+---
+代理：
+  说明：使用此搜索 API 通过关键字或自然语言查询在本网站上查找相关内容，而不是抓取各个页面。结果以 Markdown 形式返回。
+  端点：https://docs.langchain.com/.well-known/search?q={query}
+  方法：获取
+  文档：https://developers.cloudflare.com/ai-search/how-to/search-for-agents/
+---
+
+> ## 文档索引
+> 获取完整文档索引：https://docs.langchain.com/llms.txt
+> 在进一步探索之前，使用此文件来发现所有可用页面。
+
+# 错误
+
 本页面包含有关解决使用 LangChain 和 LangGraph 构建时可能发现的常见错误的指南。
 
 当下面引用的错误在代码中抛出时，将具有与以下代码之一相对应的 `lc_error_code` 属性。
