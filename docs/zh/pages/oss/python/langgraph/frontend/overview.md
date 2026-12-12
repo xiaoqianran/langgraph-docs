@@ -18,7 +18,7 @@ LangGraph的前端优势是UI可以遵循与
 
 > [!注意]
 >
-> 这些模式使用 v1 前端 SDK 包。如果您使用的是早期版本，请参阅 [React](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-react/docs/v1-migration.md)、[Vue](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-vue/docs/v1-migration.md)、[Svelte](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-svelte/docs/v1-migration.md) 和 [Angular](https://github.com/langchain-ai/langgraphjs/blob/main/libs/sdk-angular/docs/v1-migration.md) 的迁移指南。
+> 这些模式使用 `@langchain/react` 2.0。如果您使用的是早期版本，请参阅[⟦T5⟧ 2.0 migration guide](/oss/javascript/migrate/react-v2)。 Vue、Svelte 和 Angular 软件包没有 2.0。对于它们，请使用 0.4.x 行（npm 标记 `lts`），它通过代理服务器的运行流进行流式传输，就像 `@langchain/react` 2.0 一样。
 
 ## 架构
 
@@ -75,11 +75,10 @@ graph.add_edge("analyze", "synthesize")
 graph.add_edge("synthesize", END)
 
 app = graph.compile()
-```在前端，[⟦T4⟧](https://reference.langchain.com/javascript/langchain-react/index/useStream)公开`stream.subgraphs`用于图节点发现
+```在前端，[⟦T8⟧](https://reference.langchain.com/javascript/langchain-react/index/useStream)公开`stream.subgraphs`用于图节点发现
 以及选择器帮助器，例如用于节点范围的 `useMessages(stream, node)`
 流媒体内容。当您
-需要诸如最后的`synthesis`之类的字段。 Angular 使用相同的流 API
-通过[⟦T9⟧](https://reference.langchain.com/javascript/langchain-angular/injectStream)塑造形状。
+需要诸如最后的`synthesis`之类的字段。
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { useStream } from "@langchain/react";
@@ -121,7 +120,7 @@ function Pipeline() {
 
 > [卡][Custom stream channels](/oss/python/langgraph/frontend/custom-stream-channels)
 >
-> 将自定义服务器端数据流式传输到前端并使用`useExtension`和`useChannel`读取它。
+> 将自定义服务器端数据流式传输到前端并使用`useChannel`和`useChannelEffect`读取它。
 
 ## 相关模式
 

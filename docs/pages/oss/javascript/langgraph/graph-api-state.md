@@ -498,7 +498,7 @@ Output of graph invocation: {"a":"set by node3"}
 
 Input, output, and private schemas constrain what each node reads and what `invoke` returns. They do **not** hide channels from [streaming](/oss/javascript/langgraph/streaming).
 
-Values streaming emits **all** state channels by default, including private ones. That applies to the values projection from [event streaming](/oss/javascript/langgraph/event-streaming) (`stream.values` on `stream_events` / `streamEvents` with `version="v3"`), and to `graph.stream` with `stream_mode="values"` / `streamMode: "values"`. Values streaming uses the full state, not the output schema. A private channel can be missing from `invoke` output but visible in the stream.
+Values streaming (`stream_mode="values"` in Python, `streamMode: "values"` in JavaScript) emits **all** state channels by default, including private ones. Values streaming uses the full state, not the output schema. A private channel can be missing from `invoke` output but visible in the stream.
 
 This example uses distinct input, output, overall, and private schemas. `invoke` returns only the output schema:
 
@@ -560,7 +560,7 @@ await graph.invoke({ userInput: "My" });
 >
 > Open a public LangSmith run for this example.
 
-Streaming with the values projection still includes the private `bar` channel:
+Streaming with `streamMode: "values"` still includes the private `bar` channel:
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { END, START, StateGraph, StateSchema } from "@langchain/langgraph";
@@ -608,8 +608,10 @@ const graph = new StateGraph({
   .addEdge("node3", END)
   .compile();
 
-const stream = await graph.streamEvents({ userInput: "My" }, { version: "v3" });
-for await (const snapshot of stream.values) {
+for await (const snapshot of await graph.stream(
+  { userInput: "My" },
+  { streamMode: "values" },
+)) {
   console.log(snapshot);
 }
 // { userInput: 'My' }
@@ -828,7 +830,6 @@ const graph = new StateGraph(State);
 
 * [Graph API overview](/oss/javascript/langgraph/graph-api#state)
 * [Working with messages in graph state](/oss/javascript/langgraph/graph-api#working-with-messages-in-graph-state)
-* [Event streaming](/oss/javascript/langgraph/event-streaming)
 * [Streaming](/oss/javascript/langgraph/streaming)
 * [Use the Graph API](/oss/javascript/langgraph/use-graph-api)
 

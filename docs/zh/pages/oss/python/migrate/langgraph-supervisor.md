@@ -29,7 +29,7 @@
 * 在每个工具包装器内重新创建 `output_mode` 行为（`full_history` 与 `last_message`），而不是作为主管构造函数参数。
 * 通过扁平化为一个主管，每个叶代理使用一个工具，或者在需要中间协调时通过嵌套工具包装的中间层代理来迁移嵌套主管。
 
-## 步骤 4：保留中断和恢复流程如果工作人员使用 `interrupt` 或带有 `Command(resume=...)` 的外部回调恢复，请保留该行为并遵循指南的传播规则：仅编译带有检查点的最外层图，让子代理没有自己的检查点，并在外部 `invoke` 或 `stream_events` 调用上将 `configurable` 传递到 `thread_id`。
+## 步骤 4：保留中断和恢复流程如果工作人员使用 `interrupt` 或带有 `Command(resume=...)` 的外部回调恢复，请保留该行为并遵循指南的传播规则：仅编译带有检查点的最外层图，让子代理没有自己的检查点，并在外部 `invoke` 或 `stream` 调用上将 `configurable` 传递到 `thread_id`。
 
 ## 步骤 5：明确处理差距
 
@@ -41,7 +41,7 @@
 * 更喜欢指南中的子代理模式而不是保留 `langgraph-supervisor`。
 * 当指南未涵盖呼叫站点或模式时，询问而不是猜测。
 
-## 变更摘要| langgraph-supervisor | langgraph-supervisor推荐更换 |
+## 变更摘要| langgraph-supervisor | langgraph-supervisor推荐更换|
 | - | - |
 | `create_supervisor` 以工作代理作为图节点 | [⟦T40⟧](https://reference.langchain.com/python/langchain/agents/factory/create_agent) 与包装为 [⟦T41⟧](https://reference.langchain.com/python/langchain-core/tools/convert/tool) 函数的子代理 |
 | `output_mode` 用于消息历史记录 |在工具包装器中格式化子代理输出（请参阅[subagent outputs](/oss/python/langchain/multi-agent/subagents#subagent-outputs)）|
@@ -192,7 +192,7 @@ supervisor.invoke(Command(resume=external_result), config=config)
 ### 中断传播的要求
 
 要使 [⟦T54⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 通过嵌套的 [⟦T55⟧](https://reference.langchain.com/python/langchain/agents/factory/create_agent) 层向上冒泡，请遵循以下规则：1. **仅编译带有检查点的最外层图。** 让子代理不带 `checkpointer=...`，以便它们使用 [per-invocation persistence](/oss/python/langgraph/use-subgraphs#per-invocation-default) 并在运行时继承父级的检查点。
-2. **在`configurable`中传递`thread_id`。** 外部`invoke()`或`stream_events()`调用必须包含`thread_id`，以便图表可以检查点并恢复。
+2. **在`configurable`中传递`thread_id`。** 外部`invoke()`或`stream()`调用必须包含`thread_id`，以便图表可以检查点并恢复。
 
 这些规则适用于任意嵌套的设置。例如，自定义 [⟦T62⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph) 外层、中间 [⟦T63⟧](https://reference.langchain.com/python/langchain/agents/factory/create_agent) 主管和内部 [⟦T64⟧](https://reference.langchain.com/python/langchain/agents/factory/create_agent) 子代理都遵循相同的机制：
 
@@ -249,7 +249,7 @@ top_supervisor = create_agent(
 
 `create_supervisor` 公开 `output_mode` 来控制工作人员消息在对话历史记录中的显示方式：
 
-* `full_history`：包括来自工作代理的所有消息。
+* `full_history`：包含来自工作代理的所有消息。
 * `last_message`：仅包含工作人员的最终响应。
 
 使用子代理模式，可以在工具包装器中控制它。仅返回 `last_message` 行为的最终消息，或返回 `full_history` 行为的完整对话的格式化摘要。有关将附加状态传递回主管的模式，请参阅[Subagent outputs](/oss/python/langchain/multi-agent/subagents#subagent-outputs)。

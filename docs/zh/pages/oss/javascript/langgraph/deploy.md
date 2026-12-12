@@ -4,51 +4,11 @@
 
 # 部署
 
-使用 LangSmith 云或 JavaScript 框架和托管平台将 LangGraph 代理部署到生产环境。
+使用 LangSmith 云将 LangGraph 代理部署到生产环境。
 
 当您准备好将 LangGraph 代理部署到生产环境时，请选择适合您的堆栈的托管模型。 **[LangSmith Cloud](/langsmith/deploy-to-cloud)** 为有状态、长期运行的代理提供完全托管的基础设施，具有持久状态和后台执行。
 
-您还可以使用相同的 [Agent Streaming Protocol](https://github.com/langchain-ai/agent-protocol/tree/main/streaming) 在 **JavaScript 框架和平台**上进行部署，例如 Next.js、SvelteKit、Nuxt、Cloudflare Workers 和 Deno Deploy。
-
-框架和平台
-
-[View all guides](/langsmith/deploy-frameworks-and-platforms)
-
-![](https://mintcdn.com/langchain-5e9cc07a/ZPKed1feKJ8F6LVo/images/providers/light/langchain.svg?fit=max\&auto=format\&n=ZPKed1feKJ8F6LVo\&q=85\&s=b910ed9cd0b6b8adb4b6da400882e92c)
-
-LangSmith
-
-[Open](/langsmith/deploy-vite-langsmith)
-
-![](https://mintcdn.com/langchain-5e9cc07a/h9vvRKKSgCSjvd_Y/images/providers/light/nextjs.svg?fit=max\&auto=format\&n=h9vvRKKSgCSjvd_Y\&q=85\&s=4f3336e9534db50f25f87173a41322d5)
-
-Next.js
-
-[Open](/langsmith/deploy-nextjs)
-
-![](https://mintcdn.com/langchain-5e9cc07a/h9vvRKKSgCSjvd_Y/images/providers/light/svelte.svg?fit=max\&auto=format\&n=h9vvRKKSgCSjvd_Y\&q=85\&s=07e7e35c40e4522f739feea9ef3e33b7)
-
-苗条套件
-
-[Open](/langsmith/deploy-sveltekit)
-
-![](https://mintcdn.com/langchain-5e9cc07a/h9vvRKKSgCSjvd_Y/images/providers/light/nuxt.svg?fit=max\&auto=format\&n=h9vvRKKSgCSjvd_Y\&q=85\&s=5d965ed1f93f51ac604e66b935a65368)
-
-努克斯特
-
-[Open](/langsmith/deploy-nuxt)
-
-![](https://mintcdn.com/langchain-5e9cc07a/h9vvRKKSgCSjvd_Y/images/providers/light/cloudflare.svg?fit=max\&auto=format\&n=h9vvRKKSgCSjvd_Y\&q=85\&s=ae129fcbfc78ccaece42b1c4d3699311)
-
-云耀
-
-[Open](/langsmith/deploy-cloudflare-workers)
-
-![](https://mintcdn.com/langchain-5e9cc07a/Tz8fh3A43FeUPf69/images/providers/light/deno.svg?fit=max\&auto=format\&n=Tz8fh3A43FeUPf69\&q=85\&s=8d213b0000104542fcaa7ab160595224)
-
-德诺
-
-[Open](/langsmith/deploy-deno)
+对于全栈示例，请将 LangSmith 代理服务器与 [Vite + React UI](/langsmith/deploy-vite-langsmith) 配对。
 
 > [!提示]
 >
@@ -67,13 +27,13 @@ Next.js
 
 ### 部署你的代理
 
-#### 1. 在 GitHub 上创建存储库您的应用程序的代码必须驻留在 GitHub 存储库中才能部署在 LangSmith 上。支持公共和私有存储库。对于本快速入门，首先按照 [local server setup guide](/oss/javascript/langgraph/studio#set-up-local-agent-server) 确保您的应用与 LangGraph 兼容。然后，将您的代码推送到存储库。
+#### 1. 在 GitHub 上创建存储库
+
+您的应用程序的代码必须驻留在 GitHub 存储库中才能部署在 LangSmith 上。支持公共和私有存储库。对于本快速入门，首先按照 [local server setup guide](/oss/javascript/langgraph/studio#set-up-local-agent-server) 确保您的应用与 LangGraph 兼容。然后，将您的代码推送到存储库。
 
 #### 2. 部署到LangSmith
 
-**1.导航到代理服务器**
-
-登录[LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=oss-langgraph-deploy)。在左侧边栏中，选择 **代理服务器**。
+**1.导航到代理服务器**登录[LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=oss-langgraph-deploy)。在左侧边栏中，选择 **代理服务器**。
 
 **2.创建代理服务器**
 
@@ -92,7 +52,9 @@ Next.js
 部署您的应用程序后：
 
 1. 选择您刚刚创建的代理服务器以查看更多详细信息。
-2. 单击右上角的 **Studio** 按钮。 Studio 将打开并显示您的图表。#### 4. 获取代理服务器的 API URL
+2. 单击右上角的 **Studio** 按钮。 Studio 将打开并显示您的图表。
+
+#### 4. 获取代理服务器的 API URL
 
 在 LangSmith 的 **代理服务器详细信息** 视图中，找到 **URL** 行。单击 **复制代理服务器 URL** 将地址复制到剪贴板。
 
@@ -133,9 +95,7 @@ Next.js
 >   console.log(JSON.stringify(chunk.data));
 >   console.log("\n\n");
 > }
-> ```
-
-> [选项卡] 休息 API
+> ```> [选项卡] 休息API
 >
 > ```bash theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > curl -s --request POST \

@@ -10,7 +10,7 @@ Unlike static breakpoints (which pause before or after specific nodes), interrup
 
 * **Checkpointing keeps your place:** the checkpointer writes the exact graph state so you can resume later, even when in an error state.
 * **`thread_id` is your pointer:** set `config={"configurable": {"thread_id": ...}}` to tell the checkpointer which state to load.
-* **Interrupt payloads surface via `stream.interrupts`:** when using [event streaming](/oss/python/langgraph/event-streaming) (`graph.stream_events(..., version="v3")`), the values you pass to `interrupt()` appear on `stream.interrupts`, and `stream.interrupted` is `True` when the run pauses for input.
+* **Interrupt payloads surface via `chunk["interrupts"]`:** when streaming with `version="v2"`, the values you pass to `interrupt()` appear in the `interrupts` field of `values` stream parts so you know what the graph is waiting on.
 
 The `thread_id` you choose is effectively your persistent cursor. Reusing it resumes the same checkpoint; using a new value starts a brand-new thread with an empty state.
 
@@ -41,7 +41,7 @@ When you call [`interrupt`](https://reference.langchain.com/python/langgraph/typ
 
 2. **State is saved** using the checkpointer so execution can be resumed later, In production, this should be a persistent checkpointer (e.g. backed by a database)
 
-3. **Value is returned** to the caller on `stream.interrupts` when using [event streaming](/oss/python/langgraph/event-streaming) (`graph.stream_events(..., version="v3")`), or under `__interrupt__` with the default `invoke()` API; it can be any JSON-serializable value (string, object, array, etc.)
+3. **Value is returned** to the caller on `result.interrupts` when using `version="v2"` (or under `__interrupt__` with the default v1 invoke API). It can be any JSON-serializable value (string, object, array, etc.)
 
 4. **Graph waits indefinitely** until you resume execution with a response
 
@@ -88,7 +88,7 @@ resumed = graph.invoke(Command(resume=True), config=config, version="v2")
 
 > [!WARNING]
 >
-> `Command(resume=...)` is the **only** `Command` pattern intended as input to `invoke()`/`stream()`/`stream_events()`. The other `Command` parameters (`update`, `goto`, `graph`) are designed for [returning from node functions](/oss/python/langgraph/graph-api#command). Do not pass `Command(update=...)` as input to continue multi-turn conversations—pass a plain input dict instead.
+> `Command(resume=...)` is the **only** `Command` pattern intended as input to `invoke()`/`stream()`. The other `Command` parameters (`update`, `goto`, `graph`) are designed for [returning from node functions](/oss/python/langgraph/graph-api#command). Do not pass `Command(update=...)` as input to continue multi-turn conversations. Pass a plain input dict instead.
 
 ## Define an interrupt response schema
 
@@ -163,35 +163,36 @@ The key thing that interrupts unlock is the ability to pause execution and wait 
 
 ### Stream with human-in-the-loop (HITL) interrupts
 
-When building interactive agents with human-in-the-loop workflows, you can use [event streaming](/oss/python/langgraph/event-streaming) to consume message chunks and state snapshots concurrently while handling interrupts.
+When building interactive agents with human-in-the-loop workflows, you can stream message chunks for real-time feedback and handle interrupts in the same loop. Stream until the run pauses, ask the user, then stream again with a resume `Command`. Repeat until a run finishes without interrupting.
 
-Use the typed projections returned by `graph.stream_events(..., version="v3")` in a loop until the run finishes:
-
-* Stream AI responses token-by-token via `stream.messages`
-* Observe per-step state snapshots via `stream.values`
-* Detect interrupts via `stream.interrupted` and read their payloads from `stream.interrupts`
-* Resume execution by calling `stream_events` again with `Command(resume=...)` and repeat until `stream.interrupted` is false
+Use the `"messages"` and `"values"` stream modes, with `subgraphs=True` if the graph has subgraphs:
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+from langchain.messages import AIMessage
 from langgraph.types import Command
 
 stream_input: dict | Command = initial_input
 
 while True:
-    stream = graph.stream_events(stream_input, config=config, version="v3")
+    interrupts = ()
+    for chunk in graph.stream(
+        stream_input,
+        config=config,
+        stream_mode=["messages", "values"],
+        subgraphs=True,
+        version="v2",
+    ):
+        if chunk["type"] == "messages":
+            message, _ = chunk["data"]
+            if isinstance(message, AIMessage) and message.text:
+                display_streaming_content(message.text)
+        elif chunk["type"] == "values" and chunk["interrupts"]:
+            interrupts = chunk["interrupts"]
 
-    # Stream LLM message chunks (including any in subgraphs) as they arrive.
-    for message in stream.messages:
-        for token in message.text:
-            display_streaming_content(token)
-
-    # After the run finishes (or pauses), check for interrupts and resume.
-    if not stream.interrupted:
-        final_state = stream.output
+    if not interrupts:
         break
 
-    interrupt_info = stream.interrupts[0].value
-    user_response = get_user_input(interrupt_info)
+    user_response = get_user_input(interrupts[0].value)
     stream_input = Command(resume=user_response)
 ```
 
@@ -199,10 +200,11 @@ while True:
 >
 > Open a public LangSmith run for this example.
 
-* **`stream.messages`**: Chat-model output as content blocks; iterate each `message.text` for token deltas. For nested subgraphs, read message chunks from `stream.subgraphs[*].messages`.
-* **`stream.values`**: Full state snapshots after each step
-* **`stream.interrupted` / `stream.interrupts`**: After each run, check whether the graph paused; read payloads from `stream.interrupts`
-* **`Command(resume=...)`**: Pass as the next `stream_events` input to resume; loop until the run completes without interrupting
+* **`version="v2"`**: All chunks are `StreamPart` dicts with `type`, `ns`, and `data` keys. `"values"` parts also carry pending interrupts on `chunk["interrupts"]`.
+* **`chunk["type"]`**: Narrow on the stream mode (`"messages"`, `"values"`, etc.) for type inference
+* **`chunk["ns"]`**: Identifies the source graph (empty tuple for root, populated for subgraphs)
+* **`subgraphs=True`**: Streams message chunks from nested graphs too. An interrupt raised in a subgraph reaches the root graph's parts either way.
+* **`Command(resume=...)`**: Resumes graph execution with user-provided data
 
 ### Handling multiple interrupts
 
@@ -246,20 +248,19 @@ graph = (
 
 config = {"configurable": {"thread_id": "1"}}
 
-# Step 1: stream events to drive the run; both parallel nodes hit interrupt() and pause
-stream = graph.stream_events({"vals": []}, config, version="v3")
-_ = stream.output  # drive the stream to completion
-# stream.interrupts contains the pending Interrupt payloads
-print(stream.interrupts)
+# Step 1: invoke with version="v2" to get typed GraphOutput
+# Both parallel nodes hit interrupt() and pause
+interrupted_result = graph.invoke({"vals": []}, config, version="v2")
+print(interrupted_result.interrupts)
 # > (Interrupt(value='question_a', id='...'), Interrupt(value='question_b', id='...'))
 
 # Step 2: resume all pending interrupts at once
 resume_map = {
-    i.id: f"answer for {i.value}" for i in stream.interrupts
+    i.id: f"answer for {i.value}" for i in interrupted_result.interrupts
 }
-resumed = graph.stream_events(Command(resume=resume_map), config, version="v3")
+result = graph.invoke(Command(resume=resume_map), config, version="v2")
 
-print("Final state:", resumed.output)
+print("Final state:", result.value)
 # Final state: {'vals': ['a:answer for question_a', 'b:answer for question_b']}
 ```
 
@@ -276,7 +277,7 @@ from typing import Literal
 from langgraph.types import interrupt, Command
 
 def approval_node(state: State) -> Command[Literal["proceed", "cancel"]]:
-    # Pause execution; payload shows up on stream.interrupts (with stream_events) or result["__interrupt__"] (with invoke)
+    # Pause execution. The payload shows up in result.interrupts (v2) or result["__interrupt__"] (v1)
     is_approved = interrupt({
         "question": "Do you want to proceed with this action?",
         "details": state["action_details"]
@@ -293,10 +294,10 @@ When you resume the graph, pass `True` to approve or `False` to reject:
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 # To approve
-graph.stream_events(Command(resume=True), config=config, version="v3").output
+graph.invoke(Command(resume=True), config=config, version="v2")
 
 # To reject
-graph.stream_events(Command(resume=False), config=config, version="v3").output
+graph.invoke(Command(resume=False), config=config, version="v2")
 ```
 
 > [accordion] Full example
@@ -348,17 +349,16 @@ graph.stream_events(Command(resume=False), config=config, version="v3").output
 > graph = builder.compile(checkpointer=checkpointer)
 >
 > config = {"configurable": {"thread_id": "approval-123"}}
-> initial = graph.stream_events(
+> initial = graph.invoke(
 >     {"action_details": "Transfer $500", "status": "pending"},
 >     config=config,
->     version="v3",
+>     version="v2",
 > )
-> _ = initial.output  # drive the stream to completion
 > print(initial.interrupts)  # -> (Interrupt(value={'question': ..., 'details': ...}),)
 >
 > # Resume with the decision; True routes to proceed, False to cancel
-> resumed = graph.stream_events(Command(resume=True), config=config, version="v3")
-> print(resumed.output["status"])
+> resumed = graph.invoke(Command(resume=True), config=config, version="v2")
+> print(resumed.value["status"])
 > ```
 >
 > > [card] [View example trace](https://smith.langchain.com/public/8c291315-dc32-4b0b-b8a0-478fd91595bb/r)
@@ -373,7 +373,7 @@ Sometimes you want to let a human review and edit part of the graph state before
 from langgraph.types import interrupt
 
 def review_node(state: State):
-    # Pause and show the current content for review (payload surfaces on stream.interrupts)
+    # Pause and show the current content for review (surfaces in result.interrupts with v2)
     edited_content = interrupt({
         "instruction": "Review and edit this content",
         "content": state["generated_text"]
@@ -386,11 +386,11 @@ def review_node(state: State):
 When resuming, provide the edited content:
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-graph.stream_events(
+graph.invoke(
     Command(resume="The edited and improved text"),  # Value becomes the return from interrupt()
     config=config,
-    version="v3",
-).output
+    version="v2",
+)
 ```
 
 > [accordion] Full example
@@ -427,19 +427,16 @@ graph.stream_events(
 > graph = builder.compile(checkpointer=checkpointer)
 >
 > config = {"configurable": {"thread_id": "review-42"}}
-> initial = graph.stream_events(
->     {"generated_text": "Initial draft"}, config=config, version="v3"
-> )
-> _ = initial.output  # drive the stream to completion
+> initial = graph.invoke({"generated_text": "Initial draft"}, config=config, version="v2")
 > print(initial.interrupts)  # -> (Interrupt(value={'instruction': ..., 'content': ...}),)
 >
 > # Resume with the edited text from the reviewer
-> final_state = graph.stream_events(
+> final_state = graph.invoke(
 >     Command(resume="Improved draft after review"),
 >     config=config,
->     version="v3",
+>     version="v2",
 > )
-> print(final_state.output["generated_text"])  # -> "Improved draft after review"
+> print(final_state.value["generated_text"])  # -> "Improved draft after review"
 > ```
 >
 > > [card] [View example trace](https://smith.langchain.com/public/064614fb-e203-4435-b1e4-46cd11db898b/r)
@@ -460,7 +457,7 @@ from langgraph.types import interrupt
 def send_email(to: str, subject: str, body: str):
     """Send an email to a recipient."""
 
-    # Pause before sending; payload surfaces on stream.interrupts when using event streaming
+    # Pause before sending. The payload surfaces in result.interrupts (v2)
     response = interrupt({
         "action": "send_email",
         "to": to,
@@ -502,7 +499,7 @@ This approach is useful when you want the approval logic to live with the tool i
 > def send_email(to: str, subject: str, body: str):
 >     """Send an email to a recipient."""
 >
->     # Pause before sending; payload surfaces on stream.interrupts when using event streaming
+>     # Pause before sending. The payload surfaces in result.interrupts (v2)
 >     response = interrupt({
 >         "action": "send_email",
 >         "to": to,
@@ -564,25 +561,24 @@ This approach is useful when you want the approval logic to live with the tool i
 > graph = builder.compile(checkpointer=checkpointer)
 >
 > config = {"configurable": {"thread_id": "email-workflow"}}
-> initial = graph.stream_events(
+> initial = graph.invoke(
 >     {
 >         "messages": [
 >             {"role": "user", "content": "Send an email to alice@example.com about the meeting"}
 >         ]
 >     },
 >     config=config,
->     version="v3",
+>     version="v2",
 > )
-> initial.output  # drive the stream to completion
 > print(initial.interrupts)  # -> (Interrupt(value={'action': 'send_email', ...}),)
 >
 > # Resume with approval and optionally edited arguments
-> resumed = graph.stream_events(
+> resumed = graph.invoke(
 >     Command(resume={"action": "approve", "subject": "Updated subject"}),
 >     config=config,
->     version="v3",
+>     version="v2",
 > )
-> print(resumed.output["messages"][-1])  # -> Tool result returned by send_email
+> print(resumed.value["messages"][-1])  # -> Tool result returned by send_email
 > ```
 
 ### Validating human input
@@ -670,18 +666,16 @@ In this example, an invalid answer causes the node to return the updated questio
 > graph = builder.compile(checkpointer=checkpointer)
 >
 > config = {"configurable": {"thread_id": "form-1"}}
-> first = graph.stream_events({"age": None, "pending_question": None}, config=config, version="v3")
-> _ = first.output  # drive the stream to completion
+> first = graph.invoke({"age": None, "pending_question": None}, config=config, version="v2")
 > print(first.interrupts)  # -> (Interrupt(value='What is your age?', ...),)
 >
 > # Provide invalid data; the node re-prompts via the conditional edge
-> retry = graph.stream_events(Command(resume="thirty"), config=config, version="v3")
-> _ = retry.output
+> retry = graph.invoke(Command(resume="thirty"), config=config, version="v2")
 > print(retry.interrupts)  # -> (Interrupt(value="'thirty' is not a valid age...", ...),)
 >
 > # Provide valid data; route() returns END and the graph finishes
-> final = graph.stream_events(Command(resume=30), config=config, version="v3")
-> print(final.output["age"])  # -> 30
+> final = graph.invoke(Command(resume=30), config=config, version="v2")
+> print(final.value["age"])  # -> 30
 > ```
 
 ## Rules of interrupts

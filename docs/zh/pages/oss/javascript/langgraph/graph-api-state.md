@@ -13,7 +13,7 @@
 
 ## 定义状态
 
-LangGraph 中的[State](/oss/javascript/langgraph/graph-api#state) 是用`StateSchema` 类定义的。它接受单个字段的 [standard schemas](https://standardschema.dev/)（例如 [Zod](https://zod.dev/)），以及 `ReducedValue`、`MessagesValue` 和 `UntrackedValue` 等值类型。与 [legacy alternatives](#alternative-state-definitions) 相比，更喜欢 `StateSchema`。
+LangGraph 中的[State](/oss/javascript/langgraph/graph-api#state) 是用`StateSchema` 类定义的。它接受各个字段的 [standard schemas](https://standardschema.dev/)（例如 [Zod](https://zod.dev/)），以及 `ReducedValue`、`MessagesValue` 和 `UntrackedValue` 等值类型。更喜欢 `StateSchema` 而不是 [legacy alternatives](#alternative-state-definitions)。
 
 默认情况下，图使用相同的模式进行输入和输出，并且状态决定该模式。有关不同的输入和输出模式，请参阅[Define input and output schemas](#define-input-and-output-schemas)。
 
@@ -33,7 +33,7 @@ const State = new StateSchema({
 
 ## 更新状态
 
-使用单个 [node](/oss/javascript/langgraph/graph-api#nodes) 构建图表。该节点是一个 TypeScript 函数，用于读取图形状态并返回更新。第一个参数始终是状态：
+使用单个[node](/oss/javascript/langgraph/graph-api#nodes)构建一个图。该节点是一个 TypeScript 函数，用于读取图形状态并返回更新。第一个参数始终是状态：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { AIMessage } from "@langchain/core/messages";
@@ -60,7 +60,7 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
-LangGraph 提供用于可视化图形的内置实用程序。详情请参阅[Visualize your graph](/oss/javascript/langgraph/graph-api-visualize)。
+LangGraph 提供用于可视化图形的内置实用程序。详情请参见[Visualize your graph](/oss/javascript/langgraph/graph-api-visualize)。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import * as fs from "node:fs/promises";
@@ -490,7 +490,7 @@ Output of graph invocation: {"a":"set by node3"}
 
 ## 私人频道和流媒体输入、输出和私有模式限制每个节点读取的内容和 `invoke` 返回的内容。他们**不会**隐藏[streaming](/oss/javascript/langgraph/streaming)的频道。
 
-默认情况下，值流会发出**所有**状态通道，包括私有通道。这适用于从 [event streaming](/oss/javascript/langgraph/event-streaming)（`stream_events` / `streamEvents` 和 `version="v3"`）到 `graph.stream` 的值投影（`stream.values` 与 `stream_mode="values"` / `streamMode: "values"`）。值流使用完整状态，而不是输出模式。 `invoke` 输出中可能会缺少专用通道，但在流中可见。
+值流（Python 中的`stream_mode="values"`，JavaScript 中的`streamMode: "values"`）默认发出**所有**状态通道，包括私有通道。值流使用完整状态，而不是输出模式。 `invoke` 输出中可能会缺少专用通道，但在流中可见。
 
 此示例使用不同的输入、输出、整体和私有模式。 `invoke` 仅返回输出模式：
 
@@ -552,7 +552,7 @@ await graph.invoke({ userInput: "My" });
 >
 > 为此示例打开公共 LangSmith 运行。
 
-使用值投影进行流式传输仍然包括私有 `bar` 通道：
+使用 `streamMode: "values"` 进行流式传输仍包含私有 `bar` 频道：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { END, START, StateGraph, StateSchema } from "@langchain/langgraph";
@@ -600,8 +600,10 @@ const graph = new StateGraph({
   .addEdge("node3", END)
   .compile();
 
-const stream = await graph.streamEvents({ userInput: "My" }, { version: "v3" });
-for await (const snapshot of stream.values) {
+for await (const snapshot of await graph.stream(
+  { userInput: "My" },
+  { streamMode: "values" },
+)) {
   console.log(snapshot);
 }
 // { userInput: 'My' }
@@ -614,7 +616,7 @@ for await (const snapshot of stream.values) {
 >
 > 为此示例打开公共 LangSmith 运行。
 
-要将流式值限制到特定通道（例如，仅输出模式），请将 `outputKeys` 传递到 `graph.stream`：
+要将流式传输的值限制到特定通道（例如，仅输出模式），请将 `outputKeys` 传递到 `graph.stream`：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 for await (const snapshot of await graph.stream(
@@ -632,11 +634,11 @@ for await (const snapshot of await graph.stream(
 
 如果您只需要节点在每个步骤中生成的通道（而不是完整的累积状态），请改用`streamMode: "updates"`。参见[Streaming](/oss/javascript/langgraph/streaming)。
 
-## 替代状态定义对于新图表，更喜欢`StateSchema`。 LangGraph 还支持以下传统代码和高级通道控制方法。
+## 替代状态定义
 
-### 通道 API
+对于新图表，更喜欢`StateSchema`。 LangGraph 还支持以下传统代码和高级信道控制方法。
 
-通道 API 提供对状态管理的低级控制。 LangGraph提供了多种内置通道类型：
+### 通道 API通道 API 提供对状态管理的低级控制。 LangGraph提供了多种内置通道类型：
 
 |渠道类型|行为 |使用案例|
 | - | - | - |
@@ -816,7 +818,6 @@ const graph = new StateGraph(State);
 
 * [Graph API overview](/oss/javascript/langgraph/graph-api#state)
 * [Working with messages in graph state](/oss/javascript/langgraph/graph-api#working-with-messages-in-graph-state)
-* [Event streaming](/oss/javascript/langgraph/event-streaming)
 * [Streaming](/oss/javascript/langgraph/streaming)
 * [Use the Graph API](/oss/javascript/langgraph/use-graph-api)
 

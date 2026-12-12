@@ -617,15 +617,12 @@ We can now invoke the graph:
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 question = "Which genre on average has the longest tracks?"
 
-stream = agent.stream_events(
+for step in agent.stream(
     {"messages": [{"role": "user", "content": question}]},
-    version="v3",
-)
-for message in stream.messages:
-    for token in message.text:
-        print(token, end="", flush=True)
-
-final_state = stream.output
+    stream_mode="values",
+    version="v2",
+):
+    step["data"]["messages"][-1].pretty_print()
 ```
 
 ```
@@ -798,19 +795,19 @@ We can invoke the graph as before. This time, execution is interrupted:
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 question = "Which genre on average has the longest tracks?"
 
-stream = agent.stream_events(
+for step in agent.stream(
     {"messages": [{"role": "user", "content": question}]},
     config,
-    version="v3",
-)
-for message in stream.messages:
-    for token in message.text:
-        print(token, end="", flush=True)
-if stream.interrupted:
-    action = stream.interrupts[0]
-    print("INTERRUPTED:")
-    for request in action.value:
-        print(json.dumps(request, indent=2))
+    stream_mode="values",
+    version="v2",
+):
+    if step["interrupts"]:
+        action = step["interrupts"][0]
+        print("INTERRUPTED:")
+        for request in action.value:
+            print(json.dumps(request, indent=2))
+    else:
+        step["data"]["messages"][-1].pretty_print()
 ```
 
 ```
@@ -831,20 +828,20 @@ We can accept or edit the tool call using [Command](/oss/python/langgraph/graph-
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.types import Command
 
-stream = agent.stream_events(
+for step in agent.stream(
     Command(resume={"type": "accept"}),
     # Command(resume={"type": "edit", "args": {"query": "..."}}),
     config,
-    version="v3",
-)
-for message in stream.messages:
-    for token in message.text:
-        print(token, end="", flush=True)
-if stream.interrupted:
-    action = stream.interrupts[0]
-    print("INTERRUPTED:")
-    for request in action.value:
-        print(json.dumps(request, indent=2))
+    stream_mode="values",
+    version="v2",
+):
+    if step["interrupts"]:
+        action = step["interrupts"][0]
+        print("INTERRUPTED:")
+        for request in action.value:
+            print(json.dumps(request, indent=2))
+    else:
+        step["data"]["messages"][-1].pretty_print()
 ```
 
 ```

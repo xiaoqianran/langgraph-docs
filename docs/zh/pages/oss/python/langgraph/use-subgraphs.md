@@ -79,7 +79,6 @@ graph = builder.compile()
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > from typing_extensions import TypedDict
 > from langgraph.graph.state import StateGraph, START
-> from langgraph.stream import UpdatesTransformer
 >
 > # Define subgraph
 > class SubgraphState(TypedDict):
@@ -121,17 +120,16 @@ graph = builder.compile()
 > builder.add_edge("node_1", "node_2")
 > graph = builder.compile()
 >
-> stream = graph.stream_events({"foo": "foo"}, version="v3", transformers=[UpdatesTransformer])
-> for event in stream:
->     if event["method"] == "updates":
->         print(event["params"]["namespace"], event["params"]["data"])
+> for chunk in graph.stream({"foo": "foo"}, subgraphs=True, version="v2"):
+>     if chunk["type"] == "updates":
+>         print(chunk["ns"], chunk["data"])
 > ```
 >
 > ```
-> [] {'node_1': {'foo': 'hi! foo'}}
-> ['node_2:577b710b-64ae-31fb-9455-6a4d4cc2b0b9'] {'subgraph_node_1': {'baz': 'baz'}}
-> ['node_2:577b710b-64ae-31fb-9455-6a4d4cc2b0b9'] {'subgraph_node_2': {'bar': 'hi! foobaz'}}
-> [] {'node_2': {'foo': 'hi! foobaz'}}
+> () {'node_1': {'foo': 'hi! foo'}}
+> ('node_2:577b710b-64ae-31fb-9455-6a4d4cc2b0b9',) {'subgraph_node_1': {'baz': 'baz'}}
+> ('node_2:577b710b-64ae-31fb-9455-6a4d4cc2b0b9',) {'subgraph_node_2': {'bar': 'hi! foobaz'}}
+> () {'node_2': {'foo': 'hi! foobaz'}}
 > ```
 
 > [手风琴] 完整示例：不同的状态模式（两级子图）
@@ -142,7 +140,6 @@ graph = builder.compile()
 > # Grandchild graph
 > from typing_extensions import TypedDict
 > from langgraph.graph.state import StateGraph, START, END
-> from langgraph.stream import UpdatesTransformer
 >
 > class GrandChildState(TypedDict):
 >     my_grandchild_key: str
@@ -206,18 +203,17 @@ graph = builder.compile()
 >
 > parent_graph = parent.compile()
 >
-> stream = parent_graph.stream_events({"my_key": "Bob"}, version="v3", transformers=[UpdatesTransformer])
-> for event in stream:
->     if event["method"] == "updates":
->         print(event["params"]["namespace"], event["params"]["data"])
+> for chunk in parent_graph.stream({"my_key": "Bob"}, subgraphs=True, version="v2"):
+>     if chunk["type"] == "updates":
+>         print(chunk["ns"], chunk["data"])
 > ```
 >
 > ```
-> [] {'parent_1': {'my_key': 'hi Bob'}}
-> ['child:2e26e9ce-602f-862c-aa66-1ea5a4655e3b', 'child_1:781bb3b1-3971-84ce-810b-acf819a03f9c'] {'grandchild_1': {'my_grandchild_key': 'hi Bob, how are you'}}
-> ['child:2e26e9ce-602f-862c-aa66-1ea5a4655e3b'] {'child_1': {'my_child_key': 'hi Bob, how are you today?'}}
-> [] {'child': {'my_key': 'hi Bob, how are you today?'}}
-> [] {'parent_2': {'my_key': 'hi Bob, how are you today? bye!'}}
+> () {'parent_1': {'my_key': 'hi Bob'}}
+> ('child:2e26e9ce-602f-862c-aa66-1ea5a4655e3b', 'child_1:781bb3b1-3971-84ce-810b-acf819a03f9c') {'grandchild_1': {'my_grandchild_key': 'hi Bob, how are you'}}
+> ('child:2e26e9ce-602f-862c-aa66-1ea5a4655e3b',) {'child_1': {'my_child_key': 'hi Bob, how are you today?'}}
+> () {'child': {'my_key': 'hi Bob, how are you today?'}}
+> () {'parent_2': {'my_key': 'hi Bob, how are you today? bye!'}}
 > ```### 添加子图作为节点
 
 当父图和子图**共享状态键**时，您可以将编译后的子图直接传递给`add_node`。不需要包装函数——子图自动读取和写入父级的状态通道。例如，在[multi-agent](/oss/python/langchain/multi-agent)系统中，代理通常通过共享的[messages](/oss/python/langgraph/graph-api#why-use-messages)密钥进行通信。
@@ -227,7 +223,7 @@ graph = builder.compile()
 如果您的子图与父图共享状态键，您可以按照以下步骤将其添加到您的图中：
 
 1.定义子图工作流程（下例中的`subgraph_builder`）并编译
-2.定义父图工作流程时将编译后的子图传递给[⟦T31⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node)方法
+2.定义父图工作流程时，将编译后的子图传递给[⟦T31⟧](https://reference.langchain.com/python/langgraph/graph/state/StateGraph/add_node)方法
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from typing_extensions import TypedDict
@@ -259,7 +255,6 @@ graph = builder.compile()
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > from typing_extensions import TypedDict
 > from langgraph.graph.state import StateGraph, START
-> from langgraph.stream import UpdatesTransformer
 >
 > # Define subgraph
 > class SubgraphState(TypedDict):
@@ -295,10 +290,9 @@ graph = builder.compile()
 > builder.add_edge("node_1", "node_2")
 > graph = builder.compile()
 >
-> stream = graph.stream_events({"foo": "foo"}, version="v3", transformers=[UpdatesTransformer])
-> for event in stream:
->     if event["method"] == "updates" and not event["params"]["namespace"]:
->         print(event["params"]["data"])
+> for chunk in graph.stream({"foo": "foo"}, version="v2"):
+>     if chunk["type"] == "updates":
+>         print(chunk["data"])
 > ```
 >
 > ```
@@ -413,18 +407,16 @@ agent = create_agent(
 >
 > config = {"configurable": {"thread_id": "1"}}
 >
-> # Stream events - the subagent's tool calls interrupt()
-> stream = agent.stream_events(
+> # Invoke - the subagent's tool calls interrupt()
+> response = agent.invoke(
 >     {"messages": [{"role": "user", "content": "Tell me about apples"}]},
 >     config=config,
->     version="v3",
+>     version="v2",
 > )
-> output = stream.output  # drive the stream to completion
-> # stream.interrupts contains pending interrupts (and stream.interrupted is True)
+> # response.interrupts contains pending interrupts
 >
 > # Resume - approve the interrupt
-> resumed = agent.stream_events(Command(resume=True), config=config, version="v3")
-> final = resumed.output
+> response = agent.invoke(Command(resume=True), config=config, version="v2")
 > ```
 >
 >>【卡】[View example trace](https://smith.langchain.com/public/3f857c63-a1d8-49c2-b99f-16620369bf75/r)
@@ -455,7 +447,7 @@ agent = create_agent(
 
 > [tab] 多个子图调用
 >
-> 对同一子图的多次调用不会发生冲突，因为每次调用都有自己的检查点名称空间：
+> 对同一子图的多次调用不会发生冲突，因为每次调用都有自己的检查点命名空间：
 >
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > config = {"configurable": {"thread_id": "1"}}
@@ -541,18 +533,16 @@ agent = create_agent(
 >
 > config = {"configurable": {"thread_id": "1"}}
 >
-> # Stream events - the subagent's tool calls interrupt()
-> stream = agent.stream_events(
+> # Invoke - the subagent's tool calls interrupt()
+> response = agent.invoke(
 >     {"messages": [{"role": "user", "content": "Tell me about apples"}]},
 >     config=config,
->     version="v3",
+>     version="v2",
 > )
-> output = stream.output  # drive the stream to completion
-> # stream.interrupts contains pending interrupts (and stream.interrupted is True)
+> # response.interrupts contains pending interrupts
 >
 > # Resume - approve the interrupt
-> resumed = agent.stream_events(Command(resume=True), config=config, version="v3")
-> final = resumed.output
+> response = agent.invoke(Command(resume=True), config=config, version="v2")
 > ```
 >
 >>【卡】[View example trace](https://smith.langchain.com/public/3f857c63-a1d8-49c2-b99f-16620369bf75/r)
@@ -647,7 +637,7 @@ subgraph = subgraph_builder.compile(checkpointer=False)  # [!code highlight]
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 subgraph = builder.compile(checkpointer=False)  # or True / None
-```|特色 |每次调用（默认）|每线程 |无国籍|
+```|特色|每次调用（默认）|每线程 |无国籍|
 | - | - | - | - |
 | `checkpointer=` | `None` | `True` | `False` |
 |中断（HITL）| ✅ | ✅ | ❌ |
@@ -774,7 +764,6 @@ subgraph = builder.compile(checkpointer=False)  # or True / None
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > from typing_extensions import TypedDict
 > from langgraph.graph.state import StateGraph, START
-> from langgraph.stream import UpdatesTransformer
 >
 > # Define subgraph
 > class SubgraphState(TypedDict):
@@ -810,17 +799,21 @@ subgraph = builder.compile(checkpointer=False)  # or True / None
 > builder.add_edge("node_1", "node_2")
 > graph = builder.compile()
 >
-> stream = graph.stream_events({"foo": "foo"}, version="v3", transformers=[UpdatesTransformer])  # [!code highlight]
-> for event in stream:
->     if event["method"] == "updates":
->         print(event["params"]["namespace"], event["params"]["data"])
+> for chunk in graph.stream(
+>     {"foo": "foo"},
+>     stream_mode="updates",
+>     subgraphs=True, # [!code highlight]
+>     version="v2", # [!code highlight]
+> ):
+>     if chunk["type"] == "updates":
+>         print(chunk["ns"], chunk["data"])
 > ```
 >
 > ```
-> [] {'node_1': {'foo': 'hi! foo'}}
-> ['node_2:e58e5673-a661-ebb0-70d4-e298a7fc28b7'] {'subgraph_node_1': {'bar': 'bar'}}
-> ['node_2:e58e5673-a661-ebb0-70d4-e298a7fc28b7'] {'subgraph_node_2': {'foo': 'hi! foobar'}}
-> [] {'node_2': {'foo': 'hi! foobar'}}
+> () {'node_1': {'foo': 'hi! foo'}}
+> ('node_2:e58e5673-a661-ebb0-70d4-e298a7fc28b7',) {'subgraph_node_1': {'bar': 'bar'}}
+> ('node_2:e58e5673-a661-ebb0-70d4-e298a7fc28b7',) {'subgraph_node_2': {'foo': 'hi! foobar'}}
+> () {'node_2': {'foo': 'hi! foobar'}}
 > ```
 
 ***

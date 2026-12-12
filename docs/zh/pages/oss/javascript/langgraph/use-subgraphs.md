@@ -25,7 +25,7 @@ npm install @langchain/langgraph
 
 ## 定义子图通信
 
-添加子图时，需要定义父图和子图如何通信：|图案|何时使用 |状态模式|
+添加子图时，需要定义父图和子图如何通信：|图案|何时使用 |状态模式 |
 | - | - | - |
 | [Call a subgraph inside a node](#call-a-subgraph-inside-a-node) |父图和子图具有**不同的状态模式**（没有共享密钥），或者您需要在它们之间转换状态 |您编写一个包装函数，将父状态映射到子图输入，并将子图输出映射回父状态 |
 | [Add a subgraph as a node](#add-a-subgraph-as-a-node) |父图和子图 **共享状态键** - 子图与父图读取和写入相同的通道 |您将编译后的子图直接传递给`add_node`——无需包装函数 |
@@ -112,14 +112,11 @@ const graph = builder.compile();
 >
 > const graph = builder.compile();
 >
-> const stream = await graph.streamEvents(
+> for await (const chunk of await graph.stream(
 >   { foo: "foo" },
->   { subgraphs: true, version: "v3" }
-> );
-> for await (const message of stream.messages) {
->   for await (const token of message.text) {
->     process.stdout.write(token);
->   }
+>   { subgraphs: true }
+> )) {
+>   console.log(chunk);
 > }
 > ```
 >
@@ -196,14 +193,11 @@ const graph = builder.compile();
 >
 > const parentGraph = parent.compile();
 >
-> const stream = await parentGraph.streamEvents(
+> for await (const chunk of await parentGraph.stream(
 >   { myKey: "Bob" },
->   { subgraphs: true, version: "v3" }
-> );
-> for await (const message of stream.messages) {
->   for await (const token of message.text) {
->     process.stdout.write(token);
->   }
+>   { subgraphs: true }
+> )) {
+>   console.log(chunk);
 > }
 > ```
 >
@@ -229,7 +223,7 @@ const graph = builder.compile();
 ![SQL agent graph](https://mintcdn.com/langchain-5e9cc07a/ybiAaBfoBvFquMDz/oss/images/subgraph.png?fit=max\&auto=format\&n=ybiAaBfoBvFquMDz\&q=85\&s=c280df5c968cd4237b0b5d03823d8946)如果您的子图与父图共享状态键，您可以按照以下步骤将其添加到您的图中：
 
 1.定义子图工作流程（下例中的`subgraphBuilder`）并编译
-2.定义父图工作流程时，将编译后的子图传递给`.addNode`方法
+2.定义父图工作流程时将编译后的子图传递给`.addNode`方法
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { StateGraph, StateSchema, START } from "@langchain/langgraph";
@@ -297,16 +291,13 @@ const graph = builder.compile();
 >
 > const graph = builder.compile();
 >
-> const stream = await graph.streamEvents({ foo: "foo" }, { version: "v3" });
-> for await (const message of stream.messages) {
->   for await (const token of message.text) {
->     process.stdout.write(token);
->   }
+> for await (const chunk of await graph.stream({ foo: "foo" })) {
+>   console.log(chunk);
 > }
 > ```
 >
 > 1. 该键与父图状态共享
-> 2. 该密钥是`SubgraphState`私有的，对父图不可见
+> 2. 该键是`SubgraphState`私有的，对父图不可见
 >
 > ```
 > { node1: { foo: 'hi! foo' } }
@@ -478,7 +469,7 @@ const agent = createAgent({
 
 > [tab] 多个子图调用
 >
-> 对同一子图的多次调用不会发生冲突，因为每次调用都有自己的检查点名称空间：
+> 对同一子图的多次调用不会发生冲突，因为每次调用都有自己的检查点命名空间：
 >
 > ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > const config = { configurable: { thread_id: "1" } };
@@ -612,7 +603,7 @@ const agent = createAgent({
 >
 > 当您有多个**不同的**每线程子图（例如，水果专家和蔬菜专家）时，每个子图都需要自己的存储空间，以便它们的检查点不会相互覆盖。这称为**命名空间隔离**。
 >
-> 如果您[call subgraphs inside a node](#call-a-subgraph-inside-a-node)，LangGraph 根据调用顺序（第一次调用、第二次调用等）分配命名空间。这意味着重新排序您的调用可能会混淆哪个子图加载哪个状态。为了避免这种情况，请使用唯一的节点名称将每个子代理包装在自己的 `StateGraph` 中 - 这为每个子图提供了稳定、唯一的命名空间：
+> 如果您[call subgraphs inside a node](#call-a-subgraph-inside-a-node)，LangGraph 根据调用顺序（第一次调用、第二次调用等）分配命名空间。这意味着重新排序您的调用可能会混淆哪个子图加载哪个状态。为了避免这种情况，请将每个子代理包装在其自己的 `StateGraph` 中，并使用唯一的节点名称 - 这为每个子图提供了一个稳定、唯一的命名空间：
 >
 > ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > import { StateGraph, StateSchema, MessagesValue, START } from "@langchain/langgraph";
@@ -823,15 +814,14 @@ for await (const chunk of await graph.stream(
 >
 > const graph = builder.compile();
 >
-> const stream = await graph.streamEvents(
+> for await (const chunk of await graph.stream(
 >   { foo: "foo" },
 >   {
+>     streamMode: "updates",
 >     subgraphs: true,   // [!code highlight]
->     version: "v3",
 >   }
-> );
-> for await (const snapshot of stream.values) {
->   console.log(snapshot);
+> )) {
+>   console.log(chunk);
 > }
 > ```
 >

@@ -40,7 +40,7 @@ pnpm add langchain @langchain/core @langchain/langgraph @langchain/openai sqlite
 
 ### LangSmith
 
-设置 [LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=oss-langgraph-sql-agent) 来检查您的链或代理内部发生的情况。然后设置以下环境变量：
+设置 [LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=oss-langgraph-sql-agent) 来检查您的连锁店或代理内部发生的情况。然后设置以下环境变量：
 
 ```shell theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 export LANGSMITH_TRACING="true"
@@ -623,18 +623,17 @@ await fs.writeFile("graph.png", imageBuffer);
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 const question = "Which genre on average has the longest tracks?";
 
-const stream = await agent.streamEvents(
+const stream = await agent.stream(
   { messages: [{ role: "user", content: question }] },
-  { version: "v3" },
+  { streamMode: "values" },
 );
 
-for await (const message of stream.messages) {
-  for await (const token of message.text) {
-    process.stdout.write(token);
+for await (const step of stream) {
+  if (step.messages && step.messages.length > 0) {
+    const lastMessage = step.messages[step.messages.length - 1];
+    console.log(lastMessage.toFormattedString());
   }
 }
-
-const finalState = await stream.output;
 ```
 
 ```
@@ -803,21 +802,23 @@ const agentWithHuman = builderWithHuman.compile({ checkpointer }); // [!code hig
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 const hitlQuestion = "Which genre on average has the longest tracks?";
 
-const hitlStream = await agentWithHuman.streamEvents(
+const hitlStream = await agentWithHuman.stream(
   { messages: [{ role: "user", content: hitlQuestion }] },
-  { ...config, version: "v3" },
+  { ...config, streamMode: "values" },
 );
 
-for await (const message of hitlStream.messages) {
-  for await (const token of message.text) {
-    process.stdout.write(token);
+for await (const step of hitlStream) {
+  if (step.messages && step.messages.length > 0) {
+    const lastMessage = step.messages[step.messages.length - 1];
+    console.log(lastMessage.toFormattedString());
   }
 }
 
 // Check for interrupts
-if (hitlStream.interrupted) {
+const state = await agentWithHuman.getState(config);
+if (state.next.length > 0) {
   console.log("\nINTERRUPTED:");
-  console.log(JSON.stringify(hitlStream.interrupts[0], null, 2));
+  console.log(JSON.stringify(state.tasks[0].interrupts[0], null, 2));
 }
 ```
 
@@ -837,15 +838,16 @@ INTERRUPTED:
 我们可以使用[Command](/oss/javascript/langgraph/graph-api-send-command#combine-control-flow-and-state-updates-with-command)接受或编辑工具调用：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-const resumeStream = await agentWithHuman.streamEvents(
+const resumeStream = await agentWithHuman.stream(
   new Command({ resume: { type: "accept" } }),
   // new Command({ resume: { type: "edit", args: { query: "..." } } }),
-  { ...config, version: "v3" },
+  { ...config, streamMode: "values" },
 );
 
-for await (const message of resumeStream.messages) {
-  for await (const token of message.text) {
-    process.stdout.write(token);
+for await (const step of resumeStream) {
+  if (step.messages && step.messages.length > 0) {
+    const lastMessage = step.messages[step.messages.length - 1];
+    console.log(lastMessage.toFormattedString());
   }
 }
 ```

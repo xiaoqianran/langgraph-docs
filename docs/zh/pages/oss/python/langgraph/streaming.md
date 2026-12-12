@@ -351,7 +351,7 @@ graph = (
 )
 
 initial_state: State = {"topic": "AI", "answer": "", "notes": ""}
-stream = graph.stream_events(initial_state, version="v3")
+stream = graph.stream(initial_state, stream_mode="messages", version="v2")
 ```> [卡][View example trace](https://smith.langchain.com/public/54ffffd1-3442-4c30-b949-455fcea7d278/r)
 >
 > 为此示例打开公共 LangSmith 运行。
@@ -685,7 +685,7 @@ for chunk in graph.stream(
 
 ### 调试
 
-使用 `debug` 流模式在整个图的执行过程中流式传输尽可能多的信息。流式输出包括节点的名称以及完整状态。
+使用 `debug` 流模式在整个图表执行过程中流式传输尽可能多的信息。流式输出包括节点的名称以及完整状态。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 for chunk in graph.stream(
@@ -915,7 +915,7 @@ for chunk in graph.stream(
 
 v2 流格式（本页中使用）提供了统一的输出格式。以下是主要差异以及如何迁移的摘要：|场景| v1（默认）| v2 (`version="v2"`) |
 | - | - | - |
-|单流模式 |原始数据（字典）| `StreamPart` 字典与 `type`、`ns`、`data` |
+|单流模式|原始数据（字典）| `StreamPart` 字典与 `type`、`ns`、`data` |
 |多种码流模式 | `(mode, data)` 元组 |相同的 `StreamPart` 字典，在 `chunk["type"]` 上过滤 |
 |子图流 | `(namespace, data)` 元组 |相同的 `StreamPart` 字典，检查 `chunk["ns"]` |
 |多种模式+子图| `(namespace, mode, data)` 三倍|相同的 `StreamPart` 字典 |

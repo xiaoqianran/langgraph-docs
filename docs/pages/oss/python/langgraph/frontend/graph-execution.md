@@ -61,7 +61,7 @@ messages scoped to that node.
 >
 > The code examples use `useStream<typeof myAgent>` for type-safe stream state. See Type inference for [Python](/oss/python/langchain/frontend/overview#type-inference) or [JavaScript](/oss/javascript/langchain/frontend/overview#type-inference) backends.
 
-```tsx React theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+```tsx theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { useStream } from "@langchain/react";
 
 const AGENT_URL = "http://localhost:2024";
@@ -82,92 +82,11 @@ export function PipelineChat() {
 }
 ```
 
-```vue Vue theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-<script setup lang="ts">
-import { useStream } from "@langchain/vue";
-
-const AGENT_URL = "http://localhost:2024";
-
-const stream = useStream<typeof myAgent>({
-  apiUrl: AGENT_URL,
-  assistantId: "graph_execution_cards",
-});
-</script>
-
-<template>
-  <div>
-    <PipelineProgress
-      :nodes="[...stream.subgraphs.value.values()]"
-      :is-loading="stream.isLoading.value"
-    />
-    <NodeCardList
-      :nodes="[...stream.subgraphs.value.values()]"
-      :stream="stream"
-      :is-loading="stream.isLoading.value"
-    />
-  </div>
-</template>
-```
-
-```svelte Svelte theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-<script lang="ts">
-  import { useStream } from "@langchain/svelte";
-
-  const AGENT_URL = "http://localhost:2024";
-
-  const stream = useStream<typeof myAgent>({
-    apiUrl: AGENT_URL,
-    assistantId: "graph_execution_cards",
-  });
-</script>
-
-<div>
-  <PipelineProgress nodes={[...stream.subgraphs.values()]} isLoading={stream.isLoading} />
-  <NodeCardList
-    nodes={[...stream.subgraphs.values()]}
-    {stream}
-    isLoading={stream.isLoading}
-  />
-</div>
-```
-
-```ts Angular theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-import { Component, computed } from "@angular/core";
-import { injectStream } from "@langchain/angular";
-
-const AGENT_URL = "http://localhost:2024";
-
-@Component({
-  selector: "app-pipeline-chat",
-  template: `
-    <div>
-      <app-pipeline-progress
-        [nodes]="graphNodes()"
-        [isLoading]="stream.isLoading()"
-      />
-      <app-node-card-list
-        [nodes]="graphNodes()"
-        [stream]="stream"
-        [isLoading]="stream.isLoading()"
-      />
-    </div>
-  `,
-})
-export class PipelineChatComponent {
-  stream = injectStream<typeof myAgent>({
-    apiUrl: AGENT_URL,
-    assistantId: "graph_execution_cards",
-  });
-
-  graphNodes = computed(() => [...this.stream.subgraphs().values()]);
-}
-```
-
 ## Routing streaming tokens to nodes
 
 As the graph streams, each discovered subgraph snapshot identifies the node it
-belongs to. Pass that snapshot to a selector hook or composable to read the
-messages scoped to that node:
+belongs to. Pass that snapshot to a selector hook to read the messages scoped to
+that node:
 
 ```tsx theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { AIMessage } from "langchain";
@@ -193,9 +112,8 @@ When the node card unmounts, the subscription is released automatically.
 
 ## Determining node status
 
-Each discovered node carries its current status. Use `node.status` directly;
-the discovery snapshot reports `"pending"`, `"running"`, `"complete"`, or
-`"error"`:
+Each discovered node carries its current status. Use `node.status` directly.
+The discovery snapshot reports `"running"`, `"complete"`, or `"error"`:
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 type NodeStatus = SubgraphDiscoverySnapshot["status"];
@@ -224,7 +142,6 @@ function PipelineProgress({
         const isRunning =
           isLoading && node.status !== "complete" && firstIncompleteIdx === i;
         const colors = {
-          pending: "bg-gray-200 text-gray-500",
           running: "bg-blue-400 text-white animate-pulse",
           complete: "bg-green-500 text-white",
           error: "bg-red-500 text-white",
@@ -385,7 +302,8 @@ matters:
 
 Not all graphs have a fixed set of nodes. Some pipelines add or skip nodes
 based on the input. The discovery map contains only nodes observed for the
-current thread:
+current thread. It starts empty when the page loads a thread and fills as runs
+stream:
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 const activeNodes = [...stream.subgraphs.values()];

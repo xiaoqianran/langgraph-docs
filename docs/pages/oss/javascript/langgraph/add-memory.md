@@ -96,20 +96,18 @@ In production, use a checkpointer backed by a database:
 >   }
 > };
 >
-> const stream1 = await graph.streamEvents(
+> for await (const chunk of await graph.stream(
 >   { messages: [{ role: "user", content: "hi! I'm bob" }] },
->   { ...config, version: "v3" }
-> );
-> for await (const snapshot of stream1.values) {
->   console.log(snapshot);
+>   { ...config, streamMode: "values" }
+> )) {
+>   console.log(chunk.messages.at(-1)?.content);
 > }
 >
-> const stream2 = await graph.streamEvents(
+> for await (const chunk of await graph.stream(
 >   { messages: [{ role: "user", content: "what's my name?" }] },
->   { ...config, version: "v3" }
-> );
-> for await (const snapshot of stream2.values) {
->   console.log(snapshot);
+>   { ...config, streamMode: "values" }
+> )) {
+>   console.log(chunk.messages.at(-1)?.content);
 > }
 > ```
 
@@ -152,20 +150,18 @@ In production, use a checkpointer backed by a database:
 >
 > const config = { configurable: { thread_id: "1" } };
 >
-> const stream1 = await graph.streamEvents(
+> for await (const chunk of await graph.stream(
 >   { messages: [{ role: "user", content: "hi! I'm bob" }] },
->   { ...config, version: "v3" }
-> );
-> for await (const snapshot of stream1.values) {
->   console.log(snapshot);
+>   { ...config, streamMode: "values" }
+> )) {
+>   console.log(chunk.messages.at(-1)?.content);
 > }
 >
-> const stream2 = await graph.streamEvents(
+> for await (const chunk of await graph.stream(
 >   { messages: [{ role: "user", content: "what's my name?" }] },
->   { ...config, version: "v3" }
-> );
-> for await (const snapshot of stream2.values) {
->   console.log(snapshot);
+>   { ...config, streamMode: "values" }
+> )) {
+>   console.log(chunk.messages.at(-1)?.content);
 > }
 > ```
 
@@ -346,20 +342,18 @@ In production, use a store backed by a database:
 >   store,
 > });
 >
-> const stream1 = await graph.streamEvents(
+> for await (const chunk of await graph.stream(
 >   { messages: [{ role: "user", content: "Hi! Remember: my name is Bob" }] },
->   { configurable: { thread_id: "1" }, context: { userId: "1" }, version: "v3" }
-> );
-> for await (const snapshot of stream1.values) {
->   console.log(snapshot);
+>   { configurable: { thread_id: "1" }, context: { userId: "1" }, streamMode: "values" }
+> )) {
+>   console.log(chunk.messages.at(-1)?.content);
 > }
 >
-> const stream2 = await graph.streamEvents(
+> for await (const chunk of await graph.stream(
 >   { messages: [{ role: "user", content: "what is my name?" }] },
->   { configurable: { thread_id: "2" }, context: { userId: "1" }, version: "v3" }
-> );
-> for await (const snapshot of stream2.values) {
->   console.log(snapshot);
+>   { configurable: { thread_id: "2" }, context: { userId: "1" }, streamMode: "values" }
+> )) {
+>   console.log(chunk.messages.at(-1)?.content);
 > }
 > ```
 
@@ -421,20 +415,18 @@ In production, use a store backed by a database:
 >
 > const graph = builder.compile({ checkpointer, store });
 >
-> const stream1 = await graph.streamEvents(
+> for await (const chunk of await graph.stream(
 >   { messages: [{ role: "user", content: "Hi! Remember: my name is Bob" }] },
->   { configurable: { thread_id: "1" }, context: { userId: "1" }, version: "v3" }
-> );
-> for await (const snapshot of stream1.values) {
->   console.log(snapshot);
+>   { configurable: { thread_id: "1" }, context: { userId: "1" }, streamMode: "values" }
+> )) {
+>   console.log(chunk.messages.at(-1)?.content);
 > }
 >
-> const stream2 = await graph.streamEvents(
+> for await (const chunk of await graph.stream(
 >   { messages: [{ role: "user", content: "what is my name?" }] },
->   { configurable: { thread_id: "2" }, context: { userId: "1" }, version: "v3" }
-> );
-> for await (const snapshot of stream2.values) {
->   console.log(snapshot);
+>   { configurable: { thread_id: "2" }, context: { userId: "1" }, streamMode: "values" }
+> )) {
+>   console.log(chunk.messages.at(-1)?.content);
 > }
 > ```
 
@@ -519,13 +511,12 @@ const items = await store.search(["user_123", "memories"], {
 > >   .addEdge(START, "chat");
 > > const graph = builder.compile({ store });
 > >
-> > const stream = await graph.streamEvents(
+> > for await (const [message, metadata] of await graph.stream(
 > >   { messages: [{ role: "user", content: "I'm hungry" }] },
-> >   { version: "v3" }
-> > );
-> > for await (const message of stream.messages) {
-> >   for await (const token of message.text) {
-> >     process.stdout.write(token);
+> >   { streamMode: "messages" }
+> > )) {
+> >   if (message.content) {
+> >     console.log(message.content);
 > >   }
 > > }
 > > ```
@@ -584,13 +575,12 @@ const items = await store.search(["user_123", "memories"], {
 > >   .addEdge(START, "chat");
 > > const graph = builder.compile({ store });
 > >
-> > const stream = await graph.streamEvents(
+> > for await (const [message, metadata] of await graph.stream(
 > >   { messages: [{ role: "user", content: "I'm hungry" }] },
-> >   { version: "v3" }
-> > );
-> > for await (const message of stream.messages) {
-> >   for await (const token of message.text) {
-> >     process.stdout.write(token);
+> >   { streamMode: "messages" }
+> > )) {
+> >   if (message.content) {
+> >     console.log(message.content);
 > >   }
 > > }
 > > ```
@@ -654,13 +644,12 @@ const items = await store.search(["user_123", "memories"], {
 > >   .addEdge(START, "chat");
 > > const graph = builder.compile({ store });
 > >
-> > const stream = await graph.streamEvents(
+> > for await (const [message, metadata] of await graph.stream(
 > >   { messages: [{ role: "user", content: "I'm hungry" }] },
-> >   { version: "v3" }
-> > );
-> > for await (const message of stream.messages) {
-> >   for await (const token of message.text) {
-> >     process.stdout.write(token);
+> >   { streamMode: "messages" }
+> > )) {
+> >   if (message.content) {
+> >     console.log(message.content);
 > >   }
 > > }
 > > ```
@@ -822,20 +811,18 @@ const deleteMessages = (state) => {
 >
 > const config = { configurable: { thread_id: "1" } };
 >
-> const stream1 = await app.streamEvents(
+> for await (const event of await app.stream(
 >   { messages: [{ role: "user", content: "hi! I'm bob" }] },
->   { ...config, version: "v3" }
-> );
-> for await (const snapshot of stream1.values) {
->   console.log(snapshot.messages.map(message => [message.getType(), message.content]));
+>   { ...config, streamMode: "values" }
+> )) {
+>   console.log(event.messages.map(message => [message.getType(), message.content]));
 > }
 >
-> const stream2 = await app.streamEvents(
+> for await (const event of await app.stream(
 >   { messages: [{ role: "user", content: "what's my name?" }] },
->   { ...config, version: "v3" }
-> );
-> for await (const snapshot of stream2.values) {
->   console.log(snapshot.messages.map(message => [message.getType(), message.content]));
+>   { ...config, streamMode: "values" }
+> )) {
+>   console.log(event.messages.map(message => [message.getType(), message.content]));
 > }
 > ```
 >

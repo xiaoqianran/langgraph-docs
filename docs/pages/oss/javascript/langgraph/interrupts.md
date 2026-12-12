@@ -79,7 +79,7 @@ await graph.invoke(new Command({ resume: true }), config);
 
 > [!WARNING]
 >
-> `new Command({ resume: ... })` is the **only** `Command` pattern intended as input to `invoke()`/`stream()`/`stream_events()`. The other `Command` parameters (`update`, `goto`, `graph`) are designed for [returning from node functions](/oss/javascript/langgraph/graph-api#command). Do not pass `new Command({ update: ... })` as input to continue multi-turn conversations—pass a plain input object instead.
+> `new Command({ resume: ... })` is the **only** `Command` pattern intended as input to `invoke()`/`stream()`. The other `Command` parameters (`update`, `goto`, `graph`) are designed for [returning from node functions](/oss/javascript/langgraph/graph-api#command). Do not pass `new Command({ update: ... })` as input to continue multi-turn conversations. Pass a plain input object instead.
 
 ## Define an interrupt response schema
 
@@ -152,41 +152,40 @@ The key thing that interrupts unlock is the ability to pause execution and wait 
 
 ### Stream with human-in-the-loop (HITL) interrupts
 
-When building interactive agents with human-in-the-loop workflows, you can use [event streaming](/oss/javascript/langgraph/event-streaming) to consume message chunks and state snapshots concurrently while handling interrupts.
+When building interactive agents with human-in-the-loop workflows, you can stream message chunks for real-time feedback and handle interrupts in the same loop. Stream until the run pauses, ask the user, then stream again with a resume `Command`. Repeat until a run finishes without interrupting.
 
-Use the typed projections returned by `graph.stream_events(..., version="v3")` in a loop until the run finishes:
-
-* Stream AI responses token-by-token via `stream.messages`
-* Observe per-step state snapshots via `stream.values`
-* Detect interrupts via `stream.interrupted` and read their payloads from `stream.interrupts`
-* Resume execution by calling `stream_events` again with `Command(resume=...)` and repeat until `stream.interrupted` is false
+Use the `"messages"` and `"updates"` stream modes, with `subgraphs: true` if the graph has subgraphs:
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-import { Command } from "@langchain/langgraph";
+import { AIMessage } from "@langchain/core/messages";
+import {
+  Command,
+  INTERRUPT,
+  isInterrupted,
+  type Interrupt,
+} from "@langchain/langgraph";
 
 let streamInput: Record<string, unknown> | Command = initialInput;
 
 while (true) {
-  const stream = await graph.streamEvents(streamInput, {
-    ...config,
-    version: "v3",
-  });
-
-  // Stream LLM message chunks (including any in subgraphs) as they arrive.
-  for await (const message of stream.messages) {
-    for await (const token of message.text) {
-      displayStreamingContent(token);
+  let interrupts: Interrupt[] = [];
+  for await (const [namespace, mode, chunk] of await graph.stream(
+    streamInput,
+    { ...config, streamMode: ["messages", "updates"], subgraphs: true },
+  )) {
+    if (mode === "messages") {
+      const [message] = chunk;
+      if (AIMessage.isInstance(message) && message.text) {
+        displayStreamingContent(message.text);
+      }
+    } else if (mode === "updates" && isInterrupted(chunk)) {
+      interrupts = chunk[INTERRUPT];
     }
   }
 
-  // After the run finishes (or pauses), check for interrupts and resume.
-  if (!stream.interrupted) {
-    const finalState = await stream.output;
-    break;
-  }
+  if (interrupts.length === 0) break;
 
-  const interruptInfo = stream.interrupts[0].payload;
-  const userResponse = await getUserInput(interruptInfo);
+  const userResponse = await getUserInput(interrupts[0].value);
   streamInput = new Command({ resume: userResponse });
 }
 ```
@@ -195,10 +194,10 @@ while (true) {
 >
 > Open a public LangSmith run for this example.
 
-* **`stream.messages`**: Chat-model output as content blocks; iterate `message.text` for token deltas. For nested subgraphs, read message chunks from `stream.subgraphs[*].messages`.
-* **`stream.values`**: Full state snapshots after each step
-* **`stream.interrupted` / `stream.interrupts`**: After each run, check whether the graph paused; read payloads from `stream.interrupts`
-* **`Command(resume=...)`**: Pass as the next `streamEvents` input to resume; loop until the run completes without interrupting
+* **`[namespace, mode, chunk]`**: With several stream modes and `subgraphs: true`, each chunk is a tuple of the source graph's namespace (empty for the root graph), the stream mode, and the data
+* **`isInterrupted(chunk)`**: True for the `"updates"` chunk that carries pending interrupts under `__interrupt__` when the graph pauses
+* **`subgraphs: true`**: Streams message chunks from nested graphs too. An interrupt raised in a subgraph reaches the root graph's updates either way.
+* **`new Command({ resume: ... })`**: Resumes graph execution with user-provided data
 
 ### Handling multiple interrupts
 

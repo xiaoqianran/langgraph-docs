@@ -4,7 +4,7 @@
 
 # 部署
 
-使用 LangSmith 云或 JavaScript 框架和托管平台将 LangGraph 代理部署到生产环境。
+使用 LangSmith 云将 LangGraph 代理部署到生产环境。
 
 当您准备好将 LangGraph 代理部署到生产环境时，请选择适合您的堆栈的托管模型。 **[LangSmith Cloud](/langsmith/deploy-to-cloud)** 为有状态、长期运行的代理提供完全托管的基础设施，具有持久状态和后台执行。
 
@@ -31,9 +31,9 @@
 
 #### 2. 部署到LangSmith
 
-**1.导航到代理服务器**登录[LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=oss-langgraph-deploy)。在左侧边栏中，选择 **代理服务器**。
+**1.导航到代理服务器**
 
-**2.创建代理服务器**
+登录[LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=oss-langgraph-deploy)。在左侧边栏中，选择 **代理服务器**。**2.创建代理服务器**
 
 单击 **+ 代理服务器** 按钮。将打开一个窗格，您可以在其中填写必填字段。
 
@@ -54,7 +54,7 @@
 
 #### 4. 获取代理服务器的 API URL
 
-In the **Agent Server details** view in LangSmith, find the **URL** row.单击 **复制代理服务器 URL** 将地址复制到剪贴板。
+在 LangSmith 的 **代理服务器详细信息** 视图中，找到 **URL** 行。单击 **复制代理服务器 URL** 将地址复制到剪贴板。
 
 #### 5. 测试 API
 
@@ -89,7 +89,9 @@ In the **Agent Server details** view in LangSmith, find the **URL** row.单击 *
 >     print(f"Receiving new event of type: {chunk.event}...")
 >     print(chunk.data)
 >     print("\n\n")
-> ```> [选项卡] 休息 API
+> ```
+
+> [选项卡] 休息API
 >
 > ```bash theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > curl -s --request POST \
@@ -110,8 +112,6 @@ In the **Agent Server details** view in LangSmith, find the **URL** row.单击 *
 >     }"
 > ```
 
-***
-
-[Connect these docs](/use-these-docs) to your agent of choice via MCP for real-time answers.
+***[Connect these docs](/use-these-docs) 通过 MCP 发送给您选择的代理以获得实时解答。
 
 [Edit this page on GitHub](https://github.com/langchain-ai/docs/edit/main/src/oss/langgraph/deploy.mdx) 或 [file an issue](https://github.com/langchain-ai/docs/issues/new/choose)。

@@ -80,21 +80,21 @@ with PostgresSaver.from_conn_string(DB_URI) as checkpointer:  # [!code highlight
 > >         }
 > >     }
 > >
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "hi! I'm bob"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     for snapshot in stream.values:
-> >         print(snapshot)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "what's my name?"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     for snapshot in stream.values:
-> >         print(snapshot)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 >
 >> [选项卡] 异步
@@ -126,23 +126,21 @@ with PostgresSaver.from_conn_string(DB_URI) as checkpointer:  # [!code highlight
 > >         }
 > >     }
 > >
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "hi! I'm bob"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     async for message in stream.messages:
-> >         async for token in message.text:
-> >             print(token, end="", flush=True)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "what's my name?"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     async for message in stream.messages:
-> >         async for token in message.text:
-> >             print(token, end="", flush=True)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 
 > [accordion] 示例：使用 MongoDB 检查点
@@ -184,21 +182,21 @@ with PostgresSaver.from_conn_string(DB_URI) as checkpointer:  # [!code highlight
 > >         }
 > >     }
 > >
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "hi! I'm bob"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     for snapshot in stream.values:
-> >         print(snapshot)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "what's my name?"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     for snapshot in stream.values:
-> >         print(snapshot)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 >
 >> [选项卡] 异步
@@ -229,23 +227,21 @@ with PostgresSaver.from_conn_string(DB_URI) as checkpointer:  # [!code highlight
 > >         }
 > >     }
 > >
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "hi! I'm bob"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     async for message in stream.messages:
-> >         async for token in message.text:
-> >             print(token, end="", flush=True)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "what's my name?"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     async for message in stream.messages:
-> >         async for token in message.text:
-> >             print(token, end="", flush=True)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```> [accordion] 示例：使用 Redis 检查点
 >
 > ```
@@ -285,21 +281,21 @@ with PostgresSaver.from_conn_string(DB_URI) as checkpointer:  # [!code highlight
 > >         }
 > >     }
 > >
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "hi! I'm bob"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     for snapshot in stream.values:
-> >         print(snapshot)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "what's my name?"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     for snapshot in stream.values:
-> >         print(snapshot)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 >
 >> [选项卡] 异步
@@ -331,23 +327,21 @@ with PostgresSaver.from_conn_string(DB_URI) as checkpointer:  # [!code highlight
 > >         }
 > >     }
 > >
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "hi! I'm bob"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     async for message in stream.messages:
-> >         async for token in message.text:
-> >             print(token, end="", flush=True)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "what's my name?"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     async for message in stream.messages:
-> >         async for token in message.text:
-> >             print(token, end="", flush=True)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 
 > [accordion] 示例：使用 Oracle 检查点
@@ -394,21 +388,21 @@ with PostgresSaver.from_conn_string(DB_URI) as checkpointer:  # [!code highlight
 > >         }
 > >     }
 > >
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "hi! I'm bob"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     for snapshot in stream.values:
-> >         print(snapshot)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "what's my name?"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     for snapshot in stream.values:
-> >         print(snapshot)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 >
 >> [选项卡] 异步
@@ -440,23 +434,21 @@ with PostgresSaver.from_conn_string(DB_URI) as checkpointer:  # [!code highlight
 > >         }
 > >     }
 > >
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "hi! I'm bob"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     async for message in stream.messages:
-> >         async for token in message.text:
-> >             print(token, end="", flush=True)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "what's my name?"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     async for message in stream.messages:
-> >         async for token in message.text:
-> >             print(token, end="", flush=True)
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 
 ### 在子图中使用
@@ -635,26 +627,24 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > >     )
 > >
 > >     config = {"configurable": {"thread_id": "1"}}
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "Hi! Remember: my name is Bob"}]},
 > >         config,
-> >         version="v3",
+> >         stream_mode="values",
+> >         version="v2",
 > >         context=Context(user_id="1"),  # [!code highlight]
-> >     )
-> >     async for message in stream.messages:
-> >         async for token in message.text:
-> >             print(token, end="", flush=True)
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
 > >     config = {"configurable": {"thread_id": "2"}}
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "what is my name?"}]},
 > >         config,
-> >         version="v3",
+> >         stream_mode="values",
+> >         version="v2",
 > >         context=Context(user_id="1"),  # [!code highlight]
-> >     )
-> >     async for message in stream.messages:
-> >         async for token in message.text:
-> >             print(token, end="", flush=True)
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 >
 >> [选项卡] 同步
@@ -714,24 +704,24 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > >     )
 > >
 > >     config = {"configurable": {"thread_id": "1"}}
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "Hi! Remember: my name is Bob"}]},
 > >         config,
-> >         version="v3",
+> >         stream_mode="values",
+> >         version="v2",
 > >         context=Context(user_id="1"),  # [!code highlight]
-> >     )
-> >     for snapshot in stream.values:
-> >         print(snapshot)
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
 > >     config = {"configurable": {"thread_id": "2"}}
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "what is my name?"}]},
 > >         config,
-> >         version="v3",
+> >         stream_mode="values",
+> >         version="v2",
 > >         context=Context(user_id="1"),  # [!code highlight]
-> >     )
-> >     for snapshot in stream.values:
-> >         print(snapshot)
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 
 > [手风琴] 示例：使用 MongoDB 存储
@@ -813,24 +803,24 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > >
 > >     async def run():
 > >         config = {"configurable": {"thread_id": "1"}}
-> >         stream = await graph.astream_events(
+> >         async for chunk in graph.astream(
 > >             {"messages": [{"role": "user", "content": "Hi! Remember: my name is Bob"}]},
 > >             config,
-> >             version="v3",
+> >             stream_mode="values",
+> >             version="v2",
 > >             context=Context(user_id="1"),  # [!code highlight]
-> >         )
-> >         async for snapshot in stream.values:
-> >             snapshot["messages"][-1].pretty_print()
+> >         ):
+> >             chunk["data"]["messages"][-1].pretty_print()
 > >
 > >         config = {"configurable": {"thread_id": "2"}}
-> >         stream = await graph.astream_events(
+> >         async for chunk in graph.astream(
 > >             {"messages": [{"role": "user", "content": "what is my name?"}]},
 > >             config,
-> >             version="v3",
+> >             stream_mode="values",
+> >             version="v2",
 > >             context=Context(user_id="1"),  # [!code highlight]
-> >         )
-> >         async for snapshot in stream.values:
-> >             snapshot["messages"][-1].pretty_print()
+> >         ):
+> >             chunk["data"]["messages"][-1].pretty_print()
 > >
 > >     asyncio.run(run())
 > > ```
@@ -901,24 +891,24 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > >     )
 > >
 > >     config = {"configurable": {"thread_id": "1"}}
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "Hi! Remember: my name is Bob"}]},
 > >         config,
-> >         version="v3",
+> >         stream_mode="values",
+> >         version="v2",
 > >         context=Context(user_id="1"),  # [!code highlight]
-> >     )
-> >     for snapshot in stream.values:
-> >         snapshot["messages"][-1].pretty_print()
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
 > >     config = {"configurable": {"thread_id": "2"}}
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "what is my name?"}]},
 > >         config,
-> >         version="v3",
+> >         stream_mode="values",
+> >         version="v2",
 > >         context=Context(user_id="1"),  # [!code highlight]
-> >     )
-> >     for snapshot in stream.values:
-> >         snapshot["messages"][-1].pretty_print()
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```> [手风琴] 示例：使用 Redis 存储
 >
 > ```
@@ -986,24 +976,24 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > >     )
 > >
 > >     config = {"configurable": {"thread_id": "1"}}
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "Hi! Remember: my name is Bob"}]},
 > >         config,
-> >         version="v3",
+> >         stream_mode="values",
+> >         version="v2",
 > >         context=Context(user_id="1"),  # [!code highlight]
-> >     )
-> >     async for snapshot in stream.values:
-> >         snapshot["messages"][-1].pretty_print()
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
 > >     config = {"configurable": {"thread_id": "2"}}
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "what is my name?"}]},
 > >         config,
-> >         version="v3",
+> >         stream_mode="values",
+> >         version="v2",
 > >         context=Context(user_id="1"),  # [!code highlight]
-> >     )
-> >     async for snapshot in stream.values:
-> >         snapshot["messages"][-1].pretty_print()
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 >
 >> [选项卡] 同步
@@ -1063,24 +1053,24 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > >     )
 > >
 > >     config = {"configurable": {"thread_id": "1"}}
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "Hi! Remember: my name is Bob"}]},
 > >         config,
-> >         version="v3",
+> >         stream_mode="values",
+> >         version="v2",
 > >         context=Context(user_id="1"),  # [!code highlight]
-> >     )
-> >     for snapshot in stream.values:
-> >         snapshot["messages"][-1].pretty_print()
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
 > >     config = {"configurable": {"thread_id": "2"}}
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "what is my name?"}]},
 > >         config,
-> >         version="v3",
+> >         stream_mode="values",
+> >         version="v2",
 > >         context=Context(user_id="1"),  # [!code highlight]
-> >     )
-> >     for snapshot in stream.values:
-> >         snapshot["messages"][-1].pretty_print()
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 
 > [手风琴] 示例：使用 Oracle 存储
@@ -1164,13 +1154,13 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > >             "user_id": "1",  # [!code highlight]
 > >         }
 > >     }
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "Hi! Remember: my name is Bob"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     for snapshot in stream.values:
-> >         snapshot["messages"][-1].pretty_print()
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
 > >     config = {
 > >         "configurable": {
@@ -1179,13 +1169,13 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > >         }
 > >     }
 > >
-> >     stream = graph.stream_events(
+> >     for chunk in graph.stream(
 > >         {"messages": [{"role": "user", "content": "what is my name?"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     for snapshot in stream.values:
-> >         snapshot["messages"][-1].pretty_print()
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 >
 >> [选项卡] 异步
@@ -1254,13 +1244,13 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > >             "user_id": "1",  # [!code highlight]
 > >         }
 > >     }
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "Hi! Remember: my name is Bob"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     async for snapshot in stream.values:
-> >         snapshot["messages"][-1].pretty_print()
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > >
 > >     config = {
 > >         "configurable": {
@@ -1269,13 +1259,13 @@ with PostgresStore.from_conn_string(DB_URI) as store:  # [!code highlight]
 > >         }
 > >     }
 > >
-> >     stream = await graph.astream_events(
+> >     async for chunk in graph.astream(
 > >         {"messages": [{"role": "user", "content": "what is my name?"}]},
 > >         config,  # [!code highlight]
-> >         version="v3",
-> >     )
-> >     async for snapshot in stream.values:
-> >         snapshot["messages"][-1].pretty_print()
+> >         stream_mode="values",
+> >         version="v2",
+> >     ):
+> >         chunk["data"]["messages"][-1].pretty_print()
 > > ```
 
 ### 使用语义搜索
@@ -1352,18 +1342,18 @@ items = store.search(
 > builder.add_edge(START, "chat")
 > graph = builder.compile(store=store)
 >
-> stream = await graph.astream_events(
->     {"messages": [{"role": "user", "content": "I'm hungry"}]},
->     version="v3",
-> )
-> async for message in stream.messages:
->     async for token in message.text:
->         print(token, end="", flush=True)
+> async for chunk in graph.astream(
+>     input={"messages": [{"role": "user", "content": "I'm hungry"}]},
+>     stream_mode="messages",
+>     version="v2",
+> ):
+>     message, metadata = chunk["data"]
+>     print(message.content, end="")
 > ```
 
 ## 管理短期记忆
 
-启用 [short-term memory](#add-short-term-memory) 后，检查指针会在同一线程内的轮次中保持图形状态。调用模型的节点控制状态中的哪些数据包含在模型输入中。持久状态不会自动将所有状态发送到模型。将长消息历史记录传递给模型可能会超出其上下文窗口。常见的解决方案有：* [Trim messages](#trim-messages)：删除前N条或后N条消息（在调用LLM之前）
+启用 [short-term memory](#add-short-term-memory) 后，检查指针会在同一线程内的各个回合中保持图形状态。调用模型的节点控制状态中的哪些数据包含在模型输入中。持久状态不会自动将所有状态发送到模型。将长消息历史记录传递给模型可能会超出其上下文窗口。常见的解决方案有：* [Trim messages](#trim-messages)：删除前N条或后N条消息（在调用LLM之前）
 * [Delete messages](#delete-messages)从LangGraph状态永久
 * [Summarize messages](#summarize-messages)：总结历史记录中较早的消息并用摘要替换它们
 * [Manage checkpoints](#manage-checkpoints) 存储和检索消息历史记录
@@ -1503,21 +1493,21 @@ def delete_messages(state):
 > app = builder.compile(checkpointer=checkpointer)
 > config = {"configurable": {"thread_id": "1"}}
 >
-> stream = app.stream_events(
+> for event in app.stream(
 >     {"messages": [{"role": "user", "content": "hi! I'm bob"}]},
 >     config,
->     version="v3"
-> )
-> for snapshot in stream.values:
->     print([(message.type, message.content) for message in snapshot["messages"]])
+>     stream_mode="values",
+>     version="v2",
+> ):
+>     print([(message.type, message.content) for message in event["data"]["messages"]])
 >
-> stream = app.stream_events(
+> for event in app.stream(
 >     {"messages": [{"role": "user", "content": "what's my name?"}]},
 >     config,
->     version="v3"
-> )
-> for snapshot in stream.values:
->     print([(message.type, message.content) for message in snapshot["messages"]])
+>     stream_mode="values",
+>     version="v2",
+> ):
+>     print([(message.type, message.content) for message in event["data"]["messages"]])
 > ```
 >
 > ```

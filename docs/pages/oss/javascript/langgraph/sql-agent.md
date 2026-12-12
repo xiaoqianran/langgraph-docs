@@ -627,18 +627,17 @@ We can now invoke the graph:
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 const question = "Which genre on average has the longest tracks?";
 
-const stream = await agent.streamEvents(
+const stream = await agent.stream(
   { messages: [{ role: "user", content: question }] },
-  { version: "v3" },
+  { streamMode: "values" },
 );
 
-for await (const message of stream.messages) {
-  for await (const token of message.text) {
-    process.stdout.write(token);
+for await (const step of stream) {
+  if (step.messages && step.messages.length > 0) {
+    const lastMessage = step.messages[step.messages.length - 1];
+    console.log(lastMessage.toFormattedString());
   }
 }
-
-const finalState = await stream.output;
 ```
 
 ```
@@ -809,21 +808,23 @@ We can invoke the graph as before. This time, execution is interrupted:
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 const hitlQuestion = "Which genre on average has the longest tracks?";
 
-const hitlStream = await agentWithHuman.streamEvents(
+const hitlStream = await agentWithHuman.stream(
   { messages: [{ role: "user", content: hitlQuestion }] },
-  { ...config, version: "v3" },
+  { ...config, streamMode: "values" },
 );
 
-for await (const message of hitlStream.messages) {
-  for await (const token of message.text) {
-    process.stdout.write(token);
+for await (const step of hitlStream) {
+  if (step.messages && step.messages.length > 0) {
+    const lastMessage = step.messages[step.messages.length - 1];
+    console.log(lastMessage.toFormattedString());
   }
 }
 
 // Check for interrupts
-if (hitlStream.interrupted) {
+const state = await agentWithHuman.getState(config);
+if (state.next.length > 0) {
   console.log("\nINTERRUPTED:");
-  console.log(JSON.stringify(hitlStream.interrupts[0], null, 2));
+  console.log(JSON.stringify(state.tasks[0].interrupts[0], null, 2));
 }
 ```
 
@@ -843,15 +844,16 @@ INTERRUPTED:
 We can accept or edit the tool call using [Command](/oss/javascript/langgraph/graph-api-send-command#combine-control-flow-and-state-updates-with-command):
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-const resumeStream = await agentWithHuman.streamEvents(
+const resumeStream = await agentWithHuman.stream(
   new Command({ resume: { type: "accept" } }),
   // new Command({ resume: { type: "edit", args: { query: "..." } } }),
-  { ...config, version: "v3" },
+  { ...config, streamMode: "values" },
 );
 
-for await (const message of resumeStream.messages) {
-  for await (const token of message.text) {
-    process.stdout.write(token);
+for await (const step of resumeStream) {
+  if (step.messages && step.messages.length > 0) {
+    const lastMessage = step.messages[step.messages.length - 1];
+    console.log(lastMessage.toFormattedString());
   }
 }
 ```

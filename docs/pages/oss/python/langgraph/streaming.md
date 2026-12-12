@@ -421,7 +421,7 @@ graph = (
 )
 
 initial_state: State = {"topic": "AI", "answer": "", "notes": ""}
-stream = graph.stream_events(initial_state, version="v3")
+stream = graph.stream(initial_state, stream_mode="messages", version="v2")
 ```
 
 > [card] [View example trace](https://smith.langchain.com/public/54ffffd1-3442-4c30-b949-455fcea7d278/r)
