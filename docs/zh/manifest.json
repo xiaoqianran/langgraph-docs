@@ -561,10 +561,10 @@
       "translatedAt": "2026-11-07T15:51:37.995Z"
     }
   },
-  "updatedAt": "2026-12-13T01:25:42.575Z",
+  "updatedAt": "2026-12-14T01:16:36.820Z",
   "stats": {
-    "translated": 1,
-    "skipped": 111,
+    "translated": 0,
+    "skipped": 112,
     "failed": 0,
     "total": 112
   }
