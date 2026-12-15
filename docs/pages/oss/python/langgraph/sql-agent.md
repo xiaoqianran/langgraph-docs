@@ -276,6 +276,44 @@ Select a model that supports [tool-calling](/oss/python/integrations/providers/o
 > model = ChatOpenRouter(model="auto")
 > ```
 
+> [tab] Vercel AI Gateway
+>
+> 👉 Read the [Vercel AI Gateway chat model integration docs](/oss/python/integrations/chat/vercel-ai-gateway/)
+>
+> ```bash pip theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+> pip install -U "langchain[openai]"
+> ```
+>
+> ```bash uv theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+> uv add "langchain[openai]"
+> ```
+>
+> ```python init_chat_model theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+> import os
+> from langchain.chat_models import init_chat_model
+>
+> os.environ["AI_GATEWAY_API_KEY"] = "vck_..."
+>
+> model = init_chat_model(
+>     "openai:anthropic/claude-sonnet-4-6",
+>     base_url="https://ai-gateway.vercel.sh/v1",
+>     api_key=os.environ["AI_GATEWAY_API_KEY"],
+> )
+> ```
+>
+> ```python Model Class theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+> import os
+> from langchain_openai import ChatOpenAI
+>
+> os.environ["AI_GATEWAY_API_KEY"] = "vck_..."
+>
+> model = ChatOpenAI(
+>     model="anthropic/claude-sonnet-4-6",
+>     base_url="https://ai-gateway.vercel.sh/v1",
+>     api_key=os.environ["AI_GATEWAY_API_KEY"],
+> )
+> ```
+
 The output shown in the examples below used OpenAI.
 
 ## 2. Configure the database
@@ -286,6 +324,7 @@ For convenience, we have hosted the database (`Chinook.db`) on a public GCS buck
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import pathlib
+
 import requests
 
 url = "https://storage.googleapis.com/benchmarks-artifacts/chinook/Chinook.db"
@@ -337,6 +376,7 @@ We can implement database [tools](/oss/python/langchain/tools) as thin wrappers 
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import sqlite3
+
 from langchain.tools import tool
 
 # Below are minimal tools for demonstration purposes.
@@ -363,7 +403,8 @@ def sql_db_list_tables() -> str:
 def sql_db_schema(table_names: str) -> str:
     """Input to this tool is a comma-separated list of tables, output is the schema and sample rows for those tables.
     Be sure that the tables actually exist by calling sql_db_list_tables first!
-    Example Input: table1, table2, table3"""
+    Example Input: table1, table2, table3
+    """
     con = sqlite3.connect("Chinook.db")
     try:
         cursor = con.cursor()
@@ -413,7 +454,8 @@ def sql_db_query(query: str) -> str:
     """Input to this tool is a detailed and correct SQL query, output is a result from the database.
     If the query is not correct, an error message will be returned.
     If an error is returned, rewrite the query, check the query, and try again.
-    If you encounter an issue with Unknown column 'xxxx' in 'field list', use sql_db_schema to query the correct table fields."""
+    If you encounter an issue with Unknown column 'xxxx' in 'field list', use sql_db_schema to query the correct table fields.
+    """
     con = sqlite3.connect("Chinook.db")
     try:
         cursor = con.cursor()
@@ -576,8 +618,7 @@ def should_continue(state: MessagesState) -> Literal[END, "check_query"]:
     last_message = messages[-1]
     if not last_message.tool_calls:
         return END
-    else:
-        return "check_query"
+    return "check_query"
 
 
 builder = StateGraph(MessagesState)
@@ -624,6 +665,10 @@ for step in agent.stream(
 ):
     step["data"]["messages"][-1].pretty_print()
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/70d7c37b-0ed1-461c-815c-27d9d6c309e6/r)
+>
+> Open a public LangSmith run for this example.
 
 ```
 ================================ Human Message =================================
@@ -701,10 +746,6 @@ Name: sql_db_query
 The genre with the longest tracks on average is "Sci Fi & Fantasy," with an average track length of approximately 2,911,783 milliseconds. Other genres with relatively long tracks include "Science Fiction," "Drama," "TV Shows," and "Comedy."
 ```
 
-> [!TIP]
->
-> See [LangSmith trace](https://smith.langchain.com/public/94b8c9ac-12f7-4692-8706-836a1f30f1ea/r) for the above run.
-
 ## 6. Implement human-in-the-loop review
 
 It can be prudent to check the agent's SQL queries before they are executed for any unintended actions or inefficiencies.
@@ -716,7 +757,6 @@ Let's wrap the `sql_db_query` tool in a node that receives human input. We can i
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langchain.tools import tool
 from langgraph.types import interrupt
-from langchain_core.runnables import RunnableConfig
 
 
 @tool(
@@ -761,13 +801,13 @@ Let's now re-assemble our graph. We will replace the programmatic check with hum
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.checkpoint.memory import InMemorySaver
 
+
 def should_continue(state: MessagesState) -> Literal[END, "run_query"]:
     messages = state["messages"]
     last_message = messages[-1]
     if not last_message.tool_calls:
         return END
-    else:
-        return "run_query"
+    return "run_query"
 
 builder = StateGraph(MessagesState)
 builder.add_node(list_tables)
@@ -790,6 +830,10 @@ checkpointer = InMemorySaver()  # [!code highlight]
 agent = builder.compile(checkpointer=checkpointer)  # [!code highlight]
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/3e364eeb-fc7f-4ffb-baa2-1f102665ccff/r)
+>
+> Open a public LangSmith run for this example.
+
 We can invoke the graph as before. This time, execution is interrupted:
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
@@ -809,6 +853,10 @@ for step in agent.stream(
     else:
         step["data"]["messages"][-1].pretty_print()
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/07b9d8ac-4c17-49c6-8780-d25122dc354b/r)
+>
+> Open a public LangSmith run for this example.
 
 ```
 ...
@@ -843,6 +891,10 @@ for step in agent.stream(
     else:
         step["data"]["messages"][-1].pretty_print()
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/ef63de1f-7a1c-4dd7-b272-891f28cab271/r)
+>
+> Open a public LangSmith run for this example.
 
 ```
 ================================== Ai Message ==================================

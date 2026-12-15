@@ -489,7 +489,7 @@ To check your file, compare it with the full example:
 >     m.pretty_print()
 > ```
 >
-> > [card] [View example trace](https://smith.langchain.com/public/0f048c8c-51b8-4ba2-8587-3d3fea131ca8/r)
+> > [card] [View example trace](https://smith.langchain.com/public/8d85def4-7ae3-4a13-bdc0-e3972aedabcd/r)
 > >
 > > Open a public LangSmith run for this example.
 

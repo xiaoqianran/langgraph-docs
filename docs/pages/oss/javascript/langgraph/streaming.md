@@ -316,7 +316,7 @@ const stream = await graph.stream(
 );
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/38f8d379-f5be-48e2-b61b-643197f470d8/r)
+> [card] [View example trace](https://smith.langchain.com/public/88a99470-e749-484a-b182-2cc187380db7/r)
 >
 > Open a public LangSmith run for this example.
 

@@ -55,7 +55,7 @@ console.log(await graph.invoke({}, { context: { myRuntimeValue: "a" } }));  // [
 console.log(await graph.invoke({}, { context: { myRuntimeValue: "b" } }));  // [!code highlight]
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/3749ae7c-304a-46ea-91d5-7fbbfde59b32/r)
+> [卡][View example trace](https://smith.langchain.com/public/7ff01571-6ca8-4541-a15b-b00d95d9358e/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -64,7 +64,7 @@ console.log(await graph.invoke({}, { context: { myRuntimeValue: "b" } }));  // [
 { myStateValue: 2 }
 ```
 
-> [accordion] 扩展示例：在运行时指定 LLM
+> [accordion] 扩展示例：在运行时指定LLM
 >
 > 在调用时选择OpenAI 或Anthropic。这些示例调用实时提供程序并需要 API 密钥。
 >
@@ -119,7 +119,7 @@ console.log(await graph.invoke({}, { context: { myRuntimeValue: "b" } }));  // [
 > gpt-5.4-mini
 > ```> [accordion] 扩展示例：运行时指定模型和系统消息
 >
-> 在调用时配置模型提供者和系统消息。这些示例调用实时提供程序并需要 API 密钥。
+> 在调用时配置模型提供程序和系统消息。这些示例调用实时提供程序并需要 API 密钥。
 >
 > ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > import { ChatOpenAI } from "@langchain/openai";
@@ -196,7 +196,7 @@ const builder = new StateGraph(State)
   .addNode("nodeName", nodeFunction, { retryPolicy: {} });
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/c93adddb-1905-423c-8ece-a4d8d81c7acc/r)
+> [卡][View example trace](https://smith.langchain.com/public/08b99250-f96b-4b65-a531-7f31bda962b0/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -317,7 +317,7 @@ try {
 }
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/8f44aa01-0217-4704-8468-950e1dd13a24/r)
+> [卡][View example trace](https://smith.langchain.com/public/4b11a036-607c-4ebb-9fed-2a807a26bd1c/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -377,7 +377,7 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/b4e821f0-0314-49df-9a6b-1569c96d0508/r)
+> [卡][View example trace](https://smith.langchain.com/public/721d474a-c0a1-4f5b-a194-b30f2d1acd82/r)
 >
 > 为此示例打开公共 LangSmith 运行。请参阅[Fault tolerance](/oss/javascript/langgraph/fault-tolerance#error-handling)了解补偿模式和`Command`布线。
 
@@ -404,7 +404,7 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/7feba350-fa94-4333-9786-6d15e799edc5/r)
+> [卡][View example trace](https://smith.langchain.com/public/53a0efd3-bac2-49e0-9081-8ef8cdd8cdb2/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -449,7 +449,7 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/51c85a91-53c2-4418-899d-778a46279d5e/r)
+> [卡][View example trace](https://smith.langchain.com/public/eb19b8c9-d5ee-4217-8f40-d9a841d02289/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -481,7 +481,7 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/18c998fe-c963-41a7-bf8d-e65bf0af1bc3/r)
+> [卡][View example trace](https://smith.langchain.com/public/26922718-3d4a-4a94-ac2d-3bb49bcc1f23/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -521,7 +521,7 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/eb3027a7-aa08-4fb2-9dc6-96bcf052cb47/r)
+> [卡][View example trace](https://smith.langchain.com/public/f7c0b1f8-70a2-4e98-a9b4-110b029a37c2/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -604,7 +604,7 @@ await graph.invoke({ x: 5 }, { streamMode: "updates" });  // [!code highlight]
 // [{"expensive_node": {"result": 10}, "__metadata__": {"cached": true}}]
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/d21cff58-78d7-4c92-8de3-f4cd2cc376e5/r)
+> [卡][View example trace](https://smith.langchain.com/public/5d7acf75-893d-47b4-b440-09fcc2e67958/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 

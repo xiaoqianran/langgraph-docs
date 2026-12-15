@@ -640,6 +640,10 @@ for await (const step of stream) {
 }
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/df73af4d-6e26-476e-bfa7-34b27678c173/r)
+>
+> Open a public LangSmith run for this example.
+
 ```
 ================================ Human Message =================================
 
@@ -715,10 +719,6 @@ Name: sql_db_query
 
 The genre with the longest tracks on average is "Sci Fi & Fantasy," with an average track length of approximately 2,911,783 milliseconds. Other genres with relatively long tracks include "Science Fiction," "Drama," "TV Shows," and "Comedy."
 ```
-
-> [!TIP]
->
-> See [LangSmith trace](https://smith.langchain.com/public/a6a96896-686a-4040-b9b5-28d701453d6f/r) for the above run.
 
 ## 6. Implement human-in-the-loop review
 
@@ -828,6 +828,10 @@ if (state.next.length > 0) {
 }
 ```
 
+> [card] [View example trace](https://smith.langchain.com/public/361e7626-db52-4081-ae31-e78f6eec44ad/r)
+>
+> Open a public LangSmith run for this example.
+
 ```
 ...
 
@@ -857,6 +861,10 @@ for await (const step of resumeStream) {
   }
 }
 ```
+
+> [card] [View example trace](https://smith.langchain.com/public/5a598cbf-72c1-4187-b4b5-ba2f0b6ed85e/r)
+>
+> Open a public LangSmith run for this example.
 
 ```
 ================================== Ai Message ==================================

@@ -128,7 +128,7 @@ console.log(resumed.answer);
 
 使用 Zod 模式，`interrupt()` 返回解析后的值。在此示例中，结果为 `{ approved: true, note: "" }`，包括默认的 `note`。无效输入引发 `ZodError`；您可以使用相同的线程 ID 使用更正后的 `new Command({ resume: ... })` 重试。
 
-您还可以将 JSON Schema 对象作为 `responseSchema` 传递。 LangGraph 未更改地公开该对象，但**不**针对它验证简历值。当您省略 `responseSchema` 时，中断没有 `response_schema` 字段，并且恢复值无需架构验证即可通过。
+您还可以将 JSON Schema 对象作为 `responseSchema` 传递。 LangGraph 暴露该对象不变，但**不**根据它验证简历值。当您省略 `responseSchema` 时，中断没有 `response_schema` 字段，并且恢复值无需架构验证即可通过。
 
 Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑器。 Studio 组件的此预览使用带有批准、注释和数字金额字段的示例数据。
 
@@ -144,7 +144,7 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 
 ### 具有人机交互 (HITL) 中断的流
 
-在构建具有人机循环工作流程的交互式代理时，您可以流式传输消息块以实现实时反馈并在同一循环中处理中断。直播直到运行暂停，询问用户，然后再次直播并恢复`Command`。重复此操作，直至运行结束且不间断。
+在构建具有人机循环工作流程的交互式代理时，您可以流式传输消息块以实现实时反馈并在同一循环中处理中断。直播直到运行暂停，询问用户，然后再次直播并恢复`Command`。重复此操作，直至运行完成且不间断。
 
 使用 `"messages"` 和 `"updates"` 流模式，如果图有子图，则使用 `subgraphs: true`：
 
@@ -182,7 +182,7 @@ while (true) {
 }
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/bf8692b2-5bcf-4e0f-adf6-6676095347b0/r)
+> [卡][View example trace](https://smith.langchain.com/public/3c9a7b0a-b30b-4619-a357-c9d5165884de/r)
 >
 > 为此示例打开公共 LangSmith 运行。* **`[namespace, mode, chunk]`**：具有多种流模式和`subgraphs: true`，每个块都是源图的命名空间（根图为空）、流模式和数据的元组
 * **`isInterrupted(chunk)`**：对于当图形暂停时在`__interrupt__`下承载待处理中断的`"updates"`块为真
@@ -606,7 +606,7 @@ const getAgeNode: typeof State.Node = (state) => {
 // );
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/8ad4ca81-0b27-4418-bd87-9a7806093f52/r)
+> [卡][View example trace](https://smith.langchain.com/public/5e37f3fe-f35e-4c25-877e-c5741e401376/r)
 >
 > 为此示例打开公共 LangSmith 运行。在此示例中，无效答案会导致节点返回更新后的问题。在同一图运行期间，条件边再次调用该节点，并且此新调用在`interrupt()`处暂停。在稍后恢复时，节点仍会从头开始重新启动，因此 `interrupt()` 之前的任何代码都会再次运行。参见[Rules of interrupts](#rules-of-interrupts)。
 
@@ -937,7 +937,7 @@ const nodeA: GraphNode<typeof State> = async (state) => {
 ### 当批准存在于图表之外时某些工作流程使用外部系统进行审批和作业执行。在这种情况下，请将恢复值视为操作员返回的确认，而不是批准决定本身。
 
 * 在一个节点中提交受管理的作业，并在单独的中断之前检查其标识符。
-* 在恢复时，观察外部系统中该作业的状态。如果仍待批准，请再次致电[⟦T128⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)，而不是提交新作业。
+* 在恢复时，观察该作业在外部系统中的状态。如果仍待批准，请再次致电[⟦T128⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)，而不是提交新作业。
 * 如果权限在暂停期间可能发生变化，请在执行批准的操作之前确认该权限仍然被授予。如果撤销必须立即生效，请在提交效果的位置强制执行该检查。
 * 如果请求发生变化，请提交新的受管作业，而不是通过恢复有效负载重写原始作业。
 

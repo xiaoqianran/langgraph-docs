@@ -419,7 +419,7 @@ agent = create_agent(
 > response = agent.invoke(Command(resume=True), config=config, version="v2")
 > ```
 >
->>【卡】[View example trace](https://smith.langchain.com/public/3f857c63-a1d8-49c2-b99f-16620369bf75/r)
+>>【卡】[View example trace](https://smith.langchain.com/public/d465600d-8cac-4db1-9287-8b5a53a4ee25/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
@@ -447,7 +447,7 @@ agent = create_agent(
 
 > [tab] 多个子图调用
 >
-> 对同一子图的多次调用不会发生冲突，因为每次调用都有自己的检查点命名空间：
+> 对同一子图的多次调用不会发生冲突，因为每次调用都有自己的检查点名称空间：
 >
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > config = {"configurable": {"thread_id": "1"}}
@@ -545,7 +545,7 @@ agent = create_agent(
 > response = agent.invoke(Command(resume=True), config=config, version="v2")
 > ```
 >
->>【卡】[View example trace](https://smith.langchain.com/public/3f857c63-a1d8-49c2-b99f-16620369bf75/r)
+>>【卡】[View example trace](https://smith.langchain.com/public/d465600d-8cac-4db1-9287-8b5a53a4ee25/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
@@ -573,7 +573,7 @@ agent = create_agent(
 >
 > 当您有多个**不同的**每线程子图（例如，水果专家和蔬菜专家）时，每个子图都需要自己的存储空间，以便它们的检查点不会相互覆盖。这称为**命名空间隔离**。
 >
-> 如果您[call subgraphs inside a node](#call-a-subgraph-inside-a-node)，LangGraph 根据调用顺序（第一次调用、第二次调用等）分配命名空间。这意味着重新排序您的调用可能会混淆哪个子图加载哪个状态。为了避免这种情况，请将每个子代理包装在其自己的 `StateGraph` 中，并使用唯一的节点名称 - 这为每个子图提供了稳定、唯一的命名空间：
+> 如果您[call subgraphs inside a node](#call-a-subgraph-inside-a-node)，LangGraph 根据调用顺序（第一次调用、第二次调用等）分配命名空间。这意味着重新排序您的调用可能会混淆哪个子图加载哪个状态。为了避免这种情况，请使用唯一的节点名称将每个子代理包装在自己的 `StateGraph` 中 - 这为每个子图提供了稳定、唯一的命名空间：
 >
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > from langgraph.graph import MessagesState, StateGraph

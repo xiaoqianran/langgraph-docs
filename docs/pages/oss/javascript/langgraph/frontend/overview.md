@@ -16,7 +16,7 @@ assistant message.
 
 > [!NOTE]
 >
-> These patterns use `@langchain/react` 2.0. If you are using an earlier version, see the [`@langchain/react` 2.0 migration guide](/oss/javascript/migrate/react-v2). The Vue, Svelte, and Angular packages have no 2.0. For them, use the 0.4.x line (npm tag `lts`), which streams over the Agent Server's run streams, as `@langchain/react` 2.0 does.
+> These patterns use `@langchain/react` 2.0. If you are using an earlier version, see the [`@langchain/react` 2.0 migration guide](/oss/javascript/migrate/react-v2). The Vue, Svelte, and Angular packages are no longer maintained. In those frameworks, use `client.runs.stream` from `@langchain/langgraph-sdk` instead: see [Stream from a deployment](/oss/javascript/migrate/event-streaming#stream-from-a-deployment).
 
 ## Architecture
 

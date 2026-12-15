@@ -124,13 +124,15 @@ export LANGSMITH_WORKSPACE_ID=<your-workspace-id>
 
 Once you've set up your environment, you can call LangChain runnables as normal. LangSmith will infer the proper tracing config:
 
-```python Python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from typing import Literal
+
 from langchain.messages import HumanMessage
-from langchain_openai import ChatOpenAI
 from langchain.tools import tool
+from langchain_openai import ChatOpenAI
+from langgraph.graph import MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
-from langgraph.graph import StateGraph, MessagesState
+
 
 @tool
 def search(query: str):
@@ -139,23 +141,27 @@ def search(query: str):
         return "It's 60 degrees and foggy."
     return "It's 90 degrees and sunny."
 
+
 tools = [search]
 tool_node = ToolNode(tools)
 
 model = ChatOpenAI(model="gpt-6-luna").bind_tools(tools)
 
+
 def should_continue(state: MessagesState) -> Literal["tools", "__end__"]:
-    messages = state['messages']
+    messages = state["messages"]
     last_message = messages[-1]
     if last_message.tool_calls:
         return "tools"
     return "__end__"
 
+
 def call_model(state: MessagesState):
-    messages = state['messages']
+    messages = state["messages"]
     # Invoking `model` will automatically infer the correct tracing context
     response = model.invoke(messages)
     return {"messages": [response]}
+
 
 workflow = StateGraph(MessagesState)
 workflow.add_node("agent", call_model)
@@ -165,19 +171,19 @@ workflow.add_conditional_edges(
     "agent",
     should_continue,
 )
-workflow.add_edge("tools", 'agent')
+workflow.add_edge("tools", "agent")
 
 app = workflow.compile()
 
 final_state = app.invoke(
     {"messages": [HumanMessage(content="what is the weather in sf")]},
-    config={"configurable": {"thread_id": 42}}
+    config={"configurable": {"thread_id": 42}},
 )
 
-final_state["messages"][-1].content
+print(final_state["messages"][-1].content)
 ```
 
-```typescript TypeScript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { HumanMessage, AIMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
@@ -213,7 +219,9 @@ const tools = [searchTool];
 const toolNode = new ToolNode<AgentState>(tools);
 
 const model = new ChatOpenAI({
+  // GPT-6 models need the Responses API for tool calling in @langchain/openai.
   model: "gpt-6-luna",
+  useResponsesApi: true,
 }).bindTools(tools);
 
 function shouldContinue(state: AgentState) {
@@ -251,13 +259,15 @@ finalState.messages[finalState.messages.length - 1].content;
 
 ### Viewing the trace
 
+In [LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=langsmith-trace-with-langgraph), select your agent, go to **Tracing**, and select the environment. Click the run in the table to open the side panel. For more information, see [View traces](/langsmith/view-traces).
+
 **Details view**
 
-Click on the trace, and toggle to the **Details** view on the top right. Your trace in LangSmith should [look like this](https://smith.langchain.com/public/79061a0f-c602-4012-b022-03fd46bce89e/r).
+At the top of the side panel, switch to **Details** (or press `D`) to inspect the run tree, inputs, outputs, timing, and metadata.
 
 **Trajectory view**
 
-The **Trajectory** view in the LangSmith UI shows a simplified conversation history between the user and the agent. This view pulls messages from the top-level trace (including the user’s initial request, tool calls, and the agent’s final response) and represents them in a chat-like format.
+Switch to **Trajectory** (or press `T`) to see the conversation as user messages, model responses, and tool calls in order.
 
 ## Without LangChain
 
@@ -365,19 +375,25 @@ export OPENAI_API_KEY=<your-openai-api-key>
 
 ### 3. Log a trace
 
+The TypeScript example requires `langsmith>=0.1.39` and `@langchain/langgraph>=0.0.31`.
+
 Once you've set up your environment, [wrap or decorate the custom functions/SDKs](/langsmith/annotate-code#use-%40traceable-%2F-traceable) you want to trace. LangSmith will then infer the proper tracing config:
 
-```python Python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import json
-import openai
 import operator
-from langsmith import traceable
-from langsmith.wrappers import wrap_openai
 from typing import Annotated, Literal, TypedDict
+
+import openai
 from langgraph.graph import StateGraph
+from langsmith.wrappers import wrap_openai
+
+from langsmith import traceable
+
 
 class State(TypedDict):
     messages: Annotated[list, operator.add]
+
 
 tool_schema = {
     "type": "function",
@@ -392,6 +408,7 @@ tool_schema = {
     },
 }
 
+
 # Decorating the tool function will automatically trace it with the correct context
 @traceable(run_type="tool", name="Search Tool")
 def search(query: str):
@@ -400,7 +417,9 @@ def search(query: str):
         return "It's 60 degrees and foggy."
     return "It's 90 degrees and sunny."
 
+
 tools = [search]
+
 
 def call_tools(state):
     function_name_to_function = {"search": search}
@@ -418,7 +437,9 @@ def call_tools(state):
     }
     return {"messages": [tool_message]}
 
+
 wrapped_client = wrap_openai(openai.Client())
+
 
 def should_continue(state: State) -> Literal["tools", "__end__"]:
     messages = state["messages"]
@@ -427,20 +448,28 @@ def should_continue(state: State) -> Literal["tools", "__end__"]:
         return "tools"
     return "__end__"
 
+
 def call_model(state: State):
     messages = state["messages"]
     # Calling the wrapped client will automatically infer the correct tracing context
     response = wrapped_client.chat.completions.create(
-        messages=messages, model="gpt-6-luna", tools=[tool_schema]
+        # GPT-6 models reject function tools on chat completions unless reasoning is disabled.
+        messages=messages,
+        model="gpt-6-luna",
+        tools=[tool_schema],
+        reasoning_effort="none",
     )
     raw_tool_calls = response.choices[0].message.tool_calls
-    tool_calls = [tool_call.to_dict() for tool_call in raw_tool_calls] if raw_tool_calls else []
+    tool_calls = (
+        [tool_call.to_dict() for tool_call in raw_tool_calls] if raw_tool_calls else []
+    )
     response_message = {
         "role": "assistant",
         "content": response.choices[0].message.content,
         "tool_calls": tool_calls,
     }
     return {"messages": [response_message]}
+
 
 workflow = StateGraph(State)
 workflow.add_node("agent", call_model)
@@ -450,7 +479,7 @@ workflow.add_conditional_edges(
     "agent",
     should_continue,
 )
-workflow.add_edge("tools", 'agent')
+workflow.add_edge("tools", "agent")
 
 app = workflow.compile()
 
@@ -461,9 +490,7 @@ final_state = app.invoke(
 final_state["messages"][-1]["content"]
 ```
 
-```typescript TypeScript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-**Note:** The below example requires `langsmith>=0.1.39` and `@langchain/langgraph>=0.0.31`
-
+```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import OpenAI from "openai";
 import { StateGraph } from "@langchain/langgraph";
 import { wrapOpenAI } from "langsmith/wrappers/openai";
@@ -530,6 +557,8 @@ const callModel = async ({ messages }: GraphState) => {
     messages,
     model: "gpt-6-luna",
     tools: [toolSchema],
+    // GPT-6 models reject function tools on chat completions unless reasoning is disabled.
+    reasoning_effort: "none",
   });
   const responseMessage = {
     role: "assistant",
@@ -577,13 +606,15 @@ await graph.invoke({
 
 ### Viewing the trace
 
+In [LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=langsmith-trace-with-langgraph), select your agent, go to **Tracing**, and select the environment. Click the run in the table to open the side panel. For more information, see [View traces](/langsmith/view-traces).
+
 **Details view**
 
-Click on the trace, and toggle to the **Details** view on the top right. Your trace in LangSmith should [look like this](https://smith.langchain.com/public/c3d128fa-c618-4b0e-b9d0-ccbb619440d8/r).
+At the top of the side panel, switch to **Details** (or press `D`) to inspect the run tree, inputs, outputs, timing, and metadata.
 
 **Trajectory view**
 
-The **Trajectory** view in the LangSmith UI shows a simplified conversation history between the user and the agent. This view pulls messages from the top-level trace (including the user’s initial request, tool calls, and the agent’s final response) and represents them in a chat-like format.
+Switch to **Trajectory** (or press `T`) to see the conversation as user messages, model responses, and tool calls in order.
 
 ***
 

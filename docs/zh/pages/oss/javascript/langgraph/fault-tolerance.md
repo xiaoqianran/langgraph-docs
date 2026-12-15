@@ -12,7 +12,7 @@
 * [**Timeouts**](#timeouts)：限制单次尝试可以运行的时间
 * [**Error handling**](#error-handling)：在所有重试次数耗尽后运行恢复函数
 
-使用[**⟦T27⟧**](#graph-defaults)为所有节点配置一次这些机制，而不是在每个`addNode`调用时重复它们。
+使用[**⟦T27⟧**](#graph-defaults)为所有节点配置一次这些机制，而不是在每次`addNode`调用时重复它们。
 
 它们以固定的顺序组成：当节点尝试引发任何异常（包括超时导致的[⟦T29⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/NodeTimeoutError)）时，重试策略决定是否重试。仅当重试次数耗尽后，错误处理程序才会运行。
 
@@ -66,14 +66,14 @@ const graph = new StateGraph(State)
 * 中止和取消错误：`error.name === "AbortError"`或`error.message`以`"Cancel"`或`"AbortError"`开头
 * `GraphValueError`，与 `error.name` 匹配
 * 中止连接：`error.code === "ECONNABORTED"`
-* 状态为 400、401、402、403、404、405、406、407 或 409 的 HTTP 客户端错误，从 `error.response?.status` 或 `error.status` 读取，适用于 `fetch`、Axios 和类似客户端
+* 状态为 400、401、402、403、404、405、406、407 或 409 的 HTTP 客户端错误，从 `error.response?.status` 或 `error.status` 读取，适用于`fetch`、Axios 和类似客户端
 * OpenAI 式配额错误：`error.error?.code === "insufficient_quota"`
 
 其他 HTTP 状态（包括 408 和 5xx 响应）是可重试的，除非您覆盖 `retryOn`。 [⟦T50⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/NodeTimeoutError) 不在该阻止列表中，因此在配置重试策略时可以重试。
 
 有些故障会绕过`retryOn`。图形控制流错误，例如 `GraphInterrupt` 和 `Command` 路由，无需重试即可冒泡。中止的运行信号也会停止重试循环，即使 `retryOn` 将返回 `true`。
 
-＃＃＃ 参数|参数|类型 |默认 |描述 |
+＃＃＃ 参数|参数|类型 |默认|描述 |
 | - | - | - | - |
 | `maxAttempts` | `number` | `3` |最大尝试次数，包括第一次。 |
 | `initialInterval` | `number` | `500` |第一次重试之前的毫秒数。 |
@@ -495,7 +495,7 @@ const graph = new StateGraph(State)
 
 > [!警告]
 >
-> 节点内部引发的 `interrupt()` **不会** 路由到错误处理程序。中断使用 `GraphBubbleUp` 机制来暂停人机循环工作流程的图形执行，绕过重试策略和错误处理程序。图表照常暂停。
+> 在节点内引发的`interrupt()` **不会**路由到错误处理程序。中断使用 `GraphBubbleUp` 机制来暂停人机循环工作流程的图形执行，绕过重试策略和错误处理程序。图表照常暂停。
 
 ### 子图失败
 
@@ -577,7 +577,7 @@ const sendReply: GraphNode<typeof EmailAgentState> = async (state) => {
 };
 ```
 
-> [卡] [View example trace](https://smith.langchain.com/public/2e16cd35-4e8d-4f33-a316-41a257c81e40/r)
+> [卡] [View example trace](https://smith.langchain.com/public/34400fc1-96f3-4fc3-bf02-3460fe3189df/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -665,7 +665,7 @@ const graph = new StateGraph(State)
 
 ### 适用性矩阵
 
-并非所有默认值都适用于所有节点类型。错误处理程序节点（通过`addNode(..., { errorHandler })`注册的节点）被排除在某些默认值之外，以防止不安全行为：| `setNodeDefaults`参数|适用于常规节点 |适用于错误处理程序节点 |原因 |
+并非所有默认值都适用于所有节点类型。错误处理程序节点（通过`addNode(..., { errorHandler })`注册的节点）被排除在某些默认值之外，以防止不安全行为：| `setNodeDefaults`参数|适用于常规节点|适用于错误处理程序节点 |原因 |
 | - | - | - | - |
 | `retryPolicy` | ✅ | ✅ |应对暂时性故障重试处理程序 |
 | `timeout` | ✅ | ✅ |卡住的处理程序应该像卡住的常规节点一样被取消 |
@@ -709,9 +709,9 @@ try {
 
 ### 语义
 
-Drain 是协作式的，在超级步骤之间运行，不会抢占已经在运行的工作：|场景|行为 |
+Drain 是协作式的，在超级步骤之间运行，不会抢占已经在运行的工作：|场景 |行为 |
 | - | - |
-|节点执行中期|运行至完成。 Drain 在下一个超级步骤中生效。 |
+|节点执行中期 |运行至完成。 Drain 在下一个超级步骤中生效。 |
 |具有重试策略的节点当前正在重试 |重试循环运行至耗尽或成功。排水后生效。 |
 |图形在与耗尽相同的刻度上自然完成 |正常返回。检查`control.drainRequested`以区别于正常运行。 |
 |仍有更多超级步骤|加薪`GraphDrained(reason)`。检查点已保存并可恢复。 |
@@ -775,6 +775,6 @@ try {
 
 ***
 
-[Connect these docs](/use-these-docs) 通过 MCP 发送给您选择的代理以获得实时答案。
+[Connect these docs](/use-these-docs) 通过 MCP 发送给您选择的代理以获得实时解答。
 
 [Edit this page on GitHub](https://github.com/langchain-ai/docs/edit/main/src/oss/langgraph/fault-tolerance.mdx) 或 [file an issue](https://github.com/langchain-ai/docs/issues/new/choose)。

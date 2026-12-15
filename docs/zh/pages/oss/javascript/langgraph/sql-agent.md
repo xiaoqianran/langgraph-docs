@@ -40,7 +40,7 @@ pnpm add langchain @langchain/core @langchain/langgraph @langchain/openai sqlite
 
 ### LangSmith
 
-设置 [LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=oss-langgraph-sql-agent) 来检查您的连锁店或代理内部发生的情况。然后设置以下环境变量：
+设置 [LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=oss-langgraph-sql-agent) 来检查您的链或代理内部发生的情况。然后设置以下环境变量：
 
 ```shell theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 export LANGSMITH_TRACING="true"
@@ -440,7 +440,7 @@ sql_db_query: Input to this tool is a detailed and correct SQL query, output is 
 * 生成查询
 * 检查查询
 
-将这些步骤放入专用节点中可以让我们 (1) 在需要时强制调用工具，以及 (2) 自定义与每个步骤相关的提示。
+将这些步骤放在专用节点中，可以让我们 (1) 在需要时强制调用工具，以及 (2) 自定义与每个步骤相关的提示。
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import {
@@ -636,6 +636,10 @@ for await (const step of stream) {
 }
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/df73af4d-6e26-476e-bfa7-34b27678c173/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 ```
 ================================ Human Message =================================
 
@@ -711,10 +715,6 @@ Name: sql_db_query
 
 The genre with the longest tracks on average is "Sci Fi & Fantasy," with an average track length of approximately 2,911,783 milliseconds. Other genres with relatively long tracks include "Science Fiction," "Drama," "TV Shows," and "Comedy."
 ```
-
-> [!提示]
->
-> 上述运行请参见[LangSmith trace](https://smith.langchain.com/public/a6a96896-686a-4040-b9b5-28d701453d6f/r)。
 
 ## 6. 实施人机交互审核
 
@@ -822,6 +822,10 @@ if (state.next.length > 0) {
 }
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/361e7626-db52-4081-ae31-e78f6eec44ad/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 ```
 ...
 
@@ -851,6 +855,10 @@ for await (const step of resumeStream) {
   }
 }
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/5a598cbf-72c1-4187-b4b5-ba2f0b6ed85e/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 ```
 ================================== Ai Message ==================================

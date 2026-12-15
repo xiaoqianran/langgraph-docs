@@ -17,10 +17,10 @@
 
 ## 何时使用函数式 API
 
-|构建 |使用|
+|构建|使用 |
 | - | - |
 |新的LangGraph代理和工作流程| [Graph API](/oss/javascript/langgraph/graph-api) |
-|您想要在 LangSmith 代理服务器上使用的另一个框架（Claude Agent SDK、Strands、CrewAI、AutoGen 等）中的现有代理 |通过 [Deploy other frameworks](/langsmith/deploy-other-frameworks) 的功能 API |与 Graph API 相比，Functional API 使用普通语言控制流（`if` / `else`、循环和调用），将值范围保持在入口点和任务范围内，而不是共享 [state](/oss/javascript/langgraph/graph-api#state) 模式，将任务结果保存在入口点检查点上而不是在每个 [super-step](/oss/javascript/langgraph/graph-api#super-steps) 之后，并且没有静态图形可视化。
+|您想要在 LangSmith 代理服务器上使用的另一个框架（Claude Agent SDK、Strands、CrewAI、AutoGen 等）中的现有代理 |通过 [Deploy other frameworks](/langsmith/deploy-other-frameworks) 的功能 API |与 Graph API 相比，Functional API 使用普通语言控制流（`if` / `else`、循环和调用），将值范围保持在入口点和任务范围内，而不是共享的 [state](/oss/javascript/langgraph/graph-api#state) 模式，将任务结果保存在入口点检查点上而不是在每个 [super-step](/oss/javascript/langgraph/graph-api#super-steps) 之后，并且没有静态图形可视化。
 
 ## 入口点
 
@@ -52,7 +52,7 @@ const config = { configurable: { thread_id: "1" } };
 await myWorkflow.invoke("Alice", config); // "Hello, Alice"
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/9954a0a0-7d5f-4368-a0a3-45cc3bfe9bc0/r)
+> [卡][View example trace](https://smith.langchain.com/public/11ea7990-a76f-4ee2-8ad7-4101fff35c1f/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -114,13 +114,13 @@ await myWorkflow.invoke("Alice", config); // "Hello, Alice"
 > );
 > ```
 >
->>【卡牌】[View example trace](https://smith.langchain.com/public/87c8edd6-3eed-49c9-b13a-c5abdd64c568/r)
+>>【卡牌】[View example trace](https://smith.langchain.com/public/8b64e971-f379-4c60-8f53-959b98e69f8a/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
 ＃＃ 任务**任务**是一个离散的工作单元（例如，API 调用或数据步骤）。任务有两个关键属性：
 
-* **并发执行**：调用任务会立即启动它。仅当您等待结果时，入口点才会阻塞，因此独立任务可以重叠。
+* **并发执行**：调用任务会立即启动它。仅当您等待结果时入口点才会阻塞，因此独立任务可以重叠。
 * **检查点**：保存任务结果，以便恢复可以恢复它们。参见[persistence](/oss/javascript/langgraph/persistence)。
 
 ### 定义
@@ -163,7 +163,7 @@ const myWorkflow = entrypoint(
 );
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/3c3dc248-b2e4-4178-aa3a-69ff28f64f29/r)
+> [卡][View example trace](https://smith.langchain.com/public/553502ba-73dd-434b-8259-2dbfeb66ccf4/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -192,7 +192,7 @@ const myWorkflow = entrypoint(
 
 ### 决定论恢复**不**从执行停止的确切行继续。执行返回到检查点边界并向前**重播**，直到再次遇到暂停。
 
-对于功能 API，重播从 **入口点** 的开头开始。 LangGraph 从检查点恢复已完成的 [**task**](#task) 和 [**subgraph**](/oss/javascript/langgraph/use-subgraphs) 结果，而不是重新计算它们。这可以在暂停期间保留步骤顺序，包括长时间运行或不确定的**任务**输出。
+对于功能 API，重播从 **入口点** 的开头开始。 LangGraph 从检查点恢复已完成的 [**task**](#task) 和 [**subgraph**](/oss/javascript/langgraph/use-subgraphs) 结果，而不是重新计算它们。这可以保留暂停期间的步骤顺序，包括长时间运行或不确定的**任务**输出。
 
 对于**人机交互**，将非确定性工作（例如随机值）和副作用（例如文件写入或 API 调用）放入 [**tasks**](#task) 中。
 
@@ -239,7 +239,7 @@ const workflow = entrypoint(
 );
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/ed0a906e-13be-4009-8cc6-d4ef4a7e1ab2/r)
+> [卡][View example trace](https://smith.langchain.com/public/153bd925-631e-4035-b382-875a9ea01c71/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 

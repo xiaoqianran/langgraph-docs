@@ -52,7 +52,7 @@ const config = { configurable: { thread_id: "1" } };
 await myWorkflow.invoke("Alice", config); // "Hello, Alice"
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/9954a0a0-7d5f-4368-a0a3-45cc3bfe9bc0/r)
+> [card] [View example trace](https://smith.langchain.com/public/11ea7990-a76f-4ee2-8ad7-4101fff35c1f/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -116,7 +116,7 @@ The `entrypoint` function can take a second `config` argument. LangGraph also pr
 > );
 > ```
 >
-> > [card] [View example trace](https://smith.langchain.com/public/87c8edd6-3eed-49c9-b13a-c5abdd64c568/r)
+> > [card] [View example trace](https://smith.langchain.com/public/8b64e971-f379-4c60-8f53-959b98e69f8a/r)
 > >
 > > Open a public LangSmith run for this example.
 
@@ -167,7 +167,7 @@ const myWorkflow = entrypoint(
 );
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/3c3dc248-b2e4-4178-aa3a-69ff28f64f29/r)
+> [card] [View example trace](https://smith.langchain.com/public/553502ba-73dd-434b-8259-2dbfeb66ccf4/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -249,7 +249,7 @@ const workflow = entrypoint(
 );
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/ed0a906e-13be-4009-8cc6-d4ef4a7e1ab2/r)
+> [card] [View example trace](https://smith.langchain.com/public/153bd925-631e-4035-b382-875a9ea01c71/r)
 >
 > Open a public LangSmith run for this example.
 

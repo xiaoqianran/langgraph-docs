@@ -81,7 +81,7 @@ print(result.interrupts)
 resumed = graph.invoke(Command(resume=True), config=config, version="v2")
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/d852b0de-f1f3-413e-a644-951b363c14a3/r)
+> [卡][View example trace](https://smith.langchain.com/public/e1f77a37-1042-40af-95df-74229da16161/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -167,7 +167,7 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 * [Interrupting tool calls](#interrupts-in-tools)：执行工具调用前暂停，以在执行前查看和编辑工具调用
 * [Validating human input](#validating-human-input)：在继续下一步验证人工输入之前暂停
 
-### 具有人机交互 (HITL) 中断的流在构建具有人机循环工作流程的交互式代理时，您可以流式传输消息块以实现实时反馈并在同一循环中处理中断。直播直到运行暂停，询问用户，然后再次直播并恢复`Command`。重复此操作，直至运行结束且不间断。
+### 具有人机交互 (HITL) 中断的流在构建具有人机循环工作流程的交互式代理时，您可以流式传输消息块以实现实时反馈并在同一循环中处理中断。直播直到运行暂停，询问用户，然后再次直播并恢复`Command`。重复此操作，直至运行完成且不间断。
 
 使用 `"messages"` 和 `"values"` 流模式，如果图有子图，则使用 `subgraphs=True`：
 
@@ -200,7 +200,7 @@ while True:
     stream_input = Command(resume=user_response)
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/2989c7ee-e76f-420f-90a6-1aa416a13a69/r)
+> [卡][View example trace](https://smith.langchain.com/public/d9c7132e-1b79-497a-a842-a8751821a24d/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -266,7 +266,7 @@ print("Final state:", result.value)
 # Final state: {'vals': ['a:answer for question_a', 'b:answer for question_b']}
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/f3b6dc4a-40f2-4f55-9edd-d8209f641ad8/r)
+> [卡][View example trace](https://smith.langchain.com/public/a5fcddff-2ff1-4c50-aa7f-aad857792f71/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -363,7 +363,7 @@ graph.invoke(Command(resume=False), config=config, version="v2")
 > print(resumed.value["status"])
 > ```
 >
->>【卡】[View example trace](https://smith.langchain.com/public/8c291315-dc32-4b0b-b8a0-478fd91595bb/r)
+>>【卡】[View example trace](https://smith.langchain.com/public/7b654d4b-c773-4183-8b00-ca0457104e9f/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
@@ -439,7 +439,7 @@ graph.invoke(
 > print(final_state.value["generated_text"])  # -> "Improved draft after review"
 > ```
 >
->>【卡】[View example trace](https://smith.langchain.com/public/064614fb-e203-4435-b1e4-46cd11db898b/r)
+>>【卡】[View example trace](https://smith.langchain.com/public/d7dff951-4b3d-4945-ac71-61fa4b130f81/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
@@ -842,7 +842,7 @@ def node_a(state: State):
 
 * ✅ 在[⟦T144⟧](https://reference.langchain.com/python/langgraph/types/interrupt)之前使用幂等操作
 * ✅ 在 [⟦T145⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用之后放置副作用
-* ✅尽可能将副作用分离到单独的节点中
+* ✅ 如果可能，将副作用分离到单独的节点中
 * ✅ 在长时间中断后，在变异副作用发生之前重新读取外部状态（价格、库存、政策）。不要假设暂停前的世界仍然有效。在下面的批准后示例中，副作用仅在批准成功时运行。如果节点在提交副作用后但完成之前失败，重试该节点可以重复该效果。在外部系统中使用幂等操作或重复写入。
 
 ```python Idempotent operations theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
@@ -925,7 +925,7 @@ def node_a(state: State):
 ### 当批准存在于图表之外时
 
 某些工作流程使用外部系统进行审批和作业执行。在这种情况下，请将恢复值视为操作员返回的确认，而不是批准决定本身。* 在一个节点中提交受管理的作业，并在单独的中断之前检查其标识符。
-* 在恢复时，观察外部系统中该作业的状态。如果仍在等待批准，请再次致电[⟦T147⟧](https://reference.langchain.com/python/langgraph/types/interrupt)，而不是提交新作业。
+* 在恢复时，观察该作业在外部系统中的状态。如果仍待批准，请再次致电[⟦T147⟧](https://reference.langchain.com/python/langgraph/types/interrupt)，而不是提交新作业。
 * 如果权限在暂停期间可能发生变化，请在执行批准的操作之前确认该权限仍然被授予。如果撤销必须立即生效，请在提交效果的位置强制执行该检查。
 * 如果请求发生变化，请提交新的受管作业，而不是通过恢复有效负载重写原始作业。
 

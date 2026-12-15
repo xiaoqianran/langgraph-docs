@@ -106,7 +106,7 @@ ANTHROPIC_API_KEY=your-api-key
 
 ## 步骤 3：配置模型凭据
 
-本快速入门默认使用 Anthropic。检查是否设置了`ANTHROPIC_API_KEY`。如果不是，则要求用户创建一个密钥并将其设置在 shell 或`.env` 文件中，然后停止并等待确认。请勿发明、硬编码或提交 API 密钥。如果用户更喜欢集成文档中的另一个聊天模型提供程序，请在确认后相应地调整示例。
+本快速入门默认使用 Anthropic。检查是否设置了`ANTHROPIC_API_KEY`。如果不是，请要求用户创建一个密钥并将其设置在 shell 或`.env` 文件中，然后停止并等待确认。请勿发明、硬编码或提交 API 密钥。如果用户更喜欢集成文档中的另一个聊天模型提供程序，请在确认后相应地调整示例。
 
 ## 步骤 4：实现计算器代理
 
@@ -482,7 +482,7 @@ python agent.py
 >     m.pretty_print()
 > ```
 >
->>【卡牌】[View example trace](https://smith.langchain.com/public/0f048c8c-51b8-4ba2-8587-3d3fea131ca8/r)
+>>【卡牌】[View example trace](https://smith.langchain.com/public/8d85def4-7ae3-4a13-bdc0-e3972aedabcd/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 

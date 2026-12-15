@@ -4,7 +4,7 @@
 
 # 检查点
 
-LangGraph 检查指针将图状态保存为每一步的检查点，从而实现持久性、人机交互和容错执行。
+LangGraph 检查点将图状态保存为每一步的检查点，从而实现持久性、人机交互和容错执行。
 
 检查指针在每个超级步骤保存图形状态的快照，并组织成**线程**。使用检查点编译图形，以实现人机循环工作流程、时间旅行调试、容错执行和会话内存。
 
@@ -50,7 +50,7 @@ LangGraph 检查指针将图状态保存为每一步的检查点，从而实现�
 
 使用检查指针和现有线程，选择适合您目标的调用：
 
-|目标|调用|执行 |
+|目标|调用|执行|
 | - | - | - |
 |提交新的输入 | `await graph.invoke(input, config)` |将输入应用于保存的状态并从入口点开始。 |
 |出现错误后继续 | `await graph.invoke(null, config)` |加载最新的检查点并重试未完成的工作。省略`checkpoint_id`。 |
@@ -65,7 +65,7 @@ LangGraph 检查指针将图状态保存为每一步的检查点，从而实现�
 
 #### 超级步骤
 
-LangGraph 在每个**超级步骤**边界创建一个检查点。超级步骤是图表的单个“刻度”，其中为该步骤安排的所有节点都执行（可能并行）。对于像 `START -> A -> B -> END` 这样的顺序图，输入、节点 A 和节点 B 都有单独的超级步骤 - 在每个超级步骤之后生成一个检查点。了解超级步边界对于[time travel](/oss/javascript/langgraph/use-time-travel)很重要，因为您只能从检查点（即超级步边界）恢复执行。除了超步检查点之外，LangGraph还保留**节点（任务）级别**的写入。当超级步骤中的每个节点完成时，其输出将作为链接到正在进行的检查点的任务条目写入检查点的`checkpoint_writes`表。这些每个任务的写入可以实现[pending writes](#pending-writes)恢复：如果同一超级步骤中的另一个节点发生故障，成功节点的写入已经是持久的，不需要在恢复时重新运行。一旦超级步骤完成，就会提交完整状态快照。
+LangGraph 在每个**超级步骤**边界创建一个检查点。超级步骤是图表的单个“刻度”，其中为该步骤安排的所有节点都执行（可能并行）。对于像 `START -> A -> B -> END` 这样的顺序图，输入、节点 A 和节点 B 都有单独的超级步骤 - 在每个超级步骤之后生成一个检查点。了解超级步边界对于[time travel](/oss/javascript/langgraph/use-time-travel)很重要，因为您只能从检查点（即超级步边界）恢复执行。除了超步检查点之外，LangGraph还在**节点（任务）级别**保留写入。当超级步骤中的每个节点完成时，其输出将作为链接到正在进行的检查点的任务条目写入检查点的`checkpoint_writes`表。这些按任务写入可以实现[pending writes](#pending-writes)恢复：如果同一超级步骤中的另一个节点发生故障，则成功节点的写入已经是持久的，不需要在恢复时重新运行。一旦超级步骤完成，就会提交完整状态快照。
 
 LangGraph 还保留超级步骤中各个节点执行的写入。这些写入存储为任务并用于容错：如果同一超级步骤中的另一个节点发生故障，则在恢复时不需要重新计算成功的节点写入。这些任务写入不是完整的`StateSnapshot`检查点，因此时间旅行从超步边界的完整检查点恢复。
 
@@ -167,8 +167,9 @@ StateSnapshot {
   },
   metadata: {
     source: 'loop',
-    writes: { nodeB: { foo: 'b', bar: ['b'] } },
-    step: 2
+    step: 2,
+    parents: {},
+    thread_id: '1'
   },
   createdAt: '2024-08-29T19:19:38.821749+00:00',
   parentConfig: {
@@ -184,17 +185,18 @@ StateSnapshot {
 
 #### 状态快照字段
 
-|领域 |类型 |描述 |
+|领域|类型 |描述 |
 | - | - | - |
 | `values` | `object` |该检查点的状态通道值。 |
 | `next` | `string[]` |接下来要执行的节点名称。空`[]`表示图是完整的。 |
 | `config` | `object` |包含 `thread_id`、`checkpoint_ns` 和 `checkpoint_id`。 |
-| `metadata` | `object` |执行元数据。包含`source`（`"input"`、`"loop"`或`"update"`）、`writes`（节点输出）和`step`（超级计步器）。 |
+| `metadata` | `object` |执行元数据。包含 `source`（`"input"`、`"loop"`、`"update"` 或 `"fork"`）、`step`（超级步计数器）、`parents`（父检查点的 ID，由检查点命名空间键入）和 `thread_id`。 |
 | `createdAt` | `string` |创建此检查点时的 ISO 8601 时间戳。 |
-| `parentConfig` | `object \| null` |前一个检查点的配置。 `null`为第一个检查站。 |
-| `tasks` | `PregelTask[]` |此步骤要执行的任务。每个任务都有`id`、`name`、`error`、`interrupts`，以及可选的`state`（子图快照，当使用`subgraphs: true`时）。 |
+| `parentConfig` | `object \| null` |前一个检查点的配置。 `null`为第一个检查站。 || `tasks` | `PregelTask[]` |此步骤要执行的任务。每个任务都有`id`、`name`、`error`、`interrupts`，以及可选的`state`（子图快照，当使用`subgraphs: true`时）。 |
 
-### 获取状态历史记录您可以通过调用 `graph.getStateHistory(config)` 获取给定线程的图形执行的完整历史记录。这将返回与配置中提供的线程 ID 关联的 `StateSnapshot` 对象列表。重要的是，检查点将按时间顺序排序，最近的检查点 / `StateSnapshot` 是列表中的第一个。
+### 获取状态历史记录
+
+您可以通过调用 `graph.getStateHistory(config)` 获取给定线程的图形执行的完整历史记录。这将返回与配置中提供的线程 ID 关联的 `StateSnapshot` 对象列表。重要的是，检查点将按时间顺序排序，最近的检查点/`StateSnapshot`是列表中的第一个。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 const config = { configurable: { thread_id: "1" } };
@@ -203,7 +205,7 @@ for await (const state of graph.getStateHistory(config)) {
 }
 ```
 
-在此示例中，`getStateHistory`的输出将如下所示：
+在这个例子中，`getStateHistory`的输出将如下所示：
 
 ```
 [
@@ -219,8 +221,9 @@ for await (const state of graph.getStateHistory(config)) {
     },
     metadata: {
       source: 'loop',
-      writes: { nodeB: { foo: 'b', bar: ['b'] } },
-      step: 2
+      step: 2,
+      parents: {},
+      thread_id: '1'
     },
     createdAt: '2024-08-29T19:19:38.821749+00:00',
     parentConfig: {
@@ -244,8 +247,9 @@ for await (const state of graph.getStateHistory(config)) {
     },
     metadata: {
       source: 'loop',
-      writes: { nodeA: { foo: 'a', bar: ['a'] } },
-      step: 1
+      step: 1,
+      parents: {},
+      thread_id: '1'
     },
     createdAt: '2024-08-29T19:19:38.819946+00:00',
     parentConfig: {
@@ -276,8 +280,9 @@ for await (const state of graph.getStateHistory(config)) {
     },
     metadata: {
       source: 'loop',
-      writes: null,
-      step: 0
+      step: 0,
+      parents: {},
+      thread_id: '1'
     },
     createdAt: '2024-08-29T19:19:38.817813+00:00',
     parentConfig: {
@@ -308,8 +313,9 @@ for await (const state of graph.getStateHistory(config)) {
     },
     metadata: {
       source: 'input',
-      writes: { foo: '' },
-      step: -1
+      step: -1,
+      parents: {},
+      thread_id: '1'
     },
     createdAt: '2024-08-29T19:19:38.816205+00:00',
     parentConfig: null,
@@ -356,7 +362,7 @@ const interrupted = history.find(
 
 要查看检查点保存状态的每个线程，例如构建管理或调试视图，请在列出检查点时省略 `thread_id`：
 
-当设置 `thread_id` 时，`graph.getStateHistory(config)` 返回一个线程的历史记录。省略 `thread_id` 来列出每个线程中的检查点，可以通过传递给 `compile` 的同一检查点上的 `graph.getStateHistory({})` 或 `.list` 来实现：
+当设置 `thread_id` 时，`graph.getStateHistory(config)` 返回一个线程的历史记录。省略 `thread_id` 来列出每个线程中的检查点，可以通过传递给 `compile` 的同一个检查点上的 `graph.getStateHistory({})` 或 `.list`：
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 // No thread_id in configurable: returns checkpoints across every thread
@@ -365,9 +371,9 @@ for await (const checkpointTuple of checkpointer.list({})) {
 }
 ```
 
-这适用于 [⟦T88⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/MemorySaver)、[⟦T89⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint-sqlite/SqliteSaver) 和 [⟦T90⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint-postgres/index/PostgresSaver)。 `.list` 仍然为每个检查点返回一行，而不是每个线程，因此您自己按 `thread_id` 分组以构建线程列表。
+这适用于 [⟦T90⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/MemorySaver)、[⟦T91⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint-sqlite/SqliteSaver) 和 [⟦T92⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint-postgres/index/PostgresSaver)。 `.list` 仍然为每个检查点返回一行，而不是每个线程，因此您自己按 `thread_id` 分组以构建线程列表。### 重播
 
-### 重播重放从先前的检查点重新执行步骤。使用先前的 `checkpoint_id` 调用图表以在该检查点之后重新运行节点。检查点之前的节点将被跳过（它们的结果已保存）。检查点之后的节点重新执行，包括任何 LLM 调用、API 请求或[interrupts](/oss/javascript/langgraph/interrupts)——这些在重放期间总是重新触发。
+重播从先前的检查点重新执行步骤。使用先前的 `checkpoint_id` 调用图表以在该检查点之后重新运行节点。检查点之前的节点将被跳过（它们的结果已保存）。检查点之后的节点重新执行，包括任何 LLM 调用、API 请求或 [interrupts](/oss/javascript/langgraph/interrupts) — 这些在重放期间始终会重新触发。
 
 有关重放过去执行的完整详细信息和代码示例，请参阅[Time travel](/oss/javascript/langgraph/use-time-travel)。
 
@@ -377,7 +383,7 @@ for await (const checkpointTuple of checkpointer.list({})) {
 
 您可以使用`graph.updateState()`编辑图形状态。这将创建一个具有更新值的新检查点 - 它不会修改原始检查点。更新被视为与节点更新相同：值在定义时通过 [reducer](/oss/javascript/langgraph/graph-api#reducers) 函数传递，因此具有减速器的通道*累积*值而不是覆盖它们。
 
-您可以选择指定 `asNode` 来控制更新被视为来自哪个节点，这会影响下一个执行的节点。详情请参阅[Time travel: ⟦T96⟧](/oss/javascript/langgraph/use-time-travel#from-a-specific-node)。
+您可以选择指定 `asNode` 来控制更新被视为来自哪个节点，这会影响下一个执行的节点。详情请参阅[Time travel: ⟦T98⟧](/oss/javascript/langgraph/use-time-travel#from-a-specific-node)。
 
 ![Update](https://mintcdn.com/langchain-5e9cc07a/-_xGPoyjhyiDWTPJ/oss/images/checkpoints_full_story.jpg?fit=max\&auto=format\&n=-_xGPoyjhyiDWTPJ\&q=85\&s=a52016b2c44b57bd395d6e1eac47aa36)
 
@@ -390,47 +396,45 @@ await graph.stream(
   { input: "test" },
   { durability: "sync" }
 )
-```
+```耐用性模式（从最不耐用到最耐用）如下：
 
-耐用性模式（从最不耐用到最耐用）如下：* `"exit"`：LangGraph 仅在图形执行成功退出、出现错误或由于人机循环中断时才保留更改。这为长时间运行的图形提供了最佳性能，但意味着不会保存中间状态，因此您无法从执行中的系统故障（例如进程崩溃）中恢复。
+* `"exit"`：LangGraph 仅在图形执行成功退出、出现错误或由于人机循环中断时才保留更改。这为长时间运行的图形提供了最佳性能，但意味着不会保存中间状态，因此您无法从执行中的系统故障（例如进程崩溃）中恢复。
 
 * `"async"`：LangGraph 在执行下一步时异步保留更改。这提供了良好的性能和耐用性，但存在一个小风险，即如果进程在执行过程中崩溃，LangGraph不会写入检查点。
 
 * `"sync"`：LangGraph 在整个运行过程中保留检查点写入，并在运行完成时等待未完成的检查点承诺。中间步骤可以在这些写入完成之前继续，因此运行中的进程崩溃仍然可能会丢失最近的检查点；持久性高于`"async"`，只是因为在挂起的写入完成之前运行不会返回。
 
-### 新线程上的第一个持久检查点
+### 新线程上的第一个持久检查点对于新线程，持久模式还确定在第一个用户节点执行之前提交哪些检查点。内部`__start__`超级步首先运行；步骤 `0` 是在该超级步骤之后写入的循环检查点。
 
-对于新线程，持久模式还确定在第一个用户节点执行之前提交哪些检查点。内部`__start__`超级步首先运行；步骤`0`是在该超级步骤之后写入的循环检查点。* `"exit"`：在运行结束之前不存在检查点。运行期间的崩溃不会留下线程的记录。
+* `"exit"`：在运行结束之前不存在检查点。运行期间的崩溃不会留下线程的记录。
 
 * `"async"`：LangGraph在第一个用户节点执行之前开始写入输入检查点，但不等待写入完成。第一个用户节点可以在提交任何检查点之前运行。
 
-* `"sync"`：LangGraph 安排输入和步骤`0` 在早期滴答期间写入，但仅在运行完成后等待未完成的检查点承诺。对于缓慢或延迟的保存程序，第一个用户节点可以在提交任何检查点之前运行，因此此边界处的准入可见性与 `"async"` 匹配。
-
-> [!警告]
+* `"sync"`：LangGraph 安排输入和步骤`0` 在早期滴答期间写入，但仅在运行完成后等待未完成的检查点承诺。对于缓慢或延迟的保存程序，第一个用户节点可以在提交任何检查点之前运行，因此此边界的准入可见性与 `"async"` 匹配。> [!警告]
 >
 > 在每种模式下，第一个检查点变得持久之前的崩溃会使线程与从未调用过的线程无法区分：`getTuple()`在两种情况下都返回`undefined`，并且`invoke(null, config)`引发`EmptyInputError`。如果您需要区分“从未接受”和“已接受但丢失”，请在检查点之外记录入场情况，例如，在调用 `invoke` 之前将发件箱行提交到您自己的商店。
 
 ## 优化检查点存储
 
-## 检查点库在底层，检查点由符合 [⟦T113⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/BaseCheckpointSaver) 接口的检查点对象提供支持。 LangGraph 提供了多种检查点实现，全部通过独立的可安装库实现。
+## 检查点库
 
-* `@langchain/langgraph-checkpoint`：检查指针保存器（[⟦T115⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/BaseCheckpointSaver)）和序列化/反序列化接口（[⟦T116⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint/SerializerProtocol)）的基本接口。包括用于实验的内存检查指针实现 ([⟦T117⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/MemorySaver))。 LangGraph 附带`@langchain/langgraph-checkpoint`。
-* `@langchain/langgraph-checkpoint-sqlite`：使用 SQLite 数据库 ([⟦T120⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint-sqlite/SqliteSaver)) 的 LangGraph 检查点实现。非常适合实验和本地工作流程。需要单独安装。
-* `@langchain/langgraph-checkpoint-postgres`：使用Postgres数据库（[⟦T122⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint-postgres/index/PostgresSaver)）的高级检查点，在LangSmith中使用。非常适合在生产中使用。需要单独安装。
+在底层，检查点由符合 [⟦T115⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/BaseCheckpointSaver) 接口的检查点对象提供支持。 LangGraph 提供了多种检查点实现，全部通过独立的可安装库实现。* `@langchain/langgraph-checkpoint`：检查点保存器（[⟦T117⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/BaseCheckpointSaver)）和序列化/反序列化接口（[⟦T118⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint/SerializerProtocol)）的基本接口。包括用于实验的内存检查指针实现 ([⟦T119⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/MemorySaver))。 LangGraph 附带`@langchain/langgraph-checkpoint`。
+* `@langchain/langgraph-checkpoint-sqlite`：使用 SQLite 数据库 ([⟦T122⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint-sqlite/SqliteSaver)) 的 LangGraph 检查点实现。非常适合实验和本地工作流程。需要单独安装。
+* `@langchain/langgraph-checkpoint-postgres`：使用Postgres数据库（[⟦T124⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint-postgres/index/PostgresSaver)）的高级检查点，在LangSmith中使用。非常适合在生产中使用。需要单独安装。
 * `@langchain/langgraph-checkpoint-mongodb`：由 MongoDB 支持的高级检查点 (`MongoDBSaver`) 和长期内存存储 (`MongoDBStore`)。该商店支持跨线程持久性以及可选的集成矢量搜索。非常适合生产使用。需要单独安装。
 * `@langchain/langgraph-checkpoint-redis`：使用Redis数据库的高级检查点（`RedisSaver`）。非常适合在生产中使用。需要单独安装。
 
-### 检查点接口每个检查点都符合[⟦T128⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/BaseCheckpointSaver)接口并实现以下方法：
+### 检查点接口
 
-* `.put` - 存储检查点及其配置和元数据。
+每个检查点都符合[⟦T130⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/BaseCheckpointSaver)接口并实现以下方法：* `.put` - 存储检查点及其配置和元数据。
 * `.putWrites` - 存储链接到检查点的中间写入（即[pending writes](#pending-writes)）。
-* `.getTuple` - 获取用于给定配置的检查点元组（`thread_id` 和 `checkpoint_id`）。这用于填充`graph.getState()`中的`StateSnapshot`。
-* `.list` - 列出与给定配置和过滤条件匹配的检查点。这用于填充`graph.getStateHistory()`中的状态历史记录。通过 `{}`（无 `thread_id`）来列出每个线程的检查点 - 请参阅[List every thread](#list-every-thread)。
+* `.getTuple` - 获取用于给定配置的检查点元组（`thread_id` 和 `checkpoint_id`）。这用于填充 `graph.getState()` 中的 `StateSnapshot`。
+* `.list` - 列出与给定配置和过滤条件匹配的检查点。这用于填充`graph.getStateHistory()`中的状态历史记录。通过 `{}`（无 `thread_id`）来列出每个线程的检查点 - 请参阅 [List every thread](#list-every-thread)。
 
 ## 构建自定义检查点
 
 ***
 
-[Connect these docs](/use-these-docs) 通过 MCP 发送给您选择的代理以获得实时答案。
+[Connect these docs](/use-these-docs) 通过 MCP 发送给您选择的代理以获得实时解答。
 
 [Edit this page on GitHub](https://github.com/langchain-ai/docs/edit/main/src/oss/langgraph/checkpointers.mdx) 或 [file an issue](https://github.com/langchain-ai/docs/issues/new/choose)。

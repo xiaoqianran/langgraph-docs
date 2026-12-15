@@ -120,9 +120,9 @@ Hello!
 
 状态中的每个键都可以有自己的[reducer](/oss/python/langgraph/graph-api#reducers)函数，该函数控制如何应用节点的更新。如果未指定reducer，则对该键的更新将替换以前的值。
 
-对于`TypedDict`状态模式，通过使用reducer函数注释字段来定义reducer。
+对于`TypedDict`状态模式，通过使用reducer函数注释字段来定义reducers。
 
-在前面的示例中，节点通过返回完整的串联列表来更新 `"messages"`。添加一个减速器，以便自动附加更新：
+在前面的示例中，节点通过返回完整的串联列表来更新`"messages"`。添加一个减速器，以便自动附加更新：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from typing_extensions import Annotated
@@ -504,7 +504,7 @@ graph.invoke({"user_input": "My"})
 # {'graph_output': 'My name is Lance'}
 ```
 
-> [卡片][View example trace](https://smith.langchain.com/public/062f4bae-f835-464d-9326-4e8ea662d62b/r)
+> [卡片][View example trace](https://smith.langchain.com/public/41f85ed0-ee89-4948-9681-6f6dbc843829/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -519,7 +519,7 @@ for chunk in graph.stream({"user_input": "My"}, stream_mode="values", version="v
 # {'foo': 'My name', 'user_input': 'My', 'graph_output': 'My name is Lance', 'bar': 'My name is'}
 ```
 
-> [卡片][View example trace](https://smith.langchain.com/public/bc695f27-6b08-4227-9449-9b3c21e2ff9a/r)
+> [卡片][View example trace](https://smith.langchain.com/public/2dc9199f-8d0b-464e-9b16-8b9553d1ffd3/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 

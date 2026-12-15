@@ -832,7 +832,7 @@ result = graph.invoke(
 )
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/672b17e6-4748-4161-b23d-a478efbd6d6e/r)
+> [卡][View example trace](https://smith.langchain.com/public/bc978b59-5068-4924-b5c8-26f58ec6743d/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 

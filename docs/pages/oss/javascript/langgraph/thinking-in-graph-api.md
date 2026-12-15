@@ -214,7 +214,7 @@ workflow.addNode("searchDocumentation", searchDocumentation, {
 });
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/02b01bdb-2912-418b-b4cc-486ee11e4fba/r)
+> [card] [View example trace](https://smith.langchain.com/public/e34cd36b-4d7a-4adc-85b8-f029878de3de/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -344,7 +344,7 @@ const sendReply: GraphNode<typeof EmailAgentState> = async (state) => {
 };
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/68242259-2176-4c91-9df2-e267ce9c1675/r)
+> [card] [View example trace](https://smith.langchain.com/public/dbfbd921-fca7-4b44-a03a-79dc1d15220b/r)
 >
 > Open a public LangSmith run for this example.
 

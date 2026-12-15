@@ -480,7 +480,7 @@ npx tsx agent.ts
 > }
 > ```
 >
->>【卡牌】[View example trace](https://smith.langchain.com/public/000c8e3b-4af4-47fb-bb34-48f82ff376a3/r)
+>>【卡牌】[View example trace](https://smith.langchain.com/public/1d793103-7363-4407-83ba-6b69cc49a4ba/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 

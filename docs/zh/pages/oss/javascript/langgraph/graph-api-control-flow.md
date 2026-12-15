@@ -44,7 +44,7 @@ const builder = new StateGraph(State)
   .addEdge("step2", "step3");
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/e4e94aa6-0620-4dd7-88c9-9aa5bfc21628/r)
+> [卡][View example trace](https://smith.langchain.com/public/acb200f9-01dc-4aaf-8945-069dfb0c4f60/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -263,7 +263,7 @@ Adding "D" to ['A', 'B', 'C']
 > const result = await graph.invoke({ value1: "c" }, { maxConcurrency: 10 });
 > ```
 >
->>【卡】[View example trace](https://smith.langchain.com/public/c819fcf9-f76a-428c-8726-b8d2443c8890/r)
+>>【卡】[View example trace](https://smith.langchain.com/public/a62637b5-22a7-483e-9aeb-a938094d9076/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
@@ -368,7 +368,7 @@ Adding "D" to [ 'A', 'B', 'C', 'B_2' ]
 .addEdge(["b_2", "c"], "d") // d runs once, after both b_2 and c complete
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/93005b03-addd-455f-b9eb-cfba275734a6/r)
+> [卡][View example trace](https://smith.langchain.com/public/456bd703-7cfa-408f-8937-316f6d11dd5c/r)
 >
 > 为此示例打开公共 LangSmith 运行。* **起始节点列表** 在所有列出的节点完成后运行 `d` 一次。如果其中之一从不运行（例如，条件边不选择其分支），则 `d` 永远不会运行，并且不会引发错误。已完成的分支的状态更新仍保留在图状态中，但 `d` 不会消耗它们。
 * **单独的边** 在每个超级步骤中运行 `d` 一次，其中任何传入分支都完成。如果分支长度相等，则为单行；对于不同长度的分支，`d` 运行不止一次。
@@ -470,7 +470,7 @@ Adding "C" to ['A']
 
 循环需要一种停止的方法。通常的模式是 [conditional edge](/oss/javascript/langgraph/graph-api#conditional-edges)，当满足终止条件时路由到 [END](/oss/javascript/langgraph/graph-api#end-node)。
 
-您还可以在调用或流式传输时设置递归限制。限制是在 LangGraph 引发错误之前允许的 [super-steps](/oss/javascript/langgraph/graph-api#super-steps) 数量。请参阅[recursion limit concept](/oss/javascript/langgraph/graph-api#recursion-limit)。
+您还可以在调用或流式传输时设置递归限制。该限制是在 LangGraph 引发错误之前允许的 [super-steps](/oss/javascript/langgraph/graph-api#super-steps) 数量。请参阅[recursion limit concept](/oss/javascript/langgraph/graph-api#recursion-limit)。
 
 以下示例使用简单的循环图。节点`a`要么继续到`b`（返回到`a`），要么退出：
 
@@ -514,7 +514,7 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/53378766-a6ab-4c26-93bf-13e824a3114e/r)
+> [卡][View example trace](https://smith.langchain.com/public/e8ef1547-c080-467a-8c1f-7434fa9ecb35/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -530,7 +530,7 @@ try {
     console.log("Recursion Error");
   }
 }
-```> [卡][View example trace](https://smith.langchain.com/public/7a3c2b82-63a9-408c-9b2b-4ff5778166cd/r)
+```> [卡][View example trace](https://smith.langchain.com/public/68d99c39-8018-4b3d-be10-9ec56b3cb30c/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -763,7 +763,7 @@ const myNode = (
 };
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/148a4c89-5ce9-4946-9ca2-0973665d9fbf/r)
+> [卡][View example trace](https://smith.langchain.com/public/9b1ff1ba-ff16-4173-b8fe-a3ef836d514e/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 

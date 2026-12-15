@@ -323,7 +323,7 @@ Called C
 
 ### 使用内部工具
 
-从工具返回`Command(update=...)`，以在回合期间写入图形状态（例如，客户查找结果）。下面的片段假设 `get_user_info` / `getUserInfo` 和名为 `messages` 的消息历史记录键。完成应用程序中的导入和助手。
+从工具返回`Command(update=...)`，以在回合期间写入图形状态（例如，客户查找结果）。下面的片段假设 `get_user_info` / `getUserInfo` 和名为 `messages` 的消息历史记录密钥。完成应用程序中的导入和助手。
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { tool } from "@langchain/core/tools";
@@ -356,7 +356,7 @@ const lookupUserInfo = tool(
 );
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/e2d8acca-ba0c-4c2f-8ee0-5965be9e110b/r)
+> [卡][View example trace](https://smith.langchain.com/public/c9406bee-d626-4917-aafd-85c89c07e490/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 

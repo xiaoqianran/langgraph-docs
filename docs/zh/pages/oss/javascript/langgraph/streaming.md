@@ -10,7 +10,7 @@ LangGraph实现了流媒体系统来显示实时更新。流媒体对于增强�
 
 ### 基本用法
 
-LangGraph 图公开了 [⟦T27⟧](https://reference.langchain.com/javascript/langchain-langgraph/pregel/Pregel/stream) 方法以将流式输出作为迭代器生成。
+LangGraph 图公开了 [⟦T27⟧](https://reference.langchain.com/javascript/langchain-langgraph/pregel/Pregel/stream) 方法以将流输出作为迭代器生成。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 for await (const chunk of await graph.stream(inputs, {
@@ -144,7 +144,7 @@ for await (const [messageChunk, metadata] of await graph.stream(
 
 #### 按 LLM 调用过滤
 
-您可以将 `tags` 与 LLM 调用关联，以通过 LLM 调用过滤流式令牌。
+您可以将 `tags` 与 LLM 调用相关联，以通过 LLM 调用过滤流式令牌。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { ChatOpenAI } from "@langchain/openai";
@@ -314,7 +314,7 @@ const stream = await graph.stream(
 );
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/38f8d379-f5be-48e2-b61b-643197f470d8/r)
+> [卡][View example trace](https://smith.langchain.com/public/88a99470-e749-484a-b182-2cc187380db7/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -469,7 +469,7 @@ for await (const [msg, metadata] of await graph.stream(
 |活动 |当 |有效负载|
 | - | - | - |
 | `on_tool_start` |工具调用开始 | `name`、`input`、`toolCallId` |
-| `on_tool_event` |工具产生中间数据 | `name`、`data`、`toolCallId` |
+| `on_tool_event` |工具产生中间数据| `name`、`data`、`toolCallId` |
 | `on_tool_end` |工具返回其最终结果 | `name`、`output`、`toolCallId` |
 | `on_tool_error` |工具抛出错误 | `name`、`error`、`toolCallId` |
 
@@ -551,14 +551,14 @@ for await (const [mode, chunk] of await graph.stream(
 
 #### 在 React 中使用工具进度 `useStream`当您在流模式中包含 `"tools"` 时，来自 `@langchain/langgraph-sdk/react` 的 [⟦T86⟧](https://reference.langchain.com/javascript/langchain-react/index/useStream) 挂钩会公开 `toolProgress` 数组。每个条目都是一个 `ToolProgress` 对象，用于跟踪正在运行的工具的当前状态：
 
-|领域 |描述 |
+|领域|描述 |
 | - | - |
-| `name` |工具名称|
+| `name` |工具名称 |
 | `state` |当前生命周期状态：`"starting"`、`"running"`、`"completed"` 或 `"error"` |
 | `toolCallId` | LLM 的工具调用 ID |
 | `input` |该工具的输入参数 |
 | `data` | `on_tool_event` 最新产生的数据 |
-| `result` |最终结果，定于`on_tool_end` |
+| `result` |最终结果，定于`on_tool_end`|
 | `error` |错误，设置在`on_tool_error` |
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}

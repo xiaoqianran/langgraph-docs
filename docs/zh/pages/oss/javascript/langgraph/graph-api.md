@@ -40,7 +40,7 @@ LangGraph 使用 [message passing](https://en.wikipedia.org/wiki/Message_passing
 
 编译还会拒绝没有边、分支或`ends`列表到达的节点。
 
-您必须先编译该图，然后再调用或流式传输它。这是最小的端到端示例：
+您必须在调用或流式传输图表之前对其进行编译。这是最小的端到端示例：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { END, START, StateGraph, StateSchema } from "@langchain/langgraph";
@@ -60,7 +60,7 @@ await graph.invoke({ text: "" });
 // { text: 'a' }
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/60fd9269-e7f3-4eb4-aa3e-fabf62f7e851/r)
+> [卡][View example trace](https://smith.langchain.com/public/f1f148af-99bc-4722-83ef-907a1bda8022/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -104,7 +104,7 @@ const AgentState = new StateSchema({
 });
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/674333e5-6833-46ef-8c93-d4252c8885fd/r)
+> [卡][View example trace](https://smith.langchain.com/public/5e29af92-2986-4a40-8b65-b113dcedf526/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -155,7 +155,7 @@ const State = new StateSchema({
 });
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/56d8d23f-558f-4835-8816-bffd092bb275/r)
+> [卡][View example trace](https://smith.langchain.com/public/de27fab8-3acd-4f89-9d2f-0ef03f9be0fc/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -188,7 +188,7 @@ const State = new StateSchema({
 });
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/957e66bb-48e0-4762-ba06-95b0c0334bf0/r)
+> [卡][View example trace](https://smith.langchain.com/public/bd5fab6a-1f02-419f-903a-7c36d4ceb486/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -196,7 +196,7 @@ const State = new StateSchema({
 
 #### 覆盖
 
-要绕过合并减速器并替换值（包括清除它），请使用 `Overwrite`。使用合并减速器，空更新不会清除该字段。参见[Bypass reducers with Overwrite](/oss/javascript/langgraph/graph-api-state#bypass-reducers-with-overwrite)和[Resetting a reducer field](/oss/javascript/langgraph/graph-api-state#resetting-a-reducer-field)。
+要绕过合并减速器并替换值（包括清除它），请使用`Overwrite`。使用合并减速器，空更新不会清除该字段。参见[Bypass reducers with Overwrite](/oss/javascript/langgraph/graph-api-state#bypass-reducers-with-overwrite)和[Resetting a reducer field](/oss/javascript/langgraph/graph-api-state#resetting-a-reducer-field)。
 
 #### 重置reducer字段
 
@@ -217,7 +217,7 @@ const State = new StateSchema({
 });
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/c02a915e-6413-40e6-b151-fd6067ab6b7e/r)
+> [卡][View example trace](https://smith.langchain.com/public/13107050-3015-4b5f-94ea-c07af58d25c9/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -254,7 +254,7 @@ const State = new StateSchema({
 });
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/6fc88599-159d-47f9-a6ae-ca0c94e13d6c/r)
+> [卡][View example trace](https://smith.langchain.com/public/6a046be5-5882-4212-a93c-406650e0b512/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -297,7 +297,7 @@ const myNode: GraphNode<typeof State> = (state, config) => {
 const builder = new StateGraph(State).addNode("myNode", myNode);
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/bf5b00c9-c8ac-4c66-8a5f-acd719a96ed0/r)
+> [卡][View example trace](https://smith.langchain.com/public/34934934-1ae4-42c0-92d8-390e8c2c2c5d/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -327,11 +327,11 @@ builder.addNode(myNode);
 |节点内的普通函数 |不。它在节点的 [super-step](#super-steps) 内部运行。 |每当节点重新运行时就重新运行。 |该步骤之后没有路由分叉，并且对节点的其余部分重复该步骤是可以接受的。 |
 | [Task](/oss/javascript/langgraph/functional-api#task) |没有新的图形检查点。结果与正在运行的入口点或父检查点一起存储。 |封闭的入口点或节点从头开始重放。已完成的任务返回存储的结果。 |该步骤有副作用或成本高昂，并且不得在简历中重复。 |
 | [Subgraph](/oss/javascript/langgraph/use-subgraphs) |对于有状态模式是：在父线程的命名空间下节点检查点。使用 `checkpointer=False` 进行编译，无子图检查点。 |有状态模式在中断或故障节点的子图中恢复。 |该单元有自己的路由或状态模式，或者多个父图重用它。 |
-|图节点 |是的。检查点遵循其运行所在的 [super-step](#super-steps)。恢复从该节点开始。较早的节点不会重新运行。 |该步骤之后可能会出现路由分叉，或者您需要中断、恢复或 [time travel](/oss/javascript/langgraph/use-time-travel) 边界。 |
+|图节点|是的。检查点遵循其运行所在的 [super-step](#super-steps)。恢复从该节点开始。较早的节点不会重新运行。 |该步骤之后可能会出现路由分叉，或者您需要中断、恢复或 [time travel](/oss/javascript/langgraph/use-time-travel) 边界。 |
 
 有关重试时的副作用，请参阅[Retry boundaries and idempotency](/oss/javascript/langgraph/fault-tolerance#retry-boundaries-and-idempotency)。有关任务重试和超时，请参阅[Fault tolerance](/oss/javascript/langgraph/fault-tolerance)。### 在节点中使用任务
 
-当一个节点运行多个应独立检查点的操作时，请将每个操作包装在 [task](/oss/javascript/langgraph/functional-api#task) 中，而不是在节点之间拆分工作。使用检查指针，可以保存已完成的任务结果，因此恢复的线程可以跳过节点内已完成的工作。有关模式和示例，请参阅 [Tasks](/oss/javascript/langgraph/functional-api#task) 和 [Common pitfalls](/oss/javascript/langgraph/functional-api#common-pitfalls)。
+当一个节点运行多个应独立检查点的操作时，请将每个操作包装在 [task](/oss/javascript/langgraph/functional-api#task) 中，而不是跨节点拆分工作。使用检查指针，可以保存已完成的任务结果，因此恢复的线程可以跳过节点内已完成的工作。有关模式和示例，请参阅 [Tasks](/oss/javascript/langgraph/functional-api#task) 和 [Common pitfalls](/oss/javascript/langgraph/functional-api#common-pitfalls)。
 
 ### `START` 节点
 
@@ -370,7 +370,7 @@ LangGraph 可以通过输入缓存节点（和任务）结果。编译图时传�
 
 一个节点可以有多个出边。这些边缘上的目的地在下一个超级步骤中并行运行。> [!警告]
 >
-> 对于每个节点，使用静态边或动态路由 ([conditional edges](#conditional-edges) / [⟦T86⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/Command))，而不是同时使用两者。混合它们可以运行两条路径。
+> 对于每个节点，使用静态边缘或动态路由 ([conditional edges](#conditional-edges) / [⟦T86⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/Command))，而不是同时使用两者。混合它们可以运行两条路径。
 
 ### 正常边缘
 
@@ -438,7 +438,7 @@ graph.addConditionalEdges("nodeA", (state) => {
     (subject) => new Send("generateJoke", { subject })
   );
 });
-```> [卡][View example trace](https://smith.langchain.com/public/c3d910f7-416a-42f5-ae26-98ac565a1c78/r)
+```> [卡][View example trace](https://smith.langchain.com/public/e5a0807e-c07d-4d41-a85e-8d9d670df3d5/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -482,7 +482,7 @@ graph.addNode("myNode", (state) => {
 });
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/8b138b95-4b08-4950-9290-e31c61c4a2f7/r)
+> [卡][View example trace](https://smith.langchain.com/public/e19d59c7-2cc3-46ab-9ccf-d77b15ce22a3/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -512,7 +512,7 @@ const myNode = (state: State): Command => {
 };
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/f51d73eb-17c9-4b1d-ad0f-bb9dcc8b5def/r)
+> [卡][View example trace](https://smith.langchain.com/public/7e164e68-1e7d-4d84-b045-c36f499f29f3/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -522,7 +522,7 @@ const myNode = (state: State): Command => {
 
 > [!警告]
 >
-> `new Command({ resume: ... })` 是唯一的 `Command` 模式，意味着作为 `invoke()` / `stream()` 的输入（可选地在恢复时使用 `update`）。不要单独通过`new Command({ update: ... })`继续对话。任何 `Command` 作为输入都会从最新的检查点恢复，而不是从 `START` 开始，因此完成的线程可能看起来被卡住了。传递一个普通对象来开始新一轮：
+> `new Command({ resume: ... })` 是唯一的 `Command` 模式，意味着作为 `invoke()` / `stream()` 的输入（可选地在恢复时使用 `update`）。不要单独通过`new Command({ update: ... })`继续对话。任何 `Command` 作为输入都从最新的检查点恢复，而不是从 `START`，因此完成的线程可能看起来被卡住。传递一个普通对象来开始新一轮：
 >
 > ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > // Wrong: resumes from the latest checkpoint
@@ -538,7 +538,7 @@ const myNode = (state: State): Command => {
 await graph.invoke(new Command({ resume: "yes" }), config);
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/80fd468f-e7d5-465f-b6e5-e197d087e0b9/r)
+> [卡][View example trace](https://smith.langchain.com/public/87b900d9-e610-4670-b230-5ddcc4e1b825/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -599,7 +599,7 @@ const inputs = { input: "hi" };
 await graph.invoke(inputs, { context: { llm: "anthropic" } });
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/26431aa4-f211-4986-b12c-a4c1cb31b054/r)
+> [卡][View example trace](https://smith.langchain.com/public/7e9b617b-f475-443b-872a-2b9e45ecf531/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 

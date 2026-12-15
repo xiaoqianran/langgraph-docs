@@ -6,7 +6,7 @@
 
 在本教程中，我们将构建一个自定义代理，它可以使用 LangGraph 回答有关 SQL 数据库的问题。
 
-LangChain 提供内置的 [agent](/oss/python/langchain/agents) 实现，使用 [LangGraph](/oss/python/langgraph/overview) 原语实现。如果需要更深入的定制，可以直接在LangGraph中实现代理。本指南演示了 SQL 代理的示例实现。实用介绍请参见[building a SQL agent using higher-level LangChain abstractions](/oss/python/langchain/sql-agent)。
+LangChain 提供内置 [agent](/oss/python/langchain/agents) 实现，使用 [LangGraph](/oss/python/langgraph/overview) 原语实现。如果需要更深入的定制，可以直接在LangGraph中实现代理。本指南演示了 SQL 代理的示例实现。实用介绍请参见[building a SQL agent using higher-level LangChain abstractions](/oss/python/langchain/sql-agent)。
 
 > [!警告]
 >
@@ -32,7 +32,7 @@ pip install langchain langgraph
 
 ### LangSmith
 
-设置 [LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=oss-langgraph-sql-agent) 来检查您的连锁店或代理内部发生的情况。然后设置以下环境变量：
+设置 [LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=oss-langgraph-sql-agent) 来检查您的链或代理内部发生的情况。然后设置以下环境变量：
 
 ```shell theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 export LANGSMITH_TRACING="true"
@@ -274,7 +274,45 @@ export LANGSMITH_API_KEY="..."
 > os.environ["OPENROUTER_API_KEY"] = "sk-..."
 >
 > model = ChatOpenRouter(model="auto")
-> ```以下示例中显示的输出使用OpenAI。
+> ```> [选项卡] Vercel AI 网关
+>
+> 👉 阅读[Vercel AI Gateway chat model integration docs](/oss/python/integrations/chat/vercel-ai-gateway/)
+>
+> ```bash pip theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+> pip install -U "langchain[openai]"
+> ```
+>
+> ```bash uv theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+> uv add "langchain[openai]"
+> ```
+>
+> ```python init_chat_model theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+> import os
+> from langchain.chat_models import init_chat_model
+>
+> os.environ["AI_GATEWAY_API_KEY"] = "vck_..."
+>
+> model = init_chat_model(
+>     "openai:anthropic/claude-sonnet-4-6",
+>     base_url="https://ai-gateway.vercel.sh/v1",
+>     api_key=os.environ["AI_GATEWAY_API_KEY"],
+> )
+> ```
+>
+> ```python Model Class theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+> import os
+> from langchain_openai import ChatOpenAI
+>
+> os.environ["AI_GATEWAY_API_KEY"] = "vck_..."
+>
+> model = ChatOpenAI(
+>     model="anthropic/claude-sonnet-4-6",
+>     base_url="https://ai-gateway.vercel.sh/v1",
+>     api_key=os.environ["AI_GATEWAY_API_KEY"],
+> )
+> ```
+
+以下示例中显示的输出使用OpenAI。
 
 ## 2.配置数据库
 
@@ -284,6 +322,7 @@ export LANGSMITH_API_KEY="..."
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import pathlib
+
 import requests
 
 url = "https://storage.googleapis.com/benchmarks-artifacts/chinook/Chinook.db"
@@ -300,7 +339,7 @@ else:
         print(f"Failed to download the file. Status code: {response.status_code}")
 ```
 
-我们将使用Python内置的`sqlite3`模块与数据库交互：
+我们将使用Python内置的`sqlite3`模块与数据库进行交互：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import sqlite3
@@ -335,6 +374,7 @@ Sample output: [(1, 'AC/DC'), (2, 'Accept'), (3, 'Aerosmith'), (4, 'Alanis Moris
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import sqlite3
+
 from langchain.tools import tool
 
 # Below are minimal tools for demonstration purposes.
@@ -361,7 +401,8 @@ def sql_db_list_tables() -> str:
 def sql_db_schema(table_names: str) -> str:
     """Input to this tool is a comma-separated list of tables, output is the schema and sample rows for those tables.
     Be sure that the tables actually exist by calling sql_db_list_tables first!
-    Example Input: table1, table2, table3"""
+    Example Input: table1, table2, table3
+    """
     con = sqlite3.connect("Chinook.db")
     try:
         cursor = con.cursor()
@@ -411,7 +452,8 @@ def sql_db_query(query: str) -> str:
     """Input to this tool is a detailed and correct SQL query, output is a result from the database.
     If the query is not correct, an error message will be returned.
     If an error is returned, rewrite the query, check the query, and try again.
-    If you encounter an issue with Unknown column 'xxxx' in 'field list', use sql_db_schema to query the correct table fields."""
+    If you encounter an issue with Unknown column 'xxxx' in 'field list', use sql_db_schema to query the correct table fields.
+    """
     con = sqlite3.connect("Chinook.db")
     try:
         cursor = con.cursor()
@@ -452,7 +494,7 @@ sql_db_query: Input to this tool is a detailed and correct SQL query, output is 
 * 列出数据库表
 * 调用“获取模式”工具
 * 生成查询
-* 检查查询将这些步骤放入专用节点中可以让我们 (1) 在需要时强制调用工具，以及 (2) 自定义与每个步骤相关的提示。
+* 检查查询将这些步骤放在专用节点中，可以让我们 (1) 在需要时强制调用工具，以及 (2) 自定义与每个步骤相关的提示。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from typing import Literal
@@ -572,8 +614,7 @@ def should_continue(state: MessagesState) -> Literal[END, "check_query"]:
     last_message = messages[-1]
     if not last_message.tool_calls:
         return END
-    else:
-        return "check_query"
+    return "check_query"
 
 
 builder = StateGraph(MessagesState)
@@ -620,6 +661,10 @@ for step in agent.stream(
 ):
     step["data"]["messages"][-1].pretty_print()
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/70d7c37b-0ed1-461c-815c-27d9d6c309e6/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 ```
 ================================ Human Message =================================
@@ -697,20 +742,15 @@ Name: sql_db_query
 The genre with the longest tracks on average is "Sci Fi & Fantasy," with an average track length of approximately 2,911,783 milliseconds. Other genres with relatively long tracks include "Science Fiction," "Drama," "TV Shows," and "Comedy."
 ```
 
-> [!提示]
->
-> 上述运行请参见[LangSmith trace](https://smith.langchain.com/public/94b8c9ac-12f7-4692-8706-836a1f30f1ea/r)。
-
 ## 6. 实施人机交互审核
 
 在执行代理的 SQL 查询之前检查是否存在任何意外操作或效率低下，这可能是谨慎的做法。
 
-在这里，我们利用 LangGraph 的 [human-in-the-loop](/oss/python/langgraph/interrupts) 功能在执行 SQL 查询之前暂停运行并等待人工审核。使用LangGraph的[persistence layer](/oss/python/langgraph/persistence)，我们可以无限期地暂停运行（或者至少只要持久层还活着）。
+在这里，我们利用 LangGraph 的 [human-in-the-loop](/oss/python/langgraph/interrupts) 功能在执行 SQL 查询之前暂停运行并等待人工审核。使用LangGraph的[persistence layer](/oss/python/langgraph/persistence)，我们可以无限期地暂停运行（或者至少只要持久层还活着）。让我们将 `sql_db_query` 工具包装在接收人工输入的节点中。我们可以使用 [interrupt](/oss/python/langgraph/interrupts) 函数来实现这一点。下面，我们允许输入以批准工具调用、编辑其参数或提供用户反馈。
 
-让我们将 `sql_db_query` 工具包装在接收人工输入的节点中。我们可以使用 [interrupt](/oss/python/langgraph/interrupts) 函数来实现这一点。下面，我们允许输入以批准工具调用、编辑其参数或提供用户反馈。```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langchain.tools import tool
 from langgraph.types import interrupt
-from langchain_core.runnables import RunnableConfig
 
 
 @tool(
@@ -755,13 +795,13 @@ run_query_node = ToolNode([run_query_tool_with_interrupt], name="run_query")  # 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.checkpoint.memory import InMemorySaver
 
+
 def should_continue(state: MessagesState) -> Literal[END, "run_query"]:
     messages = state["messages"]
     last_message = messages[-1]
     if not last_message.tool_calls:
         return END
-    else:
-        return "run_query"
+    return "run_query"
 
 builder = StateGraph(MessagesState)
 builder.add_node(list_tables)
@@ -784,6 +824,10 @@ checkpointer = InMemorySaver()  # [!code highlight]
 agent = builder.compile(checkpointer=checkpointer)  # [!code highlight]
 ```
 
+> [卡][View example trace](https://smith.langchain.com/public/3e364eeb-fc7f-4ffb-baa2-1f102665ccff/r)
+>
+> 为此示例打开公共 LangSmith 运行。
+
 我们可以像以前一样调用该图。这次，执行被中断：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
@@ -803,6 +847,10 @@ for step in agent.stream(
     else:
         step["data"]["messages"][-1].pretty_print()
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/07b9d8ac-4c17-49c6-8780-d25122dc354b/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 ```
 ...
@@ -837,6 +885,10 @@ for step in agent.stream(
     else:
         step["data"]["messages"][-1].pretty_print()
 ```
+
+> [卡][View example trace](https://smith.langchain.com/public/ef63de1f-7a1c-4dd7-b272-891f28cab271/r)
+>
+> 为此示例打开公共 LangSmith 运行。
 
 ```
 ================================== Ai Message ==================================

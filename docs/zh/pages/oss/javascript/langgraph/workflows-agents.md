@@ -161,8 +161,8 @@ const chain = new StateGraph(State)
   .addNode("polishJoke", polishJoke)
   .addEdge("__start__", "generateJoke")
   .addConditionalEdges("generateJoke", checkPunchline, {
-    Pass: "improveJoke",
-    Fail: "__end__"
+    Fail: "improveJoke",
+    Pass: "__end__"
   })
   .addEdge("improveJoke", "polishJoke")
   .addEdge("polishJoke", "__end__")
@@ -181,7 +181,8 @@ if (state.improvedJoke !== undefined) {
   console.log("Final joke:");
   console.log(state.finalJoke);
 } else {
-  console.log("Joke failed quality gate - no punchline detected!");
+  console.log("Final joke:");
+  console.log(state.joke);
 }
 ```
 
@@ -750,7 +751,7 @@ const toolNode = new ToolNode([search, calculator]);
 
 > [!注意]
 >
-> 工具只能访问传递给`ToolNode`的状态值。当
+> 工具只能访问传递给`ToolNode` 的状态值。当
 > `ToolNode`直接添加为`StateGraph`节点，输入为当前
 > 图形状态。如果您从另一个节点手动调用 `ToolNode`，请传递
 > 当工具需要自定义状态字段时的完整状态。例如`tool_node.invoke(state)`
@@ -828,7 +829,7 @@ const result = await graph.invoke(
 );
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/bd64ee5b-f1ed-4ea2-b3a2-eae9f9e691f5/r)
+> [卡][View example trace](https://smith.langchain.com/public/53503675-9f81-4d34-a9ac-4f8ef4d869b7/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 

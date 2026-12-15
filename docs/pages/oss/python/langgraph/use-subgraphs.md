@@ -427,7 +427,7 @@ agent = create_agent(
 > response = agent.invoke(Command(resume=True), config=config, version="v2")
 > ```
 >
-> > [card] [View example trace](https://smith.langchain.com/public/3f857c63-a1d8-49c2-b99f-16620369bf75/r)
+> > [card] [View example trace](https://smith.langchain.com/public/d465600d-8cac-4db1-9287-8b5a53a4ee25/r)
 > >
 > > Open a public LangSmith run for this example.
 
@@ -555,7 +555,7 @@ agent = create_agent(
 > response = agent.invoke(Command(resume=True), config=config, version="v2")
 > ```
 >
-> > [card] [View example trace](https://smith.langchain.com/public/3f857c63-a1d8-49c2-b99f-16620369bf75/r)
+> > [card] [View example trace](https://smith.langchain.com/public/d465600d-8cac-4db1-9287-8b5a53a4ee25/r)
 > >
 > > Open a public LangSmith run for this example.
 

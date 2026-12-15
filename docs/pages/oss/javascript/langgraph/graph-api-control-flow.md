@@ -42,7 +42,7 @@ const builder = new StateGraph(State)
   .addEdge("step2", "step3");
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/e4e94aa6-0620-4dd7-88c9-9aa5bfc21628/r)
+> [card] [View example trace](https://smith.langchain.com/public/acb200f9-01dc-4aaf-8945-069dfb0c4f60/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -269,7 +269,7 @@ Adding "D" to ['A', 'B', 'C']
 > const result = await graph.invoke({ value1: "c" }, { maxConcurrency: 10 });
 > ```
 >
-> > [card] [View example trace](https://smith.langchain.com/public/c819fcf9-f76a-428c-8726-b8d2443c8890/r)
+> > [card] [View example trace](https://smith.langchain.com/public/a62637b5-22a7-483e-9aeb-a938094d9076/r)
 > >
 > > Open a public LangSmith run for this example.
 
@@ -376,7 +376,7 @@ When every branch always runs, you can wait with a list-form edge instead of `{ 
 .addEdge(["b_2", "c"], "d") // d runs once, after both b_2 and c complete
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/93005b03-addd-455f-b9eb-cfba275734a6/r)
+> [card] [View example trace](https://smith.langchain.com/public/456bd703-7cfa-408f-8937-316f6d11dd5c/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -526,7 +526,7 @@ const graph = new StateGraph(State)
   .compile();
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/53378766-a6ab-4c26-93bf-13e824a3114e/r)
+> [card] [View example trace](https://smith.langchain.com/public/e8ef1547-c080-467a-8c1f-7434fa9ecb35/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -544,7 +544,7 @@ try {
 }
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/7a3c2b82-63a9-408c-9b2b-4ff5778166cd/r)
+> [card] [View example trace](https://smith.langchain.com/public/68d99c39-8018-4b3d-be10-9ec56b3cb30c/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -779,7 +779,7 @@ const myNode = (
 };
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/148a4c89-5ce9-4946-9ca2-0973665d9fbf/r)
+> [card] [View example trace](https://smith.langchain.com/public/9b1ff1ba-ff16-4173-b8fe-a3ef836d514e/r)
 >
 > Open a public LangSmith run for this example.
 

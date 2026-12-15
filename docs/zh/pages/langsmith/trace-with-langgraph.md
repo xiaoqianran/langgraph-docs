@@ -122,13 +122,15 @@ export LANGSMITH_WORKSPACE_ID=<your-workspace-id>
 
 设置环境后，您可以像平常一样调用 LangChain runnables。 LangSmith 将推断正确的跟踪配置：
 
-```python Python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from typing import Literal
+
 from langchain.messages import HumanMessage
-from langchain_openai import ChatOpenAI
 from langchain.tools import tool
+from langchain_openai import ChatOpenAI
+from langgraph.graph import MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode
-from langgraph.graph import StateGraph, MessagesState
+
 
 @tool
 def search(query: str):
@@ -137,23 +139,27 @@ def search(query: str):
         return "It's 60 degrees and foggy."
     return "It's 90 degrees and sunny."
 
+
 tools = [search]
 tool_node = ToolNode(tools)
 
 model = ChatOpenAI(model="gpt-6-luna").bind_tools(tools)
 
+
 def should_continue(state: MessagesState) -> Literal["tools", "__end__"]:
-    messages = state['messages']
+    messages = state["messages"]
     last_message = messages[-1]
     if last_message.tool_calls:
         return "tools"
     return "__end__"
 
+
 def call_model(state: MessagesState):
-    messages = state['messages']
+    messages = state["messages"]
     # Invoking `model` will automatically infer the correct tracing context
     response = model.invoke(messages)
     return {"messages": [response]}
+
 
 workflow = StateGraph(MessagesState)
 workflow.add_node("agent", call_model)
@@ -163,19 +169,19 @@ workflow.add_conditional_edges(
     "agent",
     should_continue,
 )
-workflow.add_edge("tools", 'agent')
+workflow.add_edge("tools", "agent")
 
 app = workflow.compile()
 
 final_state = app.invoke(
     {"messages": [HumanMessage(content="what is the weather in sf")]},
-    config={"configurable": {"thread_id": 42}}
+    config={"configurable": {"thread_id": 42}},
 )
 
-final_state["messages"][-1].content
+print(final_state["messages"][-1].content)
 ```
 
-```typescript TypeScript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { HumanMessage, AIMessage } from "@langchain/core/messages";
 import { tool } from "@langchain/core/tools";
 import { z } from "zod";
@@ -211,7 +217,9 @@ const tools = [searchTool];
 const toolNode = new ToolNode<AgentState>(tools);
 
 const model = new ChatOpenAI({
+  // GPT-6 models need the Responses API for tool calling in @langchain/openai.
   model: "gpt-6-luna",
+  useResponsesApi: true,
 }).bindTools(tools);
 
 function shouldContinue(state: AgentState) {
@@ -249,13 +257,15 @@ finalState.messages[finalState.messages.length - 1].content;
 
 ### 查看跟踪
 
+在[LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=langsmith-trace-with-langgraph)中，选择您的代理，转到**跟踪**，然后选择环境。单击表中的运行以打开侧面板。有关更多信息，请参阅[View traces](/langsmith/view-traces)。
+
 **详情查看**
 
-单击跟踪，然后切换到右上角的 **详细信息** 视图。您在 LangSmith 中的踪迹应该是 [look like this](https://smith.langchain.com/public/79061a0f-c602-4012-b022-03fd46bce89e/r)。
+在侧面板顶部，切换到 **详细信息**（或按 `D`）以检查运行树、输入、输出、计时和元数据。
 
 **轨迹视图**
 
-LangSmith UI 中的 **Trajectory** 视图显示用户和代理之间的简化对话历史记录。该视图从顶级跟踪中提取消息（包括用户的初始请求、工具调用和代理的最终响应），并以类似聊天的格式表示它们。
+切换到 **Trajectory**（或按 `T`）以按顺序查看用户消息、模型响应和工具调用的对话。
 
 ## 没有 LangChain如果您在 LangGraph 中使用其他 SDK 或自定义函数，则需要 [wrap or decorate them appropriately](/langsmith/annotate-code#use-%40traceable-%2F-traceable) （使用 Python 中的 `@traceable` 装饰器或 JS 中的 `traceable` 函数，或者类似 SDK 的 `wrap_openai` ）。如果这样做，LangSmith将自动从这些包装的方法中嵌套跟踪。
 
@@ -357,19 +367,25 @@ export OPENAI_API_KEY=<your-openai-api-key>
 
 ### 3. 记录跟踪
 
-设置好环境后，您想要跟踪[wrap or decorate the custom functions/SDKs](/langsmith/annotate-code#use-%40traceable-%2F-traceable)。然后LangSmith将推断出正确的跟踪配置：
+TypeScript 示例需要 `langsmith>=0.1.39` 和 `@langchain/langgraph>=0.0.31`。
 
-```python Python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
+设置好环境后，您想要跟踪[wrap or decorate the custom functions/SDKs](/langsmith/annotate-code#use-%40traceable-%2F-traceable)。然后LangSmith将推断正确的跟踪配置：
+
+```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import json
-import openai
 import operator
-from langsmith import traceable
-from langsmith.wrappers import wrap_openai
 from typing import Annotated, Literal, TypedDict
+
+import openai
 from langgraph.graph import StateGraph
+from langsmith.wrappers import wrap_openai
+
+from langsmith import traceable
+
 
 class State(TypedDict):
     messages: Annotated[list, operator.add]
+
 
 tool_schema = {
     "type": "function",
@@ -384,6 +400,7 @@ tool_schema = {
     },
 }
 
+
 # Decorating the tool function will automatically trace it with the correct context
 @traceable(run_type="tool", name="Search Tool")
 def search(query: str):
@@ -392,7 +409,9 @@ def search(query: str):
         return "It's 60 degrees and foggy."
     return "It's 90 degrees and sunny."
 
+
 tools = [search]
+
 
 def call_tools(state):
     function_name_to_function = {"search": search}
@@ -410,7 +429,9 @@ def call_tools(state):
     }
     return {"messages": [tool_message]}
 
+
 wrapped_client = wrap_openai(openai.Client())
+
 
 def should_continue(state: State) -> Literal["tools", "__end__"]:
     messages = state["messages"]
@@ -419,20 +440,28 @@ def should_continue(state: State) -> Literal["tools", "__end__"]:
         return "tools"
     return "__end__"
 
+
 def call_model(state: State):
     messages = state["messages"]
     # Calling the wrapped client will automatically infer the correct tracing context
     response = wrapped_client.chat.completions.create(
-        messages=messages, model="gpt-6-luna", tools=[tool_schema]
+        # GPT-6 models reject function tools on chat completions unless reasoning is disabled.
+        messages=messages,
+        model="gpt-6-luna",
+        tools=[tool_schema],
+        reasoning_effort="none",
     )
     raw_tool_calls = response.choices[0].message.tool_calls
-    tool_calls = [tool_call.to_dict() for tool_call in raw_tool_calls] if raw_tool_calls else []
+    tool_calls = (
+        [tool_call.to_dict() for tool_call in raw_tool_calls] if raw_tool_calls else []
+    )
     response_message = {
         "role": "assistant",
         "content": response.choices[0].message.content,
         "tool_calls": tool_calls,
     }
     return {"messages": [response_message]}
+
 
 workflow = StateGraph(State)
 workflow.add_node("agent", call_model)
@@ -442,7 +471,7 @@ workflow.add_conditional_edges(
     "agent",
     should_continue,
 )
-workflow.add_edge("tools", 'agent')
+workflow.add_edge("tools", "agent")
 
 app = workflow.compile()
 
@@ -453,9 +482,7 @@ final_state = app.invoke(
 final_state["messages"][-1]["content"]
 ```
 
-```typescript TypeScript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-**Note:** The below example requires `langsmith>=0.1.39` and `@langchain/langgraph>=0.0.31`
-
+```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import OpenAI from "openai";
 import { StateGraph } from "@langchain/langgraph";
 import { wrapOpenAI } from "langsmith/wrappers/openai";
@@ -522,6 +549,8 @@ const callModel = async ({ messages }: GraphState) => {
     messages,
     model: "gpt-6-luna",
     tools: [toolSchema],
+    // GPT-6 models reject function tools on chat completions unless reasoning is disabled.
+    reasoning_effort: "none",
   });
   const responseMessage = {
     role: "assistant",
@@ -569,13 +598,15 @@ await graph.invoke({
 
 ### 查看跟踪
 
+在[LangSmith](https://smith.langchain.com?utm_source=docs\&utm_medium=cta\&utm_campaign=langsmith-signup\&utm_content=langsmith-trace-with-langgraph)中，选择您的代理，转到**跟踪**，然后选择环境。单击表中的运行以打开侧面板。欲了解更多信息，请参阅[View traces](/langsmith/view-traces)。
+
 **详情查看**
 
-单击跟踪，然后切换到右上角的 **详细信息** 视图。您在 LangSmith 中的踪迹应该是 [look like this](https://smith.langchain.com/public/c3d128fa-c618-4b0e-b9d0-ccbb619440d8/r)。
+在侧面板顶部，切换到 **详细信息**（或按 `D`）以检查运行树、输入、输出、计时和元数据。
 
 **轨迹视图**
 
-LangSmith UI 中的 **Trajectory** 视图显示用户和代理之间的简化对话历史记录。该视图从顶级跟踪中提取消息（包括用户的初始请求、工具调用和代理的最终响应），并以类似聊天的格式表示它们。
+切换到 **Trajectory**（或按 `T`）以按顺序查看用户消息、模型响应和工具调用的对话。
 
 ***
 

@@ -512,7 +512,7 @@ graph.invoke({"user_input": "My"})
 # {'graph_output': 'My name is Lance'}
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/062f4bae-f835-464d-9326-4e8ea662d62b/r)
+> [card] [View example trace](https://smith.langchain.com/public/41f85ed0-ee89-4948-9681-6f6dbc843829/r)
 >
 > Open a public LangSmith run for this example.
 
@@ -527,7 +527,7 @@ for chunk in graph.stream({"user_input": "My"}, stream_mode="values", version="v
 # {'foo': 'My name', 'user_input': 'My', 'graph_output': 'My name is Lance', 'bar': 'My name is'}
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/bc695f27-6b08-4227-9449-9b3c21e2ff9a/r)
+> [card] [View example trace](https://smith.langchain.com/public/2dc9199f-8d0b-464e-9b16-8b9553d1ffd3/r)
 >
 > Open a public LangSmith run for this example.
 

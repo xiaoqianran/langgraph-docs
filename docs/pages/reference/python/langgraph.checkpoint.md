@@ -20,6 +20,7 @@
 - [`CipherProtocol`](https://reference.langchain.com/python/langgraph.checkpoint/serde/base/CipherProtocol)
 - [`InMemorySaver`](https://reference.langchain.com/python/langgraph.checkpoint/memory/InMemorySaver)
 - [`PersistentDict`](https://reference.langchain.com/python/langgraph.checkpoint/memory/PersistentDict)
+- [`TranscriptConflictError`](https://reference.langchain.com/python/langgraph.checkpoint/base/TranscriptConflictError)
 - [`CheckpointMetadata`](https://reference.langchain.com/python/langgraph.checkpoint/base/CheckpointMetadata)
 - [`Checkpoint`](https://reference.langchain.com/python/langgraph.checkpoint/base/Checkpoint)
 - [`CheckpointTuple`](https://reference.langchain.com/python/langgraph.checkpoint/base/CheckpointTuple)

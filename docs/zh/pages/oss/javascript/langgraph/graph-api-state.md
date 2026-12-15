@@ -4,7 +4,7 @@
 
 # 定义和更新状态
 
-在 LangGraph Graph API 中定义图状态模式、reducers、消息和私有状态。
+在 LangGraph Graph API 中定义图状态模式、reducer、消息和私有状态。
 
 [State](/oss/javascript/langgraph/graph-api#state)是节点读写的共享模式。 [Reducers](/oss/javascript/langgraph/graph-api#reducers) 控制每次更新如何合并到当前值。此页面涵盖：
 
@@ -231,7 +231,7 @@ const State = new StateSchema({
 // state.errors is still ["bad sql"]; the empty array is merged in, not cleared
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/4bb59c07-1d05-4467-b5bb-d8fa0c1e9a53/r)
+> [卡][View example trace](https://smith.langchain.com/public/d72f5b6d-2118-45f3-9fd2-4446da2e0525/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -251,7 +251,7 @@ const State = new StateSchema({
 // node can now clear the field with { errors: [] }
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/918cd6b4-8e97-4abb-b36b-ac42e7a91b6a/r)
+> [卡][View example trace](https://smith.langchain.com/public/84ab3134-65e5-4636-8472-7a40dda4804e/r)
 >
 > 为此示例打开公共 LangSmith 运行。或者，使用 `Overwrite` 包装更新以绕过单个更新的减速器，同时为每个其他更新保留字段的正常合并行为：
 
@@ -325,7 +325,7 @@ const result = await graph.invoke({ messages: ["initial"] });
 console.log(result.messages);
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/8a37614a-74da-4b07-908e-5027997a002d/r)
+> [卡][View example trace](https://smith.langchain.com/public/4fc303f1-e692-4d43-b54b-a2d2387e1cd6/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -341,7 +341,7 @@ const replaceMessages = () => {
 };
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/bae3e167-ba20-497d-a01c-7a9a634a11ad/r)
+> [卡][View example trace](https://smith.langchain.com/public/dc139d1e-460d-4388-b14d-90f771106fae/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -396,7 +396,7 @@ const graph = new StateGraph({
 console.log(await graph.invoke({ question: "hi" }));
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/f748f4b6-828d-4442-8faf-cdd41c61b4fc/r)
+> [卡][View example trace](https://smith.langchain.com/public/aef52ed4-ef1c-496d-be23-4c7be0c9125a/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -470,7 +470,7 @@ const response = await graph.invoke({ a: "set at start" });
 console.log(`\nOutput of graph invocation: ${JSON.stringify(response)}`);
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/daf6550e-3f82-4165-b278-ecf1c00a5b96/r)
+> [卡][View example trace](https://smith.langchain.com/public/55d5fca7-3c3b-4e15-8e90-33448019420d/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -548,7 +548,7 @@ await graph.invoke({ userInput: "My" });
 // { graphOutput: 'My name is Lance' }
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/bd4bad8d-eb13-4e80-953a-9378d4f543de/r)
+> [卡][View example trace](https://smith.langchain.com/public/78457d8f-aa81-4044-871c-428090f320d1/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -612,7 +612,7 @@ for await (const snapshot of await graph.stream(
 // { foo: 'My name', userInput: 'My', graphOutput: 'My name is Lance', bar: 'My name is' }
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/69810763-36e8-4a96-b5ce-47601b80e14d/r)
+> [卡][View example trace](https://smith.langchain.com/public/e3e9526c-5886-427a-93d3-71c0766f5452/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -628,7 +628,7 @@ for await (const snapshot of await graph.stream(
 // { graphOutput: 'My name is Lance' }
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/153a017f-755f-4c66-b5c8-eced859d27e3/r)
+> [卡][View example trace](https://smith.langchain.com/public/fa4550d5-b6b4-433c-9d26-98d94ad5294c/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -645,7 +645,7 @@ for await (const snapshot of await graph.stream(
 | `LastValue` |存储最新值 |被覆盖的简单字段 |
 | `BinaryOperatorAggregate` |使用减速函数组合值 |累积值（计数器、列表）|
 | `Topic` |将所有值收集到一个序列中 |事件流、审核日志 |
-| `EphemeralValue` |在超级步之间重置的值 |临时计算状态 |
+| `EphemeralValue` |在超级步之间重置的值 |临时计算状态|
 
 **使用对象简写：**
 
@@ -675,7 +675,7 @@ const workflow = new StateGraph<WorkflowState>({
 });
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/9a2b7576-77e9-490b-8de4-469dc8fb4822/r)
+> [卡][View example trace](https://smith.langchain.com/public/79566f44-77bd-4529-b62d-dfc7ac3f694c/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -734,7 +734,7 @@ const State = Annotation.Root({
 const graph = new StateGraph(State);
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/49973501-4cc2-484e-a7e5-3fa46583e703/r)
+> [卡][View example trace](https://smith.langchain.com/public/5f05afdb-198e-4641-8700-705f006c8bd6/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -765,7 +765,7 @@ const State = z.object({
 const graph = new StateGraph(State);
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/2c84ab1a-1b66-4f13-8613-90845dbbb6ed/r)
+> [卡][View example trace](https://smith.langchain.com/public/84a9ba0e-7baf-4792-9fb1-dc9f1afa116d/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 
@@ -800,7 +800,7 @@ const State = z.object({
 const graph = new StateGraph(State);
 ```
 
-> [卡][View example trace](https://smith.langchain.com/public/2a563f03-31ae-40ac-9c2d-e3c3e6bb7c69/r)
+> [卡][View example trace](https://smith.langchain.com/public/539879f8-9732-447b-8c63-20ff166af483/r)
 >
 > 为此示例打开公共 LangSmith 运行。
 

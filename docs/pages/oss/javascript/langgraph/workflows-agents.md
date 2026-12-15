@@ -161,8 +161,8 @@ const chain = new StateGraph(State)
   .addNode("polishJoke", polishJoke)
   .addEdge("__start__", "generateJoke")
   .addConditionalEdges("generateJoke", checkPunchline, {
-    Pass: "improveJoke",
-    Fail: "__end__"
+    Fail: "improveJoke",
+    Pass: "__end__"
   })
   .addEdge("improveJoke", "polishJoke")
   .addEdge("polishJoke", "__end__")
@@ -181,7 +181,8 @@ if (state.improvedJoke !== undefined) {
   console.log("Final joke:");
   console.log(state.finalJoke);
 } else {
-  console.log("Joke failed quality gate - no punchline detected!");
+  console.log("Final joke:");
+  console.log(state.joke);
 }
 ```
 
@@ -836,7 +837,7 @@ const result = await graph.invoke(
 );
 ```
 
-> [card] [View example trace](https://smith.langchain.com/public/bd64ee5b-f1ed-4ea2-b3a2-eae9f9e691f5/r)
+> [card] [View example trace](https://smith.langchain.com/public/53503675-9f81-4d34-a9ac-4f8ef4d869b7/r)
 >
 > Open a public LangSmith run for this example.
 
