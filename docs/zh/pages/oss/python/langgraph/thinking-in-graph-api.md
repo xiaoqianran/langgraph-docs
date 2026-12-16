@@ -38,7 +38,7 @@ Example scenarios to handle:
 
 首先确定流程中的不同步骤。每个步骤都成为一个**节点**（执行一项特定操作的函数）。然后勾画出这些步骤是如何连接的。在编写代码之前执行此操作。
 
-![Graph API control flow: START through classify and draft, then human review or send, to END](https://mintcdn.com/langchain-5e9cc07a/fVUPpLd2squx_ubj/images/langgraph-graph-thinking-flow.svg?fit=max\&auto=format\&n=fVUPpLd2squx_ubj\&q=85\&s=76cebca75b2c16990b7f0dc883b4a050)实线箭头是固定边：您在构建图形时声明它们，因为下一个节点在运行之前是已知的。虚线箭头是运行时在具有 [⟦T6⟧](https://reference.langchain.com/python/langgraph/types/Command) 的节点内选择的路由。
+![Graph API control flow: START through classify and draft, then human review or send, to END](https://mintcdn.com/langchain-5e9cc07a/Qoc0xOqHDxzJ1Y7I/images/langgraph-graph-thinking-flow.svg?fit=max\&auto=format\&n=Qoc0xOqHDxzJ1Y7I\&q=85\&s=29a754636767259958e3e791bd472b3e)实线箭头是固定边：您在构建图形时声明它们，因为下一个节点在运行之前是已知的。虚线箭头是运行时在具有 [⟦T6⟧](https://reference.langchain.com/python/langgraph/types/Command) 的节点内选择的路由。
 
 现在组件已经确定，接下来澄清每个节点需要做什么：
 
@@ -47,7 +47,7 @@ Example scenarios to handle:
 * `Doc Search`：查询您的知识库以获取相关信息
 * `Bug Track`：在跟踪系统中创建或更新问题
 * `Draft Reply`：生成适当的响应，然后路由至人工审核或发送
-* `Human Review`：升级至人工代理以供批准或处理
+* `Human Review`：升级至人工代理以获得批准或处理
 * `Send Reply`：发送邮件回复
 
 > [!提示]
@@ -142,7 +142,7 @@ Example scenarios to handle:
 * 原始电子邮件和发件人信息（以后无法重建）
 * 分类结果（后面节点需要）
 * 搜索结果或工单上下文（重新获取成本高昂）
-* 回复草案（需要通过审核坚持）
+* 回复草稿（需继续审核）
 * 执行元数据（用于调试和恢复）
 
 ### 保持状态原始，按需格式化提示
@@ -190,12 +190,12 @@ class EmailAgentState(TypedDict):
 |瞬时错误（网络问题、速率限制）|系统（自动）|节点上的重试策略 |通常重试即可解决的临时故障 |
 | LLM 可恢复错误（工具故障、解析问题）|法学硕士 |将错误存储在状态中并返回 |该模型可以根据更多背景进行调整 |
 |用户可修复的错误（信息缺失、说明不明确）|人类 |按 `interrupt()` 暂停 |需要用户输入才能继续 |
-|重试后可恢复的故障 |开发商| `error_handler` (Python) / `errorHandler` (TypeScript) |重试耗尽后运行补偿分支 |
-|意外错误 |开发商|运行失败 |需要代码修复的错误 |
+|重试后可恢复的故障 |开发商 | `error_handler` (Python) / `errorHandler` (TypeScript) |重试耗尽后运行补偿分支 |
+|意外错误 |开发商 |运行失败 |需要代码修复的错误 |
 
 有关重试策略、超时、补偿处理程序、LLM 可恢复循环、何时让错误冒泡以及图范围默认值，请参阅[Fault tolerance](/oss/python/langgraph/fault-tolerance#recovery-strategies)。
 
-对于本示例，当您添加可能发生暂时性故障的节点时，请附加重试策略：
+对于此示例，当您添加可能发生暂时性故障的节点时，请附加重试策略：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.types import RetryPolicy
@@ -343,7 +343,7 @@ def send_reply(state: EmailAgentState) -> dict:
 
 ## 步骤 5：将其连接在一起
 
-将节点连接成图表。因为路由位于 `Command` 节点内部，所以您只需要一些固定边。使用[checkpointer](/oss/python/langgraph/persistence)进行编译，这是`interrupt()`暂停和恢复所必需的。
+将节点连接成图表。因为路由位于 `Command` 节点内部，所以您只需要一些固定边。使用 [checkpointer](/oss/python/langgraph/persistence) 进行编译，这是 `interrupt()` 暂停和恢复所必需的。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.checkpoint.memory import InMemorySaver
@@ -485,7 +485,7 @@ LangGraph **节点**边界处的检查点。当运行在中断或失败后恢复
 
 > [卡][Fault tolerance](/oss/python/langgraph/fault-tolerance)
 >
-> 重试、超时、错误处理程序和图表默认值
+> 重试、超时、错误处理程序和图形默认值
 
 > [卡][Subgraphs](/oss/python/langgraph/use-subgraphs)
 >

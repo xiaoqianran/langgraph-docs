@@ -38,7 +38,7 @@ Example scenarios to handle:
 
 首先确定流程中的不同步骤。每个步骤都成为一个**节点**（执行一项特定操作的函数）。然后勾画出这些步骤是如何连接的。在编写代码之前执行此操作。
 
-![Graph API control flow: START through classify and draft, then human review or send, to END](https://mintcdn.com/langchain-5e9cc07a/fVUPpLd2squx_ubj/images/langgraph-graph-thinking-flow.svg?fit=max\&auto=format\&n=fVUPpLd2squx_ubj\&q=85\&s=76cebca75b2c16990b7f0dc883b4a050)实线箭头是固定边：您在构建图形时声明它们，因为下一个节点在运行之前是已知的。虚线箭头是运行时在具有 [⟦T6⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/Command) 的节点内选择的路由。
+![Graph API control flow: START through classify and draft, then human review or send, to END](https://mintcdn.com/langchain-5e9cc07a/Qoc0xOqHDxzJ1Y7I/images/langgraph-graph-thinking-flow.svg?fit=max\&auto=format\&n=Qoc0xOqHDxzJ1Y7I\&q=85\&s=29a754636767259958e3e791bd472b3e)实线箭头是固定边：您在构建图形时声明它们，因为下一个节点在运行之前是已知的。虚线箭头是运行时在具有 [⟦T6⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/Command) 的节点内选择的路由。
 
 现在组件已经确定，接下来澄清每个节点需要做什么：
 

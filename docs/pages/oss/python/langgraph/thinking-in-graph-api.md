@@ -36,7 +36,7 @@ To implement an agent with the Graph API, this guide shows you five steps. Steps
 
 Start by identifying the distinct steps in your process. Each step becomes a **node** (a function that does one specific thing). Then sketch how these steps connect. Do this before writing code.
 
-![Graph API control flow: START through classify and draft, then human review or send, to END](https://mintcdn.com/langchain-5e9cc07a/fVUPpLd2squx_ubj/images/langgraph-graph-thinking-flow.svg?fit=max\&auto=format\&n=fVUPpLd2squx_ubj\&q=85\&s=76cebca75b2c16990b7f0dc883b4a050)
+![Graph API control flow: START through classify and draft, then human review or send, to END](https://mintcdn.com/langchain-5e9cc07a/Qoc0xOqHDxzJ1Y7I/images/langgraph-graph-thinking-flow.svg?fit=max\&auto=format\&n=Qoc0xOqHDxzJ1Y7I\&q=85\&s=29a754636767259958e3e791bd472b3e)
 
 Solid arrows are fixed edges: you declare them when you build the graph because the next node is known before a run. Dashed arrows are routes chosen at runtime inside a node with [`Command`](https://reference.langchain.com/python/langgraph/types/Command).
 

@@ -509,8 +509,8 @@
       "translatedAt": "2026-11-03T17:14:55.297Z"
     },
     "oss/javascript/langgraph/thinking-in-graph-api.md": {
-      "hash": "9368dbbef7b7e5b9a3462e4789130eea4cbca6f5",
-      "translatedAt": "2026-12-15T06:57:37.630Z"
+      "hash": "1a4c84f6168b33096e24b51fb7e36c6482880b87",
+      "translatedAt": "2026-12-16T04:29:56.633Z"
     },
     "oss/python/langgraph/functional-api-human-in-the-loop.md": {
       "hash": "51cd9a3d27e4e43c843cd1c88dff3a8a94101882",
@@ -557,14 +557,14 @@
       "translatedAt": "2026-11-03T17:15:25.458Z"
     },
     "oss/python/langgraph/thinking-in-graph-api.md": {
-      "hash": "f5709e5c90a3f63dd5fe7a6e39a60b1735a4791a",
-      "translatedAt": "2026-11-07T15:51:37.995Z"
+      "hash": "4fbcc52699c9fe0615b695d3bf8138291d408288",
+      "translatedAt": "2026-12-16T04:30:01.482Z"
     }
   },
-  "updatedAt": "2026-12-15T06:58:13.343Z",
+  "updatedAt": "2026-12-16T04:30:01.482Z",
   "stats": {
-    "translated": 31,
-    "skipped": 81,
+    "translated": 2,
+    "skipped": 110,
     "failed": 0,
     "total": 112
   }
