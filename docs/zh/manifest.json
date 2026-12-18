@@ -369,24 +369,24 @@
       "translatedAt": "2026-08-09T08:56:15.424Z"
     },
     "reference/python/langgraph-cli.md": {
-      "hash": "adb8784ee75fc9fa4d97be9ecff741241c8b2269",
-      "translatedAt": "2026-12-02T07:11:20.812Z"
+      "hash": "d915c40d4088381f72ab643d8e62ff4711da1de2",
+      "translatedAt": "2026-12-18T15:54:30.436Z"
     },
     "reference/python/langgraph-swarm.md": {
-      "hash": "04d89c84b30eb192555b454c70b42dd214eda4fe",
-      "translatedAt": "2026-12-12T02:45:57.258Z"
+      "hash": "1c59b6b4a4c9e94b1836a5c141cdfebce6d17fd6",
+      "translatedAt": "2026-12-18T15:54:30.013Z"
     },
     "reference/python/langgraph-supervisor.md": {
-      "hash": "64f300b1175534842f768abb2aab28b81fcd619e",
-      "translatedAt": "2026-12-12T02:45:56.163Z"
+      "hash": "de892c09f5b72e64fa05fffcada2b155c44ce7d9",
+      "translatedAt": "2026-12-18T15:54:29.339Z"
     },
     "reference/python/langgraph.checkpoint.md": {
-      "hash": "8461fc629acb2e19aa0ff834ae2a2145421c06f7",
-      "translatedAt": "2026-12-15T06:58:07.552Z"
+      "hash": "4e8d759e94f87dc378c2ce4c67bdce22c308679d",
+      "translatedAt": "2026-12-18T15:54:30.442Z"
     },
     "reference/python/langgraph-sdk.md": {
-      "hash": "b714f305fe9fac1cc300cf57692d11c4ae679ae9",
-      "translatedAt": "2026-12-12T02:45:55.998Z"
+      "hash": "b660f35dea7ce17194557a9d7ef397f33614c797",
+      "translatedAt": "2026-12-18T15:54:30.447Z"
     },
     "reference/python/langgraph.checkpoint.sqlite.md": {
       "hash": "34a2e26514b4608251b66e31740992bf501ef1e5",
@@ -401,16 +401,16 @@
       "translatedAt": "2026-11-19T18:32:38.276Z"
     },
     "reference/python/langgraph.prebuilt.md": {
-      "hash": "dba54afbe95ddbf2e2178666f5556037179bac57",
-      "translatedAt": "2026-11-19T18:32:36.788Z"
+      "hash": "7d0caf687c8901ca0c8627506ba33e9cceee7bd4",
+      "translatedAt": "2026-12-18T15:54:31.011Z"
     },
     "reference/python/langgraph.store.postgres.md": {
       "hash": "680702483e3d84c3c1942f89f11a19c6d7715486",
       "translatedAt": "2026-11-21T16:54:55.988Z"
     },
     "reference/python/langgraph.md": {
-      "hash": "5fa09287ecd78d2a8de3c2bc4bfe7aca81ec0f13",
-      "translatedAt": "2026-12-13T01:25:42.575Z"
+      "hash": "2884ad0f6e8ebdc698f227d92d623dfbc454999b",
+      "translatedAt": "2026-12-18T15:54:32.254Z"
     },
     "oss/python/langgraph/use-graph-api.md": {
       "hash": "1e31b3067466fbefba8180b795d4b815b0254b1b",
@@ -561,10 +561,10 @@
       "translatedAt": "2026-12-16T04:30:01.482Z"
     }
   },
-  "updatedAt": "2026-12-17T15:58:38.929Z",
+  "updatedAt": "2026-12-18T15:54:32.254Z",
   "stats": {
-    "translated": 0,
-    "skipped": 112,
+    "translated": 7,
+    "skipped": 105,
     "failed": 0,
     "total": 112
   }
