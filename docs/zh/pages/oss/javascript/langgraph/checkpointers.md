@@ -143,13 +143,13 @@ const config = { configurable: { thread_id: "1" } };
 await graph.getState(config);
 
 // get a state snapshot for a specific checkpoint_id
-const config = {
+const checkpointConfig = {
   configurable: {
     thread_id: "1",
     checkpoint_id: "1ef663ba-28fe-6528-8002-5a559208592c",
   },
 };
-await graph.getState(config);
+await graph.getState(checkpointConfig);
 ```
 
 在此示例中，`getState`的输出将如下所示：
@@ -185,7 +185,7 @@ StateSnapshot {
 
 #### 状态快照字段
 
-|领域|类型 |描述 |
+|领域 |类型 |描述 |
 | - | - | - |
 | `values` | `object` |该检查点的状态通道值。 |
 | `next` | `string[]` |接下来要执行的节点名称。空`[]`表示图是完整的。 |
@@ -421,7 +421,7 @@ await graph.stream(
 在底层，检查点由符合 [⟦T115⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/BaseCheckpointSaver) 接口的检查点对象提供支持。 LangGraph 提供了多种检查点实现，全部通过独立的可安装库实现。* `@langchain/langgraph-checkpoint`：检查点保存器（[⟦T117⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/BaseCheckpointSaver)）和序列化/反序列化接口（[⟦T118⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint/SerializerProtocol)）的基本接口。包括用于实验的内存检查指针实现 ([⟦T119⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/MemorySaver))。 LangGraph 附带`@langchain/langgraph-checkpoint`。
 * `@langchain/langgraph-checkpoint-sqlite`：使用 SQLite 数据库 ([⟦T122⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint-sqlite/SqliteSaver)) 的 LangGraph 检查点实现。非常适合实验和本地工作流程。需要单独安装。
 * `@langchain/langgraph-checkpoint-postgres`：使用Postgres数据库（[⟦T124⟧](https://reference.langchain.com/javascript/langchain-langgraph-checkpoint-postgres/index/PostgresSaver)）的高级检查点，在LangSmith中使用。非常适合在生产中使用。需要单独安装。
-* `@langchain/langgraph-checkpoint-mongodb`：由 MongoDB 支持的高级检查点 (`MongoDBSaver`) 和长期内存存储 (`MongoDBStore`)。该商店支持跨线程持久性以及可选的集成矢量搜索。非常适合生产使用。需要单独安装。
+* `@langchain/langgraph-checkpoint-mongodb`：由 MongoDB 支持的高级检查点 (`MongoDBSaver`) 和长期内存存储 (`MongoDBStore`)。该商店支持跨线程持久性以及可选的集成向量搜索。非常适合生产使用。需要单独安装。
 * `@langchain/langgraph-checkpoint-redis`：使用Redis数据库的高级检查点（`RedisSaver`）。非常适合在生产中使用。需要单独安装。
 
 ### 检查点接口

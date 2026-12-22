@@ -654,13 +654,13 @@ const items = await store.search(["user_123", "memories"], {
 
 ## 管理短期记忆
 
-启用 [short-term memory](#add-short-term-memory) 后，检查指针会在同一线程内的轮次中保持图形状态。调用模型的节点控制状态中的哪些数据包含在模型输入中。持久状态不会自动将所有状态发送到模型。将长消息历史记录传递给模型可能会超出其上下文窗口。常见的解决方案有：
-
-* [Trim messages](#trim-messages)：删除前N条或后N条消息（在调用LLM之前）
-* [Delete messages](#delete-messages)从LangGraph状态永久
+启用 [short-term memory](#add-short-term-memory) 后，检查指针会在同一线程内的轮次中保持图形状态。调用模型的节点控制状态中的哪些数据包含在模型输入中。持久状态不会自动将所有状态发送到模型。将长消息历史记录传递给模型可能会超出其上下文窗口。常见的解决方案有：* [Trim messages](#trim-messages)：删除前N条或后N条消息（在调用LLM之前）
+* 来自当前图形状态的[Delete messages](#delete-messages)。消息仍然可以出现在较早的检查点中。从检查指针[delete all checkpoints for the thread](#delete-all-checkpoints-for-a-thread)清除线程保存的状态和历史记录。
 * [Summarize messages](#summarize-messages)：总结历史记录中较早的消息并用摘要替换它们
 * [Manage checkpoints](#manage-checkpoints) 存储和检索消息历史记录
-* 自定义策略（例如消息过滤等）这允许代理在不超出 LLM 上下文窗口的情况下跟踪对话。
+* 自定义策略（例如消息过滤等）
+
+这允许代理在不超出 LLM 上下文窗口的情况下跟踪对话。
 
 ### 修剪消息
 
@@ -738,11 +738,9 @@ const builder = new StateGraph(State)
 > Your name is Bob, as you mentioned when you first introduced yourself.
 > ```
 
-### 删除消息
+### 删除消息您可以从图形状态中删除消息以管理消息历史记录。当您想要删除特定消息或清除整个消息历史记录时，这非常有用。
 
-您可以从图形状态中删除消息以管理消息历史记录。当您想要删除特定消息或清除整个消息历史记录时，这非常有用。
-
-要从图形状态中删除消息，您可以使用`RemoveMessage`。为了使 `RemoveMessage` 工作，您需要使用带有 [⟦T47⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/messagesStateReducer) [reducer](/oss/javascript/langgraph/graph-api#reducers) 的状态密钥，如 `MessagesValue`。
+要从图形状态中删除消息，您可以使用`RemoveMessage`。要使 `RemoveMessage` 工作，您需要使用带有 [⟦T47⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/messagesStateReducer) [reducer](/oss/javascript/langgraph/graph-api#reducers) 的状态密钥，如 `MessagesValue`。
 
 要删除特定消息：
 
@@ -760,7 +758,9 @@ const deleteMessages = (state) => {
     };
   }
 };
-```> [!警告]
+```
+
+> [!警告]
 >
 > 删除消息时，**确保**生成的消息历史记录有效。检查您正在使用的 LLM 提供商的限制。例如：
 >
@@ -832,9 +832,7 @@ const deleteMessages = (state) => {
 
 如上所示，修剪或删除消息的问题是您可能会因消息队列的剔除而丢失信息。因此，一些应用程序受益于使用聊天模型总结消息历史记录的更复杂的方法。
 
-![Summary](https://mintcdn.com/langchain-5e9cc07a/ybiAaBfoBvFquMDz/oss/images/summary.png?fit=max\&auto=format\&n=ybiAaBfoBvFquMDz\&q=85\&s=c8ed3facdccd4ef5c7e52902c72ba938)
-
-提示和编排逻辑可用于总结消息历史记录。例如，在 LangGraph 中，您可以在状态中包含 `summary` 键和 `messages` 键：
+![Summary](https://mintcdn.com/langchain-5e9cc07a/ybiAaBfoBvFquMDz/oss/images/summary.png?fit=max\&auto=format\&n=ybiAaBfoBvFquMDz\&q=85\&s=c8ed3facdccd4ef5c7e52902c72ba938)提示和编排逻辑可用于总结消息历史记录。例如，在 LangGraph 中，您可以在状态中包含 `summary` 键和 `messages` 键：
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { StateSchema, MessagesValue, GraphNode } from "@langchain/langgraph";
@@ -1003,7 +1001,9 @@ const summarizeConversation: GraphNode<typeof State> = async (state) => {
 > const app = workflow.compile({ checkpointer: memory });
 > ```
 
-### 管理检查点您可以查看和删除检查点存储的信息。
+### 管理检查点
+
+您可以查看和删除检查点存储的信息。
 
 #### 查看线程状态
 
@@ -1061,9 +1061,7 @@ await checkpointer.deleteThread(threadId);
 
 ## 数据库管理
 
-如果您使用任何数据库支持的持久性实现（例如 Postgres、Redis 或 Oracle）来存储短期和/或长期内存，则需要运行迁移来设置所需的架构，然后才能将其与数据库一起使用。
-
-按照惯例，大多数特定于数据库的库在运行所需迁移的检查点或存储实例上定义了一个 `setup()` 方法。但是，您应该检查[⟦T57⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/BaseCheckpointSaver)或[⟦T58⟧](https://reference.langchain.com/javascript/langchain-core/stores/BaseStore)的具体实现，以确认确切的方法名称和用法。
+如果您使用任何数据库支持的持久性实现（例如 Postgres、Redis 或 Oracle）来存储短期和/或长期内存，则需要运行迁移来设置所需的架构，然后才能将其与数据库一起使用。按照惯例，大多数特定于数据库的库在运行所需迁移的检查点或存储实例上定义了一个 `setup()` 方法。但是，您应该检查[⟦T57⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/BaseCheckpointSaver)或[⟦T58⟧](https://reference.langchain.com/javascript/langchain-core/stores/BaseStore)的具体实现，以确认确切的方法名称和用法。
 
 我们建议将迁移作为专用部署步骤运行，或者您可以确保它们作为服务器启动的一部分运行。
 

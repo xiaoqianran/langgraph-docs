@@ -1354,7 +1354,7 @@ items = store.search(
 ## 管理短期记忆
 
 启用 [short-term memory](#add-short-term-memory) 后，检查指针会在同一线程内的各个回合中保持图形状态。调用模型的节点控制状态中的哪些数据包含在模型输入中。持久状态不会自动将所有状态发送到模型。将长消息历史记录传递给模型可能会超出其上下文窗口。常见的解决方案有：* [Trim messages](#trim-messages)：删除前N条或后N条消息（在调用LLM之前）
-* [Delete messages](#delete-messages)从LangGraph状态永久
+* 来自当前图形状态的[Delete messages](#delete-messages)。消息仍然可以出现在较早的检查点中。从检查指针[delete all checkpoints for the thread](#delete-all-checkpoints-for-a-thread)清除线程保存的状态和历史记录。
 * [Summarize messages](#summarize-messages)：总结历史记录中较早的消息并用摘要替换它们
 * [Manage checkpoints](#manage-checkpoints) 存储和检索消息历史记录
 * 自定义策略（例如消息过滤等）
@@ -1436,11 +1436,11 @@ builder.add_node(call_model)
 > ================================== Ai Message ==================================
 >
 > Your name is Bob, as you mentioned when you first introduced yourself.
-> ```
+> ```### 删除消息
 
-### 删除消息您可以从图形状态中删除消息以管理消息历史记录。当您想要删除特定消息或清除整个消息历史记录时，这非常有用。
+您可以从图形状态中删除消息以管理消息历史记录。当您想要删除特定消息或清除整个消息历史记录时，这非常有用。
 
-要从图形状态中删除消息，您可以使用`RemoveMessage`。要使 `RemoveMessage` 工作，您需要使用带有 [⟦T76⟧](https://reference.langchain.com/python/langgraph/graph/message/add_messages) [reducer](/oss/python/langgraph/graph-api#reducers) 的状态密钥，例如 [⟦T77⟧](/oss/python/langgraph/graph-api#messagesstate)。
+要从图形状态中删除消息，您可以使用`RemoveMessage`。为了使 `RemoveMessage` 工作，您需要使用带有 [⟦T76⟧](https://reference.langchain.com/python/langgraph/graph/message/add_messages) [reducer](/oss/python/langgraph/graph-api#reducers) 的状态密钥，例如 [⟦T77⟧](/oss/python/langgraph/graph-api#messagesstate)。
 
 要删除特定消息：
 

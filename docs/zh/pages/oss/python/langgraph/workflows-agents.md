@@ -89,7 +89,7 @@ print(msg.tool_calls)  # The model returns a request to call the tool.
 * 将文档翻译成不同语言
 * 验证生成内容的一致性
 
-![Prompt chaining](https://mintcdn.com/langchain-5e9cc07a/dL5Sn6Cmy9pwtY0V/oss/images/prompt_chain.png?fit=max\&auto=format\&n=dL5Sn6Cmy9pwtY0V\&q=85\&s=762dec147c31b8dc6ebb0857e236fc1f)
+![Prompt chaining](https://mintcdn.com/langchain-5e9cc07a/9rW70gS-wlDVa1Qw/oss/images/prompt_chain.png?fit=max\&auto=format\&n=9rW70gS-wlDVa1Qw\&q=85\&s=1e8bc2f59bc43bb4f321a6b3b8813eb4)
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from typing_extensions import TypedDict
@@ -179,7 +179,7 @@ else:
 通过并行化，法学硕士可以同时处理一项任务。这可以通过同时运行多个独立的子任务来完成，或者多次运行同一任务以检查不同的输出。并行化通常用于：
 
 * 拆分子任务并并行运行它们，从而提高速度
-* 多次运行任务以检查不同的输出，从而增加信心
+* 多次运行任务以检查不同的输出，这增加了信心
 
 一些例子包括：
 
@@ -405,7 +405,7 @@ class Sections(BaseModel):
 planner = llm.with_structured_output(Sections)
 ```
 
-### 在LangGraph中创建工人Orchestrator-worker 工作流程很常见，LangGraph 内置了对它们的支持。 `Send` API 允许您动态创建工作节点并向它们发送特定输入。每个工作人员都有自己的状态，所有工作人员输出都写入编排器图可访问的共享状态键。这使协调器可以访问所有工作人员输出，并允许将它们合成为最终输出。下面的示例迭代部分列表，并使用 `Send` API 将部分发送给每个工作人员。
+### 在LangGraph中创建工人Orchestrator-worker 工作流程很常见，LangGraph 内置了对它们的支持。 `Send` API 允许您动态创建工作节点并向它们发送特定输入。每个工作人员都有自己的状态，所有工作人员输出都写入编排器图可访问的共享状态键。这使协调器可以访问所有工作输出，并允许将它们合成为最终输出。下面的示例迭代部分列表，并使用 `Send` API 将部分发送给每个工作人员。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.types import Send

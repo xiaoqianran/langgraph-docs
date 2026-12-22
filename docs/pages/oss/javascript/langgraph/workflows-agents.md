@@ -107,7 +107,7 @@ Prompt chaining is when each LLM call processes the output of the previous call.
 * Translating documents into different languages
 * Verifying generated content for consistency
 
-![Prompt chaining](https://mintcdn.com/langchain-5e9cc07a/dL5Sn6Cmy9pwtY0V/oss/images/prompt_chain.png?fit=max\&auto=format\&n=dL5Sn6Cmy9pwtY0V\&q=85\&s=762dec147c31b8dc6ebb0857e236fc1f)
+![Prompt chaining](https://mintcdn.com/langchain-5e9cc07a/9rW70gS-wlDVa1Qw/oss/images/prompt_chain.png?fit=max\&auto=format\&n=9rW70gS-wlDVa1Qw\&q=85\&s=1e8bc2f59bc43bb4f321a6b3b8813eb4)
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { StateGraph, StateSchema, GraphNode, ConditionalEdgeRouter } from "@langchain/langgraph";
