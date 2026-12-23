@@ -409,8 +409,8 @@
       "translatedAt": "2026-11-21T16:54:55.988Z"
     },
     "reference/python/langgraph.md": {
-      "hash": "2884ad0f6e8ebdc698f227d92d623dfbc454999b",
-      "translatedAt": "2026-12-18T15:54:32.254Z"
+      "hash": "964dcf91cb59c4857354e6d0246ba596c35ab55a",
+      "translatedAt": "2026-12-23T16:49:13.798Z"
     },
     "oss/python/langgraph/use-graph-api.md": {
       "hash": "1e31b3067466fbefba8180b795d4b815b0254b1b",
@@ -561,10 +561,10 @@
       "translatedAt": "2026-12-16T04:30:01.482Z"
     }
   },
-  "updatedAt": "2026-12-22T17:06:32.700Z",
+  "updatedAt": "2026-12-23T16:49:13.798Z",
   "stats": {
-    "translated": 6,
-    "skipped": 106,
+    "translated": 1,
+    "skipped": 111,
     "failed": 0,
     "total": 112
   }
