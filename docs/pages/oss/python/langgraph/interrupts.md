@@ -284,11 +284,13 @@ def approval_node(state: State) -> Command[Literal["proceed", "cancel"]]:
     })
 
     # Route based on the response
-    if is_approved:
+    if is_approved is True:
         return Command(goto="proceed")  # Runs after the resume payload is provided
     else:
         return Command(goto="cancel")
 ```
+
+The node proceeds only when the resume value is exactly `True`. Without a [response schema](#define-an-interrupt-response-schema), LangGraph does not validate resume values, and a string such as `"no"` is truthy in Python. The `is True` comparison routes every other value to `cancel`.
 
 When you resume the graph, pass `True` to approve or `False` to reject:
 
@@ -325,7 +327,7 @@ graph.invoke(Command(resume=False), config=config, version="v2")
 >     )
 >
 >     # Route to the appropriate node after resume
->     return Command(goto="proceed" if decision else "cancel")
+>     return Command(goto="proceed" if decision is True else "cancel")
 >
 >
 > def proceed_node(state: ApprovalState):
@@ -875,7 +877,7 @@ def node_a(state: State):
     # Approval gates this side effect; retries still need idempotency
     approved = interrupt("Approve this change?")
 
-    if approved:
+    if approved is True:
         db.create_audit_log(
             user_id=state["user_id"],
             action="approved"
@@ -894,7 +896,7 @@ def approval_node(state: State):
 def notification_node(state: State):
     # ✅ Good: side effect happens in a separate node
     # Approval gates this side effect; retries still need idempotency
-    if (state.approved):
+    if state["approved"] is True:
         send_notification(
             user_id=state["user_id"],
             status="approved"

@@ -844,6 +844,7 @@ for chunk in graph.stream(
 >
 > from typing import TypedDict
 > from typing_extensions import Annotated
+> from langgraph.config import get_stream_writer
 > from langgraph.graph import StateGraph, START
 >
 > from openai import AsyncOpenAI
@@ -1119,6 +1120,7 @@ This limits LangGraph ability to automatically propagate context, and affects La
 >
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > from typing import TypedDict
+> from langgraph.graph import StateGraph, START
 > from langgraph.types import StreamWriter
 >
 > class State(TypedDict):

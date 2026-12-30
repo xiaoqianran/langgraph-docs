@@ -39,10 +39,10 @@ result = graph.invoke(
 
 ## 检查点与存储
 
-| |检查点|商店 |
+| |检查点 |商店 |
 | - | - | - |
 |坚持 |图状态快照 |应用程序定义的键值数据 |
-|范围 |单线程|跨线程|
+|范围 |单线程 |跨线程|
 |内存类型|短期、线程范围内存 |长期、跨线程内存|
 |用于|对话连续性、人机交互、时间旅行和容错 |用户偏好、事实和共享知识 |
 |访问模式|在图形配置中传递 `thread_id` |从节点或应用程序代码读取和写入项目 |
@@ -70,17 +70,22 @@ config = {"configurable": {"thread_id": str(uuid7())[:255]}}
 
 ### 检查点无限增长
 
-经过长时间的对话，检查点会不断积累。这会增加延迟和存储成本。
+经过长时间的对话，检查点会不断累积。这会增加延迟和存储成本。
 
 **修复：** 定期修剪旧检查点或设置保留策略：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.checkpoint.postgres import PostgresSaver
 
-checkpointer = PostgresSaver.from_conn_string("postgresql://...")
-checkpointer.setup()  # Creates tables with indexes
-# Consider adding a cron job to delete checkpoints older than N days
+thread_ids = ["thread-1", "thread-2"]  # Threads to prune
+
+with PostgresSaver.from_conn_string("postgresql://...") as checkpointer:
+    checkpointer.setup()  # Creates tables with indexes
+    # Keep only the latest checkpoint. Use strategy="delete" to remove them all.
+    checkpointer.prune(thread_ids, strategy="keep_latest")
 ```
+
+`prune` 需要 `langgraph-checkpoint-postgres>=3.2.0`。您无法从 `prune` 删除的检查点重播或分叉。对于`keep_latest`，每个命名空间的最新检查点仍然保留。对于使用[⟦T19⟧](/oss/python/langgraph/pregel#deltachannel)的线程，例如[Deep Agents](/oss/python/deepagents/overview)消息状态，`keep_latest`需要`langgraph-checkpoint-postgres>=3.3.1`。在修剪这些线程之前，请将运行它们的每个进程升级到 `langgraph-checkpoint-postgres` 3.3.1 或更高版本。
 
 ### 从父图到子图的状态访问
 
@@ -88,9 +93,7 @@ checkpointer.setup()  # Creates tables with indexes
 
 **修复：** 对于需要跨越图边界的数据使用[shared state via Store](/oss/python/langgraph/stores)，或者配置子图以写入父检查点。
 
-## 后续步骤
-
-* [Use checkpointers](/oss/python/langgraph/checkpointers) 保存并检查线程状态。
+## 后续步骤* [Use checkpointers](/oss/python/langgraph/checkpointers) 保存并检查线程状态。
 * [Use stores](/oss/python/langgraph/stores) 跨线程持久保存数据。
 
 ***

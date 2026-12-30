@@ -138,10 +138,17 @@ fork_config = graph.update_state(
 如果您的图表将 [⟦T19⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 用于 [human-in-the-loop](https://docs.langchain.com/oss/python/langgraph/interrupts.md) 工作流程，则在时间旅行期间始终会重新触发中断。包含中断的节点重新执行，并且`interrupt()`暂停以等待新的`Command(resume=...)`。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-from langgraph.types import interrupt, Command
+import operator
+from typing import Annotated
+
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.graph import START, StateGraph
+from langgraph.types import Command, interrupt
+from typing_extensions import TypedDict
 
 class State(TypedDict):
-    value: list[str]
+    # The reducer appends each update instead of overwriting the list
+    value: Annotated[list[str], operator.add]
 
 def ask_human(state: State):
     answer = interrupt("What is your name?")

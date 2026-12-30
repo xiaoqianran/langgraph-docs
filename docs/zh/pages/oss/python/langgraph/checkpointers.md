@@ -24,7 +24,7 @@ LangGraph 检查指针将图状态保存为每一步的检查点，从而实现�
 以下功能需要检查点：* **人机交互**：检查点通过允许人类检查、中断和批准图形步骤来促进[human-in-the-loop workflows](/oss/python/langgraph/interrupts)。这些工作流程需要检查点，因为人员必须能够在任何时间点查看图形的状态，并且图形必须能够在人员对状态进行任何更新后恢复执行。有关示例，请参阅[Interrupts](/oss/python/langgraph/interrupts)。
 * **内存**：检查点允许交互之间存在["memory"](/oss/python/concepts/memory)。在重复的人际交互（如对话）的情况下，任何后续消息都可以发送到该线程，该线程将保留先前消息的记忆。有关如何使用检查点添加和管理对话内存的信息，请参阅[Add memory](/oss/python/langgraph/add-memory)。
 * **时间旅行**：检查点允许["time travel"](/oss/python/langgraph/use-time-travel)，允许用户重放之前的图形执行以查看和/或调试特定的图形步骤。此外，检查点使得可以在任意检查点分叉图状态以探索替代轨迹。
-* **容错**：检查点提供容错和错误恢复：如果一个或多个节点在给定的超级步骤中失败，您可以从上一个成功的步骤重新启动图形。- **挂起写入**：当图节点在给定的[super-step](#super-steps)执行中失败时，LangGraph存储来自在该超级步骤成功完成的任何其他节点的挂起检查点写入。当您从该超级步骤恢复图形执行时，您不会重新运行成功的节点。
+* **容错**：检查点提供容错和错误恢复：如果一个或多个节点在给定的超级步骤中失败，您可以从上一个成功的步骤重新启动图形。- **挂起写入**：当图形节点在给定的[super-step](#super-steps)执行中失败时，LangGraph存储来自在该超级步骤成功完成的任何其他节点的挂起检查点写入。当您从该超级步骤恢复图形执行时，您不会重新运行成功的节点。
 
 ## 核心概念
 
@@ -40,7 +40,7 @@ LangGraph 检查指针将图状态保存为每一步的检查点，从而实现�
 
 可以检索线程的当前和历史状态。要保持状态，必须在执行运行之前创建线程。 LangSmith API 提供了多个用于创建和管理线程及线程状态的端点。更多详情请参阅[API reference](https://reference.langchain.com/python/langsmith/)。
 
-检查点使用`thread_id`作为存储和检索检查点的主键。如果没有它，检查指针将无法保存状态或在 [interrupt](/oss/python/langgraph/interrupts) 之后恢复执行，因为检查指针使用 `thread_id` 来加载保存的状态。#### 选择如何继续话题
+检查点使用`thread_id`作为存储和检索检查点的主键。如果没有它，检查指针就无法在[interrupt](/oss/python/langgraph/interrupts)之后保存状态或恢复执行，因为检查指针使用`thread_id`来加载保存的状态。#### 选择如何继续话题
 
 `thread_id` 标识保存的状态。输入和 `checkpoint_id` 确定调用是否开始新工作、恢复未完成的工作或重播历史记录。单独重用线程 ID 并不意味着恢复执行。
 
@@ -57,11 +57,11 @@ LangGraph 检查指针将图状态保存为每一步的检查点，从而实现�
 
 当最新的检查点没有未完成的工作时，Resume 返回保存的结果，而不运行节点。有关可运行的示例，请参阅 [resuming interrupts](/oss/python/langgraph/interrupts#resuming-interrupts) 和 [replaying history](/oss/python/langgraph/use-time-travel#replay)。有关包装另一个框架时的入口点恢复规则，请参阅[Functional API overview](/oss/python/langgraph/functional-api#run-and-resume)。
 
-### 检查点线程在特定时间点的状态称为检查点。检查点是每个[super-step](#super-steps)处保存的图状态的快照，并由`StateSnapshot`对象表示（有关完整字段参考，请参阅[StateSnapshot fields](#statesnapshot-fields)）。
+### 检查点线程在特定时间点的状态称为检查点。检查点是每个[super-step](#super-steps)保存的图状态的快照，并由`StateSnapshot`对象表示（有关完整字段参考，请参阅[StateSnapshot fields](#statesnapshot-fields)）。
 
 #### 超级步骤
 
-LangGraph 在每个**超级步骤**边界创建一个检查点。超级步骤是图表的单个“刻度”，其中为该步骤安排的所有节点都执行（可能并行）。对于像 `START -> A -> B -> END` 这样的顺序图，输入、节点 A 和节点 B 都有单独的超级步骤 - 在每个超级步骤之后生成一个检查点。了解超级步边界对于[time travel](/oss/python/langgraph/use-time-travel)很重要，因为您只能从检查点（即超级步边界）恢复执行。除了超步检查点之外，LangGraph还保留**节点（任务）级别**的写入。当超级步骤中的每个节点完成时，其输出将作为链接到正在进行的检查点的任务条目写入检查点的`checkpoint_writes`表。这些每个任务的写入可以实现[pending writes](#pending-writes)恢复：如果同一超级步骤中的另一个节点发生故障，成功节点的写入已经是持久的，不需要在恢复时重新运行。一旦超级步骤完成，就会提交完整状态快照。
+LangGraph 在每个**超级步骤**边界创建一个检查点。超级步骤是图表的单个“刻度”，其中为该步骤安排的所有节点都执行（可能并行）。对于像 `START -> A -> B -> END` 这样的顺序图，输入、节点 A 和节点 B 都有单独的超级步骤 - 在每个超级步骤之后生成一个检查点。了解超级步边界对于[time travel](/oss/python/langgraph/use-time-travel)很重要，因为您只能从检查点（即超级步边界）恢复执行。除了超步检查点之外，LangGraph还保留**节点（任务）级别**的写入。当超级步骤中的每个节点完成时，其输出将作为链接到正在进行的检查点的任务条目写入检查点的`checkpoint_writes`表。这些按任务写入可以实现[pending writes](#pending-writes)恢复：如果同一超级步骤中的另一个节点发生故障，成功节点的写入已经是持久的，不需要在恢复时重新运行。一旦超级步骤完成，就会提交完整状态快照。
 
 LangGraph 还保留超级步骤中各个节点执行的写入。这些写入存储为任务并用于容错：如果同一超级步骤中的另一个节点发生故障，则在恢复时不需要重新计算成功的节点写入。这些任务写入不是完整的`StateSnapshot`检查点，因此时间旅行从超步边界的完整检查点恢复。
 
@@ -104,7 +104,7 @@ graph.invoke({"foo": "", "bar":[]}, config)
 
 运行该图后，将恰好有 4 个检查点：* 清空检查点，以[⟦T40⟧](https://reference.langchain.com/python/langgraph/constants/START)作为下一个要执行的节点
 * 将用户输入`{'foo': '', 'bar': []}`和`node_a`作为下一个要执行的节点的检查点
-* 检查点，`node_a` `{'foo': 'a', 'bar': ['a']}` 和 `node_b` 的输出作为下一个要执行的节点
+* 检查点，以`node_a`、`{'foo': 'a', 'bar': ['a']}`和`node_b`的输出作为下一个要执行的节点
 * 检查点具有`node_b``{'foo': 'b', 'bar': ['a', 'b']}`的输出，并且没有要执行的下一个节点
 
 请注意，`bar` 通道值包含来自两个节点的输出，因为此示例具有用于 `bar` 通道的减速器。
@@ -257,7 +257,7 @@ for checkpoint_tuple in checkpointer.list(None):
 
 通过`None`，而不是`{}`。 [⟦T103⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.sqlite.SqliteSaver) 将任何非 `None` 配置视为线程过滤器，并在缺少 `thread_id` 时引发。对于异步图，请使用 `.alist(None)` 代替。这适用于 [⟦T107⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.memory.InMemorySaver)、[⟦T108⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.sqlite.SqliteSaver) 和 [⟦T109⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.postgres.PostgresSaver)。 `.list` 仍然为每个检查点返回一行，而不是每个线程，因此您自己按 `thread_id` 分组以构建线程列表。
 
-### 重播重播从先前的检查点重新执行步骤。使用先前的 `checkpoint_id` 调用图表以在该检查点之后重新运行节点。检查点之前的节点将被跳过（它们的结果已保存）。检查点之后的节点重新执行，包括任何 LLM 调用、API 请求或[interrupts](/oss/python/langgraph/interrupts)——这些在重放期间总是重新触发。
+### 重播重放从先前的检查点重新执行步骤。使用先前的 `checkpoint_id` 调用图表以在该检查点之后重新运行节点。检查点之前的节点将被跳过（它们的结果已保存）。检查点之后的节点重新执行，包括任何 LLM 调用、API 请求或[interrupts](/oss/python/langgraph/interrupts)——这些在重放期间总是重新触发。
 
 有关重放过去执行的完整详细信息和代码示例，请参阅[Time travel](/oss/python/langgraph/use-time-travel)。
 
@@ -267,7 +267,7 @@ for checkpoint_tuple in checkpointer.list(None):
 
 您可以使用[⟦T113⟧](https://reference.langchain.com/python/langgraph/graphs/#langgraph.graph.state.CompiledStateGraph.update_state)编辑图形状态。这将创建一个具有更新值的新检查点 - 它不会修改原始检查点。更新被视为与节点更新相同：值在定义时通过 [reducer](/oss/python/langgraph/graph-api#reducers) 函数传递，因此具有减速器的通道*累积*值而不是覆盖它们。
 
-您可以选择指定 `as_node` 来控制更新被视为来自哪个节点，这会影响下一个执行的节点。详情请参阅[Time travel: ⟦T115⟧](/oss/python/langgraph/use-time-travel#from-a-specific-node)。
+您可以选择指定 `as_node` 来控制更新被视为来自哪个节点，这会影响下一个执行的节点。详情请参见[Time travel: ⟦T115⟧](/oss/python/langgraph/use-time-travel#from-a-specific-node)。
 
 ![Update](https://mintcdn.com/langchain-5e9cc07a/-_xGPoyjhyiDWTPJ/oss/images/checkpoints_full_story.jpg?fit=max\&auto=format\&n=-_xGPoyjhyiDWTPJ\&q=85\&s=a52016b2c44b57bd395d6e1eac47aa36)
 
@@ -286,7 +286,7 @@ graph.stream(
 
 * `"async"`：LangGraph 在执行下一步时异步保留更改。这提供了良好的性能和耐用性，但存在一个小风险，即如果进程在执行过程中崩溃，LangGraph不会写入检查点。
 
-* `"sync"`：LangGraph在下一步开始之前同步保留更改。这确保了LangGraph在继续执行之前写入每个检查点，以一些性能开销为代价提供高持久性。
+* `"sync"`：LangGraph在下一步开始之前同步保存更改。这确保了LangGraph在继续执行之前写入每个检查点，以一些性能开销为代价提供高持久性。
 
 ### 新线程上的第一个持久检查点
 
@@ -316,9 +316,9 @@ graph.stream(
 >
 > 请参阅 [checkpointer integrations](/oss/python/integrations/checkpointers/index) 了解可用的提供商。* `langgraph-checkpoint`：检查点保存器（[⟦T136⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.base.BaseCheckpointSaver)）和序列化/反序列化接口（[⟦T137⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.serde.base.SerializerProtocol)）的基本接口。包括用于实验的内存检查指针实现 ([⟦T138⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.memory.InMemorySaver))。 LangGraph 附带`langgraph-checkpoint`。
 * `langgraph-checkpoint-sqlite`：使用 SQLite 数据库 ([⟦T141⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.sqlite.SqliteSaver) / [⟦T142⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.sqlite.aio.AsyncSqliteSaver)) 的LangGraph 检查点实现。非常适合实验和本地工作流程。需要单独安装。
-* `langgraph-checkpoint-postgres`：使用Postgres数据库的高级检查点（[⟦T144⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.postgres.PostgresSaver) / [⟦T145⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.postgres.aio.AsyncPostgresSaver)），用于LangSmith。非常适合在生产中使用。需要单独安装。
+* `langgraph-checkpoint-postgres`：使用Postgres数据库的高级检查点（[⟦T144⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.postgres.PostgresSaver) / [⟦T145⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.postgres.aio.AsyncPostgresSaver)），在LangSmith中使用。非常适合在生产中使用。需要单独安装。
 * `langgraph-checkpoint-mongodb`：使用 MongoDB 的高级检查点（`MongoDBSaver` / `AsyncMongoDBSaver`）。非常适合在生产中使用。需要单独安装。
-* `langchain-azure-cosmosdb`：LangGraph 检查指针的实现，使用 Azure Cosmos DB for NoSQL ([⟦T150⟧](https://reference.langchain.com/python/langchain-azure-cosmosdb/) / [⟦T151⟧](https://reference.langchain.com/python/langchain-azure-cosmosdb/))。非常适合在 Azure 生产中使用。支持同步和异步操作，并具有 Microsoft Entra ID 身份验证。需要单独安装。
+* `langchain-azure-cosmosdb`：使用 Azure Cosmos DB for NoSQL 的 LangGraph 检查点实现 ([⟦T150⟧](https://reference.langchain.com/python/langchain-azure-cosmosdb/) / [⟦T151⟧](https://reference.langchain.com/python/langchain-azure-cosmosdb/))。非常适合在 Azure 生产中使用。支持同步和异步操作，并具有 Microsoft Entra ID 身份验证。需要单独安装。
 
 ### 检查点接口
 
@@ -368,22 +368,33 @@ serde = EncryptedSerializer.from_pycryptodome_aes()  # reads LANGGRAPH_AES_KEY
 checkpointer = SqliteSaver(sqlite3.connect("checkpoint.db"), serde=serde)
 ```
 
+`PostgresSaver.from_conn_string` 不接受 `serde` 参数。要加密 Postgres 检查指针，请自行打开连接并将序列化器传递给构造函数：
+
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-from langgraph.checkpoint.serde.encrypted import EncryptedSerializer
 from langgraph.checkpoint.postgres import PostgresSaver
+from langgraph.checkpoint.serde.encrypted import EncryptedSerializer
+from psycopg import Connection
+from psycopg.rows import dict_row
 
 serde = EncryptedSerializer.from_pycryptodome_aes()
-checkpointer = PostgresSaver.from_conn_string("postgresql://...", serde=serde)
-checkpointer.setup()
+
+with Connection.connect(
+    "postgresql://...",
+    autocommit=True,
+    prepare_threshold=0,
+    row_factory=dict_row,
+) as conn:
+    checkpointer = PostgresSaver(conn, serde=serde)
+    checkpointer.setup()
 ```
 
-在LangSmith上运行时，只要存在`LANGGRAPH_AES_KEY`，就会自动启用加密，因此您只需提供环境变量即可。通过实现[⟦T186⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.serde.base.CipherProtocol)并将其提供给[⟦T187⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.serde.encrypted.EncryptedSerializer)，可以使用其他加密方案。
+在LangSmith上运行时，只要存在`LANGGRAPH_AES_KEY`，就会自动启用加密，因此您只需提供环境变量即可。通过实现[⟦T188⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.serde.base.CipherProtocol)并将其提供给[⟦T189⟧](https://reference.langchain.com/python/langgraph/checkpoints/#langgraph.checkpoint.serde.encrypted.EncryptedSerializer)，可以使用其他加密方案。
 
-## 构建自定义检查点
-
-> [!提示]
+## 构建自定义检查点> [!提示]
 >
-> 使用 [conformance test suite](#testing-with-the-conformance-suite) 构建时验证您的实现。它涵盖了所有五种基本方法和扩展功能，包括增量通道。发货前在 CI 中运行它。本节介绍从头开始为自定义存储后端实现`BaseCheckpointSaver`。如果您已经有一个有效的检查点并且只需要添加增量通道支持，请跳转到[Delta channel support](#delta-channel-support)。
+> 使用 [conformance test suite](#testing-with-the-conformance-suite) 构建时验证您的实现。它涵盖了所有五种基本方法和扩展功能，包括增量通道。发货前在 CI 中运行它。
+
+本节介绍从头开始为自定义存储后端实现`BaseCheckpointSaver`。如果您已经有一个可用的检查点并且只需要添加增量通道支持，请跳转到[Delta channel support](#delta-channel-support)。
 
 ### 概述
 
@@ -449,9 +460,9 @@ class MyCheckpointer(BaseCheckpointSaver):
 
 #### put / aput
 
-存储一行检查点。使用存储的 `checkpoint_id` 返回更新的配置。
+存储一行检查点。使用存储的`checkpoint_id`返回更新的配置。
 
-关键要求：* 使用 `self.serde.dumps_typed(checkpoint)` 序列化检查点 — 这可以处理所有 LangGraph 原生类型，包括增量通道使用的 `_DeltaSnapshot` blob。
+关键要求：* 使用`self.serde.dumps_typed(checkpoint)`序列化检查点——这可以处理所有LangGraph原生类型，包括增量通道使用的`_DeltaSnapshot` blob。
 * 完整存储`metadata` — 不要删除未知的密钥。 LangGraph 在次要版本中添加了新的元数据字段（例如用于增量通道的`counters_since_delta_snapshot`）；默默地丢弃它们会破坏功能。
 * 将`config["configurable"].get("checkpoint_id")`存储为父检查点ID，以便`get_tuple`可以填充`parent_config`。
 
@@ -572,7 +583,7 @@ async def aget_tuple(self, config):
     )
 ```> [!警告]
 >
-> **行键/索引设计对于特定 id 查找很重要。** 如果您的存储使用不嵌入 `checkpoint_id` 的时间排序键（例如，反向时间戳），则无法通过 id 直接读取行。您必须在行键中编码 `checkpoint_id`，或者构建二级索引。每次查找时都使用值过滤器进行扫描可以工作，但无法扩展。
+> **行键/索引设计对于特定 id 查找很重要。** 如果您的存储使用不嵌入 `checkpoint_id` 的时间排序键（例如，反向时间戳），则无法通过 id 直接读取行。您必须在行键中编码 `checkpoint_id`，或者构建二级索引。每次查找时使用值过滤器的扫描都有效，但无法扩展。
 
 #### 列表/列表
 
@@ -616,9 +627,9 @@ CREATE TABLE writes (
 
 因为 `checkpoint_id` 是一个 ULID，所以它按字典顺序排序 — 值越大越新。 “获取最新”是`ORDER BY checkpoint_id DESC LIMIT 1`； “get by id”是对主键的相等查找。
 
-**对于非 SQL 存储：**同样的原则适用。无论您使用什么密钥方案，通过 `(thread_id, checkpoint_ns, checkpoint_id)` 直接查找都必须是 O(1) 或接近 O(1)。避免这样的设计：通过 id 查找检查点的唯一方法是扫描线程的所有行。### 序列化
+**对于非 SQL 存储：**同样的原则适用。无论您使用什么密钥方案，通过 `(thread_id, checkpoint_ns, checkpoint_id)` 直接查找都必须是 O(1) 或接近它。避免这样的设计：通过 id 查找检查点的唯一方法是扫描线程的所有行。### 序列化
 
-始终使用 `self.serde` （继承自 `BaseCheckpointSaver`，默认为 `JsonPlusSerializer`）用于检查点、写入和元数据。不要直接将 `pickle` 用于元数据 - 它可以工作，但 `JsonPlusSerializer` 会生成人类可读的输出并更好地处理版本控制。
+始终使用`self.serde`（继承自`BaseCheckpointSaver`，默认为`JsonPlusSerializer`）进行检查点、写入和元数据。不要直接将 `pickle` 用于元数据 - 它可以工作，但 `JsonPlusSerializer` 会生成人类可读的输出并更好地处理版本控制。
 
 `JsonPlusSerializer` 自动处理所有 LangGraph 原生类型：
 
@@ -640,11 +651,11 @@ CREATE TABLE writes (
 
 代理服务器会自动检测您的检查点在启动时实现的功能并激活相应的功能。
 
-### 达美频道支持> [!注意]
+### 达美渠道支持> [!注意]
 >
 > **DeltaChannel 处于测试阶段。** 当设计稳定时，API 和磁盘上的表示可能会发生变化。
 
-`DeltaChannel` 是一个减速器通道，它仅在检查点 blob 中存储哨兵 (`MISSING`)，而不是完整的通道值。状态是通过减速器重放祖先写入来重建的。对于像 `messages` 这样随时间累积的通道，这使得检查点 blob 每步的复杂度为 O(1)，而不是 O(N)。
+`DeltaChannel` 是一个减速器通道，仅在检查点 blob 中存储哨兵 (`MISSING`)，而不是完整的通道值。状态是通过减速器重放祖先写入来重建的。对于像 `messages` 这样随时间累积的通道，这使得检查点 blob 每步的复杂度为 O(1)，而不是 O(N)。
 
 #### 运行时需要什么
 
@@ -685,11 +696,11 @@ def get_delta_channel_history(self, *, config, channels):
         ch: {"writes": list(reversed(collected[ch])), **({"seed": seed[ch]} if ch in seed else {})}
         for ch in channels
     }
-```**关键依赖项：** `get_tuple(cursor)` 始终使用特定的 `checkpoint_id` （父级 ID）进行调用。如果该查找返回 `None`，则步行会立即停止，并且每个增量通道都会默默地重建为空，没有错误。这就是为什么`get_tuple`中的特定ID路径必须正确。
+```**关键依赖项：** `get_tuple(cursor)` 始终使用特定的 `checkpoint_id`（父级 ID）进行调用。如果该查找返回 `None`，则步行会立即停止，并且每个增量通道都会默默地重建为空，没有错误。这就是为什么`get_tuple`中的特定ID路径必须正确。
 
 #### 性能覆盖
 
-默认的 walk 对每个祖先检查点发出一次 `get_tuple` 调用。对于具有良好查询支持的后端，覆盖 `get_delta_channel_history` （及其异步双胞胎）以检索祖先链并写入两个查询：
+默认的 walk 对每个祖先检查点发出一次 `get_tuple` 调用。对于具有良好查询支持的后端，覆盖`get_delta_channel_history`（及其异步双胞胎）以检索祖先链并写入两个查询：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 async def aget_delta_channel_history(self, *, config, channels):
@@ -766,9 +777,9 @@ async def aget_delta_channel_history(self, *, config, channels):
 
 #### 使用 Delta 通道进行修剪
 
-`DeltaChannel` 状态不是独立于单个检查点的——它依赖于返回到最近的 `_DeltaSnapshot` 的祖先写链。如果您实现`prune`或`delete_for_runs`，则不得删除尚存检查点的增量通道所依赖的写入行。
+`DeltaChannel` 状态不是独立于单个检查点的——它依赖于返回最近的 `_DeltaSnapshot` 的祖先写链。如果您实现`prune`或`delete_for_runs`，则不得删除幸存检查点的增量通道所依赖的写入行。
 
-安全选项：1. **修剪前遍历** - 对于您打算保留的每个检查点，遍历其祖先链并将所有写入行标记为最近的 `_DeltaSnapshot` 为不可删除。
+安全选项：1. **修剪前遍历** — 对于您打算保留的每个检查点，遍历其祖先链并将所有写入行标记为最近的 `_DeltaSnapshot` 为不可删除。
 2. **在修剪之前强制创建快照** — 在您保留的检查点上重写 `channel_values[ch] = _DeltaSnapshot(reconstructed_value)`，然后自由删除祖先。
 3. **跳过增量通道线程的修剪** - 如果您还不需要修剪，这是最安全的短期选项。
 
@@ -778,7 +789,7 @@ async def aget_delta_channel_history(self, *, config, channels):
 
 ### 使用一致性套件进行测试
 
-`langgraph-checkpoint-conformance` 根据完整合约验证您的实施，包括增量通道历史记录：
+`langgraph-checkpoint-conformance` 根据完整合约验证您的实施，包括 Delta 通道历史记录：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 pip install langgraph-checkpoint-conformance

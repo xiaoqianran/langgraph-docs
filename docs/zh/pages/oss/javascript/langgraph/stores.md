@@ -6,7 +6,7 @@
 
 LangGraph 存储提供跨线程长期内存，补充了每线程检查指针持久性。
 
-存储让代理可以跨线程保存信息，包括用户偏好、积累的知识以及在一次对话之后仍能保存的事实。与 [checkpointers](/oss/javascript/langgraph/checkpointers) 不同的是，[checkpointers](/oss/javascript/langgraph/checkpointers) 保存了一个线程范围内的完整图状态，存储保存了可从任何线程访问的任意键值数据。
+存储让代理可以跨线程保存信息，包括用户偏好、积累的知识以及在一次对话之后仍能保存的事实。与[checkpointers](/oss/javascript/langgraph/checkpointers)不同的是，[checkpointers](/oss/javascript/langgraph/checkpointers)保存了一个线程范围内的完整图状态，存储保存了可从任何线程访问的任意键值数据。
 
 ![Model of shared state](https://mintcdn.com/langchain-5e9cc07a/dL5Sn6Cmy9pwtY0V/oss/images/shared_state.png?fit=max\&auto=format\&n=dL5Sn6Cmy9pwtY0V\&q=85\&s=354526fb48c5eb11b4b2684a2df40d6c)
 
@@ -25,7 +25,7 @@ LangGraph 存储提供跨线程长期内存，补充了每线程检查指针持�
 
 ## 基本用法
 
-以下代码片段单独显示了 [InMemoryStore](https://reference.langchain.com/javascript/langchain-core/stores/InMemoryStore)，而不使用 LangGraph：
+以下代码片段单独显示了[InMemoryStore](https://reference.langchain.com/javascript/langchain-core/stores/InMemoryStore)，而不使用LangGraph：
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { InMemoryStore } from "@langchain/langgraph";
@@ -58,15 +58,18 @@ memories[memories.length - 1];
 //   key: '07e0caf4-1631-47b7-b15f-65515d4c1843',
 //   namespace: ['1', 'memories'],
 //   createdAt: '2024-10-02T17:22:31.590602+00:00',
-//   updatedAt: '2024-10-02T17:22:31.590605+00:00'
+//   updatedAt: '2024-10-02T17:22:31.590605+00:00',
+//   score: undefined
 // }
 ```
+
+`store.search` 返回 `SearchItem`，它使用可选的 `score` 扩展了 `Item`。
 
 它所具有的属性有：
 
 * `value`：该内存的值
 
-* `key`：该内存在该命名空间中的唯一键
+* `key`：该命名空间中该内存的唯一键
 
 * `namespace`：字符串元组，该内存类型的命名空间
 
@@ -74,11 +77,13 @@ memories[memories.length - 1];
   >
   > 虽然类型为`tuple`，但转换为 JSON 时可能会序列化为列表（例如，`['1', 'memories']`）。
 
-* `createdAt`：创建该内存的时间戳
+* `createdAt`：创建该内存的时间戳* `updatedAt`：此内存更新的时间戳
 
-* `updatedAt`：此内存更新的时间戳## 列出命名空间中的项目
+* `score`：与`query`的相关性传递给`store.search`； `undefined` 没有 `query`，没有配置语义搜索，或者没有嵌入的项目
 
-在没有 `query` 和 `filter` 的情况下调用 `store.search` 将返回存储在命名空间前缀下的项目，最多为 `limit`。当您不需要语义排名时，可以使用它来枚举名称空间中的所有内容。
+## 列出命名空间中的项目
+
+在没有 `query` 和 `filter` 的情况下调用 `store.search` 将返回存储在命名空间前缀下的项目，最多为 `limit`。当您不需要语义排名时，可以使用它来枚举命名空间中的所有内容。
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 // Return up to 100 items stored under ["alice", "memories"].
@@ -104,16 +109,16 @@ while (true) {
   }
   offset += pageSize;
 }
-```
-
-要发现存在哪些命名空间（例如，在列出每个用户的记忆之前迭代每个用户），请使用 `store.listNamespaces`：
+```要发现存在哪些命名空间（例如，在列出每个用户的记忆之前迭代每个用户），请使用 `store.listNamespaces`：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 // All namespaces that start with ["alice"], truncated to two levels deep.
 const namespaces = await store.listNamespaces({ prefix: ["alice"], maxDepth: 2 });
 ```
 
-## 语义搜索除了简单的检索之外，该商店还支持语义搜索，让您可以根据含义而不是精确匹配来查找记忆。要启用此功能，请使用嵌入模型配置商店：
+## 语义搜索
+
+除了简单的检索之外，该商店还支持语义搜索，让您可以根据含义而不是精确匹配来查找记忆。要启用此功能，请使用嵌入模型配置商店：
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { OpenAIEmbeddings } from "@langchain/openai";
@@ -164,7 +169,7 @@ await store.put(
 
 ## 在LangGraph中使用
 
-`memoryStore` 与检查指针协同工作：如上所述，检查指针将状态保存到线程，而 `memoryStore` 允许您存储任意信息以便*跨*线程访问。使用检查点和 `memoryStore` 编译图表，如下所示。
+`memoryStore` 与检查指针协同工作：如上所述，检查指针将状态保存到线程，而 `memoryStore` 允许您存储任意信息以便*跨*线程访问。使用检查指针和 `memoryStore` 编译图形，如下所示。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { MemorySaver } from "@langchain/langgraph";
@@ -221,7 +226,7 @@ const updateMemory: GraphNode<typeof MessagesState> = async (state, runtime) => 
   // We create a new memory
   await runtime.store?.put(namespace, memoryId, { memory });
 };
-```您还可以从任何节点访问存储并使用`store.search`方法获取内存。内存以可以转换为字典的对象列表的形式返回。
+```您还可以从任何节点访问存储并使用`store.search`方法来获取记忆。内存以可以转换为字典的对象列表的形式返回。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 memories[memories.length - 1];
@@ -230,7 +235,8 @@ memories[memories.length - 1];
 //   key: '07e0caf4-1631-47b7-b15f-65515d4c1843',
 //   namespace: ['1', 'memories'],
 //   createdAt: '2024-10-02T17:22:31.590602+00:00',
-//   updatedAt: '2024-10-02T17:22:31.590605+00:00'
+//   updatedAt: '2024-10-02T17:22:31.590605+00:00',
+//   score: undefined
 // }
 ```
 

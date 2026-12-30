@@ -308,13 +308,15 @@ const approvalNode: typeof State.Node = (state) => {
   });
 
   // Route based on the response
-  if (isApproved) {
+  if (isApproved === true) {
     return new Command({ goto: "proceed" }); // Runs after the resume payload is provided
   } else {
     return new Command({ goto: "cancel" });
   }
 }
 ```
+
+The node proceeds only when the resume value is exactly `true`. Without a [response schema](#define-an-interrupt-response-schema), LangGraph does not validate resume values, and a string such as `"no"` is truthy in JavaScript. The `=== true` comparison routes every other value to `cancel`.
 
 When you resume the graph, pass `true` to approve or `false` to reject:
 
@@ -352,7 +354,7 @@ await graph.invoke(new Command({ resume: false }), config);
 >       question: "Approve this action?",
 >       details: state.actionDetails,
 >     });
->     return new Command({ goto: decision ? "proceed" : "cancel" });
+>     return new Command({ goto: decision === true ? "proceed" : "cancel" });
 >   }, { ends: ['proceed', 'cancel'] })
 >   .addNode("proceed", () => ({ status: "approved" }))
 >   .addNode("cancel", () => ({ status: "rejected" }))
@@ -906,7 +908,7 @@ const nodeA: GraphNode<typeof State> = async (state) => {
   // Approval gates this side effect; retries still need idempotency
   const approved = interrupt("Approve this change?");
 
-  if (approved) {
+  if (approved === true) {
     await db.createAuditLog({
       userId: state.userId,
       action: "approved"
@@ -928,7 +930,7 @@ const approvalNode: GraphNode<typeof State> = async (state) => {
 const notificationNode: GraphNode<typeof State> = async (state) => {
   // ✅ Good: side effect happens in a separate node
   // Approval gates this side effect; retries still need idempotency
-  if (state.approved) {
+  if (state.approved === true) {
     await sendNotification({
       userId: state.userId,
       status: "approved",

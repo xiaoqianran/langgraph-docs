@@ -41,7 +41,7 @@ LangGraph支持通过[checkpoints](https://docs.langchain.com/oss/javascript/lan
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { v7 as uuid7 } from "uuid";
-import { StateGraph, MemorySaver, START } from "@langchain/langgraph";
+import { Annotation, StateGraph, MemorySaver, START } from "@langchain/langgraph";
 
 const StateAnnotation = Annotation.Root({
   topic: Annotation<string>(),
@@ -136,18 +136,40 @@ const forkConfig = await graph.updateState(
 如果您的图表将 [⟦T19⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 用于 [human-in-the-loop](https://docs.langchain.com/oss/javascript/langgraph/interrupts.md) 工作流程，则在时间旅行期间始终会重新触发中断。包含中断的节点重新执行，并且`interrupt()`暂停以等待新的`Command(resume=...)`。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-import { interrupt, Command } from "@langchain/langgraph";
+import {
+  Annotation,
+  Command,
+  interrupt,
+  MemorySaver,
+  START,
+  StateGraph,
+} from "@langchain/langgraph";
 
-function askHuman(state: { value: string[] }) {
+const StateAnnotation = Annotation.Root({
+  // The reducer appends each update instead of overwriting the list
+  value: Annotation<string[]>({
+    reducer: (left, right) => left.concat(right),
+    default: () => [],
+  }),
+});
+
+function askHuman(state: typeof StateAnnotation.State) {
   const answer = interrupt("What is your name?");
   return { value: [`Hello, ${answer}!`] };
 }
 
-function finalStep(state: { value: string[] }) {
+function finalStep(state: typeof StateAnnotation.State) {
   return { value: ["Done"] };
 }
 
-// ... build graph with checkpointer ...
+const graph = new StateGraph(StateAnnotation)
+  .addNode("askHuman", askHuman)
+  .addNode("finalStep", finalStep)
+  .addEdge(START, "askHuman")
+  .addEdge("askHuman", "finalStep")
+  .compile({ checkpointer: new MemorySaver() });
+
+const config = { configurable: { thread_id: "1" } };
 
 // First run: hits interrupt
 await graph.invoke({ value: [] }, config);

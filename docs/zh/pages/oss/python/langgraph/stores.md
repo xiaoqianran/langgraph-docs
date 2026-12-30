@@ -54,28 +54,31 @@ memories[-1].dict()
  'key': '07e0caf4-1631-47b7-b15f-65515d4c1843',
  'namespace': ['1', 'memories'],
  'created_at': '2024-10-02T17:22:31.590602+00:00',
- 'updated_at': '2024-10-02T17:22:31.590605+00:00'}
+ 'updated_at': '2024-10-02T17:22:31.590605+00:00',
+ 'score': None}
 ```
 
-每个内存类型都是一个具有某些属性的 Python 类 ([⟦T32⟧](https://reference.langchain.com/python/langgraph.store/base/Item))。我们可以通过使用 `.dict` 进行转换来将其作为字典来访问。
+`store.search` 返回 [⟦T33⟧](https://reference.langchain.com/python/langgraph.store/base/SearchItem)，它是 [⟦T34⟧](https://reference.langchain.com/python/langgraph.store/base/Item) 的子类，添加了 `score`。使用 `.dict` 将其转换为字典。
 
 它所具有的属性有：
 
 * `value`：这块内存的值（本身就是一个字典）
 
-* `key`：该内存在该命名空间中的唯一键
+* `key`：该命名空间中该内存的唯一键
 
-* `namespace`：字符串元组，该内存类型的命名空间> [!注意]
+* `namespace`：字符串元组，该内存类型的命名空间
+
+  > [!注意]
   >
-  > 虽然类型为`tuple[str, ...]`，但转换为 JSON 时可能会序列化为列表（例如，`['1', 'memories']`）。
-
-* `created_at`：创建该内存的时间戳
+  > 虽然类型为`tuple[str, ...]`，但转换为 JSON 时可能会序列化为列表（例如，`['1', 'memories']`）。* `created_at`：创建该内存的时间戳
 
 * `updated_at`：此内存更新的时间戳
 
+* `score`：与`query`的相关性传递给`store.search`； `None` 没有 `query`，没有配置语义搜索，或者没有嵌入的项目
+
 ## 列出命名空间中的项目
 
-在没有 `query` 和没有 `filter` 的情况下调用 [⟦T41⟧](https://reference.langchain.com/python/langgraph/store) （或异步 [⟦T42⟧](https://reference.langchain.com/python/langgraph/store)）会返回存储在 `namespace_prefix` 下的项目，最多为 `limit`。当您不需要语义排名时，可以使用它来枚举名称空间中的所有内容。
+在没有 `query` 和没有 `filter` 的情况下调用 [⟦T49⟧](https://reference.langchain.com/python/langgraph/store) （或异步 [⟦T50⟧](https://reference.langchain.com/python/langgraph/store)）会返回存储在 `namespace_prefix` 下的项目，最多为 `limit`。当您不需要语义排名时，可以使用它来枚举命名空间中的所有内容。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 # Return up to 100 items stored under ("alice", "memories").
@@ -86,7 +89,7 @@ items = store.search(("alice", "memories"), limit=100)
 
 * **`namespace_prefix` 按前缀匹配，但不完全匹配。** `("alice",)` 还会返回 `("alice", "memories")`、`("alice", "preferences")` 等下的项目。要限制为单个级别，请传递完整的命名空间或在 `item.namespace` 上过滤客户端返回的项目。
 * **超过 `limit` 的结果将被静默截断。** 没有溢出信号 - 将 `limit` 设置为高于预期最大值，或使用 `offset` 进行分页。
-* **默认排序取决于商店后端。** `PostgresStore` 和 `AsyncPostgresStore` 返回按 `updated_at` 降序排序的结果（最近更新的最先）。 `InMemoryStore` 按插入顺序返回结果（最近插入的最后一个）。不要依赖跨实现的特定顺序；如果顺序很重要，请在`item.updated_at`上对客户端进行排序。要对大型名称空间进行分页：
+* **默认排序取决于商店后端。** `PostgresStore` 和 `AsyncPostgresStore` 返回按 `updated_at` 降序排序的结果（最近更新的最先）。 `InMemoryStore` 按插入顺序返回结果（最近插入的最后一个）。不要依赖跨实现的特定顺序；如果顺序很重要，请在 `item.updated_at` 上对客户端进行排序。要对大型名称空间进行分页：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 page_size = 50
@@ -100,7 +103,7 @@ while True:
     offset += page_size
 ```
 
-要发现存在哪些命名空间（例如，在列出用户的记忆之前迭代每个用户），请使用 [⟦T60⟧](https://reference.langchain.com/python/langgraph/store) 或 [⟦T61⟧](https://reference.langchain.com/python/langgraph/store)：
+要发现存在哪些命名空间（例如，在列出每个用户的记忆之前迭代每个用户），请使用 [⟦T68⟧](https://reference.langchain.com/python/langgraph/store) 或 [⟦T69⟧](https://reference.langchain.com/python/langgraph/store)：
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 # All namespaces that start with ("alice",), truncated to two levels deep.
@@ -223,7 +226,7 @@ async def update_memory(state: MessagesState, runtime: Runtime[Context]):
 
 ```
 
-您还可以从任何节点访问存储并使用`store.search`方法来获取记忆。内存以可以转换为字典的对象列表的形式返回。
+您还可以从任何节点访问商店并使用`store.search`方法获取记忆。内存以可以转换为字典的对象列表的形式返回。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 memories[-1].dict()
@@ -231,7 +234,8 @@ memories[-1].dict()
  'key': '07e0caf4-1631-47b7-b15f-65515d4c1843',
  'namespace': ['1', 'memories'],
  'created_at': '2024-10-02T17:22:31.590602+00:00',
- 'updated_at': '2024-10-02T17:22:31.590605+00:00'}
+ 'updated_at': '2024-10-02T17:22:31.590605+00:00',
+ 'score': None}
 ```
 
 您可以访问内存并在模型调用中使用它们。
@@ -299,12 +303,12 @@ for update in graph.stream(
 
 要使用内置实现之外的存储后端，请子类 [BaseStore](https://reference.langchain.com/python/langchain-core/stores/BaseStore) 并实现其所需的方法。内置的[InMemoryStore](https://reference.langchain.com/python/langchain-core/stores/InMemoryStore)是最简单的参考实现。
 
-### 基础合约所有五个异步方法都是必需的。同步对应项（`put`、`get`、`delete`、`search`、`list_namespaces`）是可选的，但建议与同步图执行兼容。
+### 基础合约所有五个异步方法都是必需的。同步对应项（`put`、`get`、`delete`、`search`、`list_namespaces`）是可选的，但建议使用以与同步图执行兼容。
 
 |方法|描述 |
 | - | - |
 | `aput(namespace, key, value, index=None)` |存储或覆盖单个项目 |
-| `aget(namespace, key)` |通过键检索单个项目；如果缺失则返回`None` |
+| `aget(namespace, key)` |通过键检索单个项目；如果缺失，请返回`None` |
 | `adelete(namespace, key)` |删除单个项目 |
 | `asearch(namespace_prefix, *, query=None, filter=None, limit=10, offset=0)` |搜索命名空间前缀下的项目；可选地通过语义查询 |
 | `alist_namespaces(*, prefix=None, suffix=None, max_depth=None, limit=100, offset=0)` |列出与前缀/后缀模式匹配的命名空间 |
@@ -347,7 +351,7 @@ CREATE INDEX ON store_items USING gin(namespace);
 
 如果您的后端支持矢量搜索，请在 `asearch` 上实现 `query` 参数：* 接受`query: str | None` 参数。
 * 当`query`不是`None`时，将其嵌入并按余弦相似度对结果进行排序。
-* 当提供 `query` 时，结果应在每个 `Item` 上包含 `score` 字段。
+* 返回带有 `score` 的 [⟦T103⟧](https://reference.langchain.com/python/langgraph.store/base/SearchItem) 结果。对于没有嵌入的项目，将 `score` 保留为 `None`。
 
 如果您的后端不支持矢量搜索，请在传递 `query` 时引发 `NotImplementedError`。
 
