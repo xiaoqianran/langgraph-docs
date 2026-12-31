@@ -12,7 +12,7 @@ Unlike static breakpoints (which pause before or after specific nodes), interrup
 * **`thread_id` is your pointer:** set `config={"configurable": {"thread_id": ...}}` to tell the checkpointer which state to load.
 * **Interrupt payloads surface via `chunk["interrupts"]`:** when streaming with `version="v2"`, the values you pass to `interrupt()` appear in the `interrupts` field of `values` stream parts so you know what the graph is waiting on.
 
-The `thread_id` you choose is effectively your persistent cursor. Reusing it resumes the same checkpoint; using a new value starts a brand-new thread with an empty state.
+The `thread_id` you choose is effectively your persistent cursor. Reusing it resumes the same checkpoint when that checkpoint still exists; using a new value starts a brand-new thread with an empty state. In-memory checkpointers lose checkpoints on restart, so use a durable checkpointer to resume after a restart or from another process. See [checkpointers](/oss/python/langgraph/checkpointers).
 
 ## Pause using `interrupt`
 
@@ -729,6 +729,15 @@ def node_a(state: State):
         print(e)
     return state
 ```
+
+### Failed nodes keep their resume value
+
+When a node raises an error after [`interrupt`](https://reference.langchain.com/python/langgraph/types/interrupt) returns, the checkpoint keeps the resume value. The next run of that node receives the saved value, even if you resume with a different one. For example, if a reviewer sends `"approve"` and the node then fails, resuming with `"deny"` still returns `"approve"` from [`interrupt`](https://reference.langchain.com/python/langgraph/types/interrupt).
+
+* To retry with the same answer, invoke the graph with `None` and the same thread ID.
+* To ask for a new answer, catch errors raised after [`interrupt`](https://reference.langchain.com/python/langgraph/types/interrupt) returns (do not wrap the [`interrupt`](https://reference.langchain.com/python/langgraph/types/interrupt) call itself), return an error flag in state, and use a conditional edge to invoke the node again. That new invocation hits [`interrupt`](https://reference.langchain.com/python/langgraph/types/interrupt) again and can accept a different resume value. See [Validating human input](#validating-human-input).
+
+If a value fails `response_schema` validation, resume again with a corrected value, not with `None`, which can replay the invalid one. See [Define an interrupt response schema](#define-an-interrupt-response-schema).
 
 ### Do not reorder `interrupt` calls within a node
 
