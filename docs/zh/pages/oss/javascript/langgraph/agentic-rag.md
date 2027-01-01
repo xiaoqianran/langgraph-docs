@@ -13,7 +13,7 @@ LangChain 提供基于 [LangGraph](/oss/javascript/langgraph/overview) 原语构
 在本教程中，您将：
 
 1. 获取并预处理文档以供检索。
-2. 为这些文档建立索引以进行语义搜索，并为代理创建检索器工具。
+2. 对这些文档进行索引以进行语义搜索，并为代理创建检索器工具。
 3. 构建一个代理 RAG 系统，可以决定何时使用检索器工具。
 
 ![Hybrid RAG](https://mintcdn.com/langchain-5e9cc07a/I6RpA28iE233vhYX/images/langgraph-hybrid-rag-tutorial.png?fit=max\&auto=format\&n=I6RpA28iE233vhYX\&q=85\&s=855348219691485642b22a1419939ea7)
@@ -33,19 +33,19 @@ LangChain 提供基于 [LangGraph](/oss/javascript/langgraph/overview) 原语构
 安装所需的软件包并设置 API 密钥：
 
 ```bash npm theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-npm install @langchain/langgraph @langchain/openai @langchain/textsplitters cheerio
+npm install @langchain/langgraph @langchain/openai @langchain/textsplitters htmlparser2@12.0.0
 ```
 
 ```bash pnpm theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-pnpm install @langchain/langgraph @langchain/openai @langchain/textsplitters cheerio
+pnpm install @langchain/langgraph @langchain/openai @langchain/textsplitters htmlparser2@12.0.0
 ```
 
 ```bash yarn theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-yarn add @langchain/langgraph @langchain/openai @langchain/textsplitters cheerio
+yarn add @langchain/langgraph @langchain/openai @langchain/textsplitters htmlparser2@12.0.0
 ```
 
 ```bash bun theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-bun add @langchain/langgraph @langchain/openai @langchain/textsplitters cheerio
+bun add @langchain/langgraph @langchain/openai @langchain/textsplitters htmlparser2@12.0.0
 ```
 
 ### 设置LangSmithRAG 应用程序按顺序运行检索和生成。当您运行本教程中的示例时，[LangSmith](/langsmith/observability) 会记录每个查询的跟踪，以便您可以检查检索、工具调用和模型响应。
@@ -64,23 +64,20 @@ export LANGSMITH_API_KEY="..."
 
 **1.获取文档**
 
-使用 [Lilian Weng's blog](https://lilianweng.github.io/) 最近的三篇帖子。使用基于 `fetch` 和 `cheerio` 构建的最小帮助程序获取页面内容：
+使用 [Lilian Weng's blog](https://lilianweng.github.io/) 最近的三篇帖子。使用`fetch`获取页面内容并使用[⟦T26⟧](https://github.com/fb55/htmlparser2)解析：
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
-import * as cheerio from "cheerio";
 import { Document } from "@langchain/core/documents";
 import { RecursiveCharacterTextSplitter } from "@langchain/textsplitters";
+import { DomUtils, parseDocument } from "htmlparser2";
 
-async function loadWebPage(
-  url: string,
-  selector: string = "body",
-): Promise<Document[]> {
+async function loadWebPage(url: string): Promise<Document[]> {
   const response = await fetch(url);
-  const html = await response.text();
-  const $ = cheerio.load(html);
+  const html = parseDocument(await response.text());
+  const body = DomUtils.findAll((element) => element.name === "body", html);
   return [
     new Document({
-      pageContent: $(selector).text(),
+      pageContent: DomUtils.textContent(body),
       metadata: { source: url },
     }),
   ];
@@ -97,7 +94,7 @@ const docs = await Promise.all(urls.map((url) => loadWebPage(url)));
 
 **2.拆分文档**
 
-将获取的文档分割成更小的块，以便索引到向量存储中。有关选择块大小和分割策略的指南，请参阅[Chunk documents for retrieval](/oss/javascript/langchain/chunking)。
+将获取的文档分割成更小的块，以便索引到向量存储中。有关选择块大小和拆分策略的指南，请参阅[Chunk documents for retrieval](/oss/javascript/langchain/chunking)。
 
 ```ts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 const docsList = docs.flat();
@@ -140,9 +137,9 @@ const tools = [tool];
 await tool.invoke({ query: "types of reward hacking" });
 ```
 
-## 生成查询或响应准备好检索器工具后，开始将代理构建为 LangGraph 图。在[Graph API](/oss/javascript/langgraph/graph-api)中，图表由以下部分组成：
+## 生成查询或响应
 
-* **[State](/oss/javascript/langgraph/graph-api#state)**：节点读取和更新的共享数据。本教程使用[⟦T28⟧](/oss/javascript/langgraph/graph-api#using-messages-in-your-graph)，它存储[chat messages](/oss/javascript/langchain/messages)的`messages`列表。
+准备好检索器工具后，开始将代理构建为LangGraph图。在[Graph API](/oss/javascript/langgraph/graph-api)中，图表由以下部分组成：* **[State](/oss/javascript/langgraph/graph-api#state)**：节点读取和更新的共享数据。本教程使用[⟦T28⟧](/oss/javascript/langgraph/graph-api#using-messages-in-your-graph)，它存储[chat messages](/oss/javascript/langchain/messages)的`messages`列表。
 
 * **[Nodes](/oss/javascript/langgraph/graph-api#nodes)**：获取当前状态、运行步骤（例如，调用模型或工具）并返回状态更新的函数。
 
@@ -288,7 +285,7 @@ const gradeDocuments = async (
 
 **2.用不相关的文件进行测试**
 
-使用工具响应中不相关的文档运行此命令：
+使用工具响应中的不相关文档运行此命令：
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { ToolMessage } from "@langchain/core/messages";
@@ -317,7 +314,7 @@ const result = await gradeDocuments(input);
 
 **3.结合相关文件进行测试**
 
-确认相关文件分类如下：
+确认相关文件的分类如下：
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 const input = {

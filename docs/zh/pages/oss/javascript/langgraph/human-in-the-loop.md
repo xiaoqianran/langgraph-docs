@@ -18,17 +18,17 @@
 
 # 中断
 
-中断允许您在特定点暂停图形执行并在继续之前等待外部输入。这可以实现需要外部输入才能继续的人机交互模式。当触发中断时，LangGraph 使用其[persistence](https://docs.langchain.com/oss/javascript/langgraph/persistence.md) 层保存图形状态，并无限期等待，直到恢复执行。中断通过在图形节点中的任意点调用 `interrupt()` 函数来工作。该函数接受向调用者显示的任何 JSON 可序列化值。当您准备好继续时，您可以通过使用 `Command` 重新调用图形来恢复执行，然后该图将成为从节点内部调用 `interrupt()` 的返回值。
+中断允许您在特定点暂停图形执行并在继续之前等待外部输入。这可以实现需要外部输入才能继续的人机交互模式。触发中断时，LangGraph 使用其[persistence](https://docs.langchain.com/oss/javascript/langgraph/persistence.md) 层保存图形状态，并无限期等待，直到恢复执行。中断通过在图形节点中的任意点调用 `interrupt()` 函数来工作。该函数接受向调用者显示的任何 JSON 可序列化值。当您准备好继续时，您可以通过使用 `Command` 重新调用图形来恢复执行，然后该图将成为从节点内部调用 `interrupt()` 的返回值。
 
 与静态断点（在特定节点之前或之后暂停）不同，中断是动态的：它们可以放置在代码中的任何位置，并且可以根据应用程序逻辑设置条件。
 
 * **检查点保留您的位置：** 检查点写入准确的图形状态，以便您可以稍后恢复，即使处于错误状态也是如此。
 * **`thread_id` 是您的指针：** 使用 `{ configurable: { thread_id: ... } }` 作为 `invoke` 方法的选项来告诉检查指针要加载哪个状态。
-* **中断有效负载表面为`__interrupt__`：**您传递给`interrupt()`的值返回到`__interrupt__`字段中的调用者，以便您知道图表正在等待什么。
+* **中断有效负载表面为`__interrupt__`：**您传递给`interrupt()`的值返回到`__interrupt__`字段中的调用者，以便您知道图表正在等待什么。您选择的 `thread_id` 实际上是您的持久光标。当该检查点仍然存在时，重用它会恢复相同的检查点；使用新值启动一个处于空状态的全新线程。内存中检查点在重新启动时会丢失检查点，因此请使用持久检查点在重新启动后或从另一个进程恢复。参见[checkpointers](https://docs.langchain.com/oss/javascript/langgraph/checkpointers.md)。
 
-您选择的 `thread_id` 实际上是您的持久光标。重用它会恢复相同的检查点；使用新值启动一个处于空状态的全新线程。
+## 使用 `interrupt` 暂停
 
-## 使用 `interrupt` 暂停[⟦T44⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 函数暂停图形执行并向调用者返回一个值。当您在节点内调用 [⟦T45⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 时，LangGraph 会保存当前图形状态并等待您通过输入恢复执行。
+[⟦T44⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 函数暂停图形执行并向调用者返回一个值。当您在节点内调用 [⟦T45⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 时，LangGraph 会保存当前图形状态并等待您通过输入恢复执行。
 
 要使用[⟦T46⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)，您需要：
 
@@ -52,15 +52,15 @@ async function approvalNode(state: State) {
 
 1. **图形执行在调用 [⟦T49⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 的确切位置暂停**
 
-2. **使用检查指针保存状态**，以便稍后可以恢复执行，在生产中，这应该是一个持久的检查指针（例如由数据库支持）
-
-3. **在`__interrupt__`下将值返回**给调用者；它可以是任何 JSON 可序列化的值（字符串、对象、数组等）
+2. **使用检查指针保存状态**，以便稍后可以恢复执行，在生产中，这应该是一个持久的检查指针（例如由数据库支持）3. **在`__interrupt__`下将值返回**给调用者；它可以是任何 JSON 可序列化的值（字符串、对象、数组等）
 
 4. **Graph 无限期地等待**，直到您通过响应恢复执行
 
 5. 当您恢复时，**响应会被传回**节点，成为`interrupt()`调用的返回值
 
-## 恢复中断中断暂停执行后，您可以通过使用包含恢复值的 `Command` 再次调用它来恢复图表。恢复值被传递回`interrupt`调用，允许节点继续使用外部输入执行。
+## 恢复中断
+
+中断暂停执行后，您可以通过使用包含恢复值的 `Command` 再次调用它来恢复图表。恢复值被传递回`interrupt`调用，允许节点继续使用外部输入执行。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 import { Command } from "@langchain/langgraph";
@@ -85,15 +85,15 @@ await graph.invoke(new Command({ resume: true }), config);
 * 恢复时必须使用与中断发生时使用的**相同的线程 ID**
 * 传递给`new Command({ resume: ... })`的值成为[⟦T55⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)调用的返回值
 * 节点从恢复时调用[⟦T56⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)的节点开始重新启动，因此[⟦T57⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)之前的任何代码都会再次运行
-* 您可以传递任何 JSON 可序列化值作为恢复值，当您指定 Zod `responseSchema` 时需要进行验证
-
-> [!警告]
+* 您可以传递任何 JSON 可序列化值作为恢复值，当您指定 Zod `responseSchema` 时需要进行验证> [!警告]
 >
 > `new Command({ resume: ... })` 是**唯一** `Command` 模式，旨在作为 `invoke()`/`stream()` 的输入。其他`Command`参数（`update`、`goto`、`graph`）是为[returning from node functions](https://docs.langchain.com/oss/javascript/langgraph/graph-api.md#command)设计的。不要传递 `new Command({ update: ... })` 作为输入来继续多轮对话。而是传递一个普通的输入对象。
 
 ## 定义中断响应模式
 
-[⟦T69⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 的 `responseSchema` 选项描述了恢复图表时预期的输入。客户端可以使用该架构来呈现键入的输入表单。> [!注意]
+[⟦T69⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 的 `responseSchema` 选项描述了恢复图表时预期的输入。客户端可以使用该架构来呈现键入的输入表单。
+
+> [!注意]
 >
 > 中断响应模式需要 `@langchain/langgraph` 版本 1.4.16 或更高版本。
 
@@ -140,15 +140,15 @@ const resumed = await graph.invoke(
 console.log(resumed.answer);
 ```
 
-使用 Zod 模式，`interrupt()` 返回解析后的值。在此示例中，结果为 `{ approved: true, note: "" }`，包括默认的 `note`。无效输入引发 `ZodError`；您可以使用相同的线程 ID 使用更正后的 `new Command({ resume: ... })` 重试。
-
-您还可以将 JSON Schema 对象作为 `responseSchema` 传递。 LangGraph 暴露该对象不变，但**不**针对它验证简历值。当您省略 `responseSchema` 时，中断没有 `response_schema` 字段，并且恢复值无需架构验证即可通过。
+使用 Zod 模式，`interrupt()` 返回解析后的值。在此示例中，结果为 `{ approved: true, note: "" }`，包括默认的 `note`。无效输入引发 `ZodError`；您可以使用相同的线程 ID 使用更正后的 `new Command({ resume: ... })` 重试。您还可以将 JSON Schema 对象作为 `responseSchema` 传递。 LangGraph 暴露该对象不变，但**不**针对它验证简历值。当您省略 `responseSchema` 时，中断没有 `response_schema` 字段，并且恢复值无需架构验证即可通过。
 
 Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑器。 Studio 组件的此预览使用带有批准、注释和数字金额字段的示例数据。
 
 ![Studio interrupt form with an approval toggle, a note field, and a numeric amount set to 125.50](https://mintcdn.com/langchain-5e9cc07a/u62GP5wl5NeQqwjE/images/langgraph-interrupt-response-schema.png?fit=max\&auto=format\&n=u62GP5wl5NeQqwjE\&q=85\&s=b10304786d356849862616a60b74aa3d)
 
-## 常见模式中断解锁的关键是能够暂停执行并等待外部输入。这对于各种用例都很有用，包括：
+## 常见模式
+
+中断解锁的关键是能够暂停执行并等待外部输入。这对于各种用例都很有用，包括：
 
 * [Approval workflows](#approve-or-reject)：在执行关键操作（API 调用、数据库更改、金融交易）之前暂停
 * [Handling multiple interrupts](#handling-multiple-interrupts)：在单次调用中恢复多个中断时，将中断 ID 与恢复值配对
@@ -156,9 +156,7 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 * [Interrupting tool calls](#interrupts-in-tools)：执行工具调用前暂停，以在执行前查看和编辑工具调用
 * [Validating human input](#validating-human-input)：在继续下一步验证人工输入之前暂停
 
-### 具有人机交互 (HITL) 中断的流
-
-在构建具有人机循环工作流程的交互式代理时，您可以流式传输消息块以实现实时反馈并在同一循环中处理中断。直播直到运行暂停，询问用户，然后再次直播并恢复`Command`。重复此操作，直至运行结束且不间断。
+### 具有人机交互 (HITL) 中断的流在构建具有人机循环工作流程的交互式代理时，您可以流式传输消息块以实现实时反馈并在同一循环中处理中断。直播直到运行暂停，询问用户，然后再次直播并恢复`Command`。重复此操作，直至运行完成且不间断。
 
 使用 `"messages"` 和 `"updates"` 流模式，如果图有子图，则使用 `subgraphs: true`：
 
@@ -198,14 +196,14 @@ while (true) {
 
 > [卡][View example trace](https://smith.langchain.com/public/3c9a7b0a-b30b-4619-a357-c9d5165884de/r)
 >
-> 为此示例打开公共 LangSmith 运行。* **`[namespace, mode, chunk]`**：具有多种流模式和`subgraphs: true`，每个块都是源图的命名空间（根图为空）、流模式和数据的元组
+> 为此示例打开公共 LangSmith 运行。
+
+* **`[namespace, mode, chunk]`**：具有多种流模式和`subgraphs: true`，每个块都是源图的命名空间（根图为空）、流模式和数据的元组
 * **`isInterrupted(chunk)`**：对于当图形暂停时在`__interrupt__`下承载待处理中断的`"updates"`块为真
 * **`subgraphs: true`**：也从嵌套图中传输消息块。无论哪种方式，子图中引发的中断都会到达根图的更新。
 * **`new Command({ resume: ... })`**：使用用户提供的数据恢复图形执行
 
-### 处理多个中断
-
-当并行分支同时中断时（例如，扇出到多个节点，每个节点都调用`interrupt()`），您可能需要在单次调用中恢复多个中断。
+### 处理多个中断当并行分支同时中断时（例如，扇出到多个节点，每个节点都调用`interrupt()`），您可能需要在单次调用中恢复多个中断。
 当通过一次调用恢复多个中断时，将每个中断 ID 映射到其恢复值。
 这可确保每个响应在运行时与正确的中断配对。
 
@@ -304,7 +302,9 @@ const approvalNode: typeof State.Node = (state) => {
     return new Command({ goto: "cancel" });
   }
 }
-```仅当恢复值恰好为`true`时，节点才会继续。如果没有 [response schema](#define-an-interrupt-response-schema)，LangGraph 不会验证简历值，并且像 `"no"` 这样的字符串在 JavaScript 中是真实的。 `=== true` 比较将所有其他值路由到 `cancel`。
+```
+
+仅当恢复值恰好为`true`时，节点才会继续。如果没有 [response schema](#define-an-interrupt-response-schema)，LangGraph 不会验证简历值，并且像 `"no"` 这样的字符串在 JavaScript 中是真实的。 `=== true` 比较将所有其他值路由到 `cancel`。
 
 当您恢复图表时，通过 `true` 批准或 `false` 拒绝：
 
@@ -384,9 +384,7 @@ const reviewNode: typeof State.Node = (state) => {
   // Update the state with the edited version
   return { generatedText: editedContent };
 }
-```
-
-恢复时，提供编辑后的内容：
+```恢复时，提供编辑后的内容：
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 await graph.invoke(
@@ -482,7 +480,9 @@ const sendEmailTool = tool(
     }),
   },
 );
-```当您希望批准逻辑与工具本身一起存在时，这种方法非常有用，使其可以在图表的不同部分中重复使用。 LLM 可以自然地调用该工具，每当调用该工具时中断就会暂停执行，允许您批准、编辑或取消操作。
+```
+
+当您希望批准逻辑与工具本身一起存在时，这种方法非常有用，使其可以在图表的不同部分中重复使用。 LLM 可以自然地调用该工具，每当调用该工具时中断就会暂停执行，允许您批准、编辑或取消操作。
 
 > [手风琴] 完整示例
 >
@@ -589,13 +589,13 @@ const sendEmailTool = tool(
 
 ### 验证人工输入
 
-有时您需要验证人类的输入并重新提示该值是否无效。推荐的方法是调用`interrupt()` **每次节点调用一次**，从状态中存储错误消息的节点返回，并使用**条件边**循环回节点，直到提供有效值。
-
-> [!警告]
+有时您需要验证人类的输入并重新提示该值是否无效。推荐的方法是调用`interrupt()` **每次节点调用一次**，从状态中存储错误消息的节点返回，并使用**条件边**循环回节点，直到提供有效值。> [!警告]
 >
-> **避免 `while True` + `interrupt()` 在单个节点内循环。** 因为节点在每次恢复时都从头重新运行（请参阅 [Rules of interrupts](#rules-of-interrupts)），所以多次调用 `interrupt()` 的循环会导致每个恢复重播所有先前的迭代：第一个恢复重播 1 次迭代，第二次重播 2 次迭代，依此类推。
+> **避免 `while True` + `interrupt()` 在单个节点内循环。** 因为节点在每次恢复时都从头重新运行（请参阅 [Rules of interrupts](#rules-of-interrupts)），多次调用 `interrupt()` 的循环会导致每个恢复重播所有先前的迭代：第一个恢复重播 1 次迭代，第二次重播 2 次迭代，依此类推。
 
-正确的模式：1. 将重新提示的问题存储在状态中（例如`pendingQuestion`）。
+正确的模式：
+
+1. 将重新提示的问题存储在状态中（例如`pendingQuestion`）。
 2. 在节点中，调用`interrupt()` **恰好一次**，从状态传递当前问题。
 3. 如果答案无效，则返回更新后的`pendingQuestion`，以便下次调用重新提示。
 4. 使用`addConditionalEdges`路由回节点，直到收集到有效值。
@@ -624,7 +624,7 @@ const getAgeNode: typeof State.Node = (state) => {
 >
 > 为此示例打开公共 LangSmith 运行。
 
-在此示例中，无效答案会导致节点返回更新后的问题。在同一个图运行期间，条件边再次调用该节点，并且此新调用在`interrupt()`处暂停。在稍后的恢复中，节点仍会从头开始重新启动，因此 `interrupt()` 之前的任何代码都会再次运行。参见[Rules of interrupts](#rules-of-interrupts)。
+在此示例中，无效答案会导致节点返回更新后的问题。在同一图运行期间，条件边再次调用该节点，并且此新调用在`interrupt()`处暂停。在稍后恢复时，节点仍会从头开始重新启动，因此 `interrupt()` 之前的任何代码都会再次运行。参见[Rules of interrupts](#rules-of-interrupts)。
 
 > [手风琴] 完整示例
 >
@@ -676,9 +676,9 @@ const getAgeNode: typeof State.Node = (state) => {
 > console.log(final.age); // -> 30
 > ```
 
-## 中断规则
+## 中断规则当您在节点内调用 [⟦T110⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 时，LangGraph 会引发异常，指示运行时暂停，从而暂停执行。该异常通过调用堆栈向上传播并被运行时捕获，通知图保存当前状态并等待外部输入。
 
-当您在节点内调用 [⟦T110⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 时，LangGraph 通过引发异常来通知运行时暂停，从而暂停执行。该异常通过调用堆栈向上传播并被运行时捕获，通知图保存当前状态并等待外部输入。当执行恢复时（在您提供请求的输入之后），运行时会从头开始重新启动整个节点 - 它不会从调用 [⟦T111⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 的确切行恢复。这意味着在 [⟦T112⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 之前运行的任何代码都将再次执行。因此，在处理中断时需要遵循一些重要规则，以确保它们按预期运行。
+当执行恢复时（在您提供请求的输入之后），运行时会从头开始重新启动整个节点 - 它不会从调用 [⟦T111⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 的确切行恢复。这意味着在 [⟦T112⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 之前运行的任何代码都将再次执行。因此，在处理中断时需要遵循一些重要规则，以确保它们按预期运行。
 
 ### 不要将 `interrupt` 调用包装在 try/catch 中
 
@@ -732,11 +732,18 @@ async function nodeA(state: State) {
 }
 ```
 
+### 失败的节点保留其恢复值当节点在 [⟦T118⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 返回后引发错误时，检查点将保留恢复值。即使您使用不同的值继续运行，该节点的下一次运行也会收到保存的值。例如，如果审阅者发送 `"approve"` 并且节点随后失败，则使用 `"deny"` 恢复仍会从 [⟦T122⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 返回 `"approve"`。
+
+* 要使用相同的答案重试，请使用 `null` 和相同的线程 ID 调用图表。
+* 要请求新答案，请捕获[⟦T124⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)返回后引发的错误（不要包装[⟦T125⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)调用本身），在状态中返回错误标志，并使用条件边再次调用节点。新的调用再次命中[⟦T126⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)，并且可以接受不同的恢复值。参见[Validating human input](#validating-human-input)。
+
+如果某个值未通过 `responseSchema` 验证，请使用更正后的值再次恢复，而不是使用 `null`，后者可能会重放无效值。参见[Define an interrupt response schema](#define-an-interrupt-response-schema)。
+
 ### 不要在节点内重新排序 `interrupt` 调用
 
-在单个节点中使用多个中断是很常见的，但是如果处理不仔细，这可能会导致意外的行为。当节点包含多个中断调用时，LangGraph 保留特定于执行该节点的任务的恢复值列表。每当执行恢复时，它都会从节点的开头开始。对于遇到的每个中断，LangGraph 检查任务的恢复列表中是否存在匹配的值。匹配**严格基于索引**，因此节点内中断调用的顺序很重要。
+在单个节点中使用多个中断是很常见的，但是如果处理不仔细，这可能会导致意外的行为。当节点包含多个中断调用时，LangGraph 会保留特定于执行该节点的任务的恢复值列表。每当执行恢复时，它都会从节点的开头开始。对于遇到的每个中断，LangGraph 检查任务的恢复列表中是否存在匹配的值。匹配**严格基于索引**，因此节点内中断调用的顺序很重要。
 
-* ✅ 保持 [⟦T119⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 调用在节点执行之间保持一致
+* ✅ 保持 [⟦T130⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 调用在节点执行之间保持一致
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 async function nodeA(state: State) {
@@ -753,8 +760,8 @@ async function nodeA(state: State) {
 }
 ```
 
-* 🔴 不要有条件地跳过节点内的 [⟦T120⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 调用
-* 🔴 不要使用跨执行不确定的逻辑来循环 [⟦T121⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 调用，包括 `while True` 验证循环。使用条件边代替（参见[Validating human input](#validating-human-input)）
+* 🔴 不要有条件地跳过节点内的 [⟦T131⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 调用
+* 🔴 不要使用跨执行不确定的逻辑来循环 [⟦T132⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 调用，包括 `while True` 验证循环。使用条件边代替（参见[Validating human input](#validating-human-input)）
 
 ```typescript Skipping interrupts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 const nodeA: GraphNode<typeof State> = async (state) => {
@@ -791,7 +798,7 @@ const nodeA: GraphNode<typeof State> = async (state) => {
 
 根据使用的检查指针，复杂值可能无法序列化（例如，您无法序列化函数）。为了使您的图表适应任何部署，最佳实践是仅使用可以合理序列化的值。
 
-* ✅ 将简单的 JSON 可序列化类型传递给 [⟦T124⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)
+* ✅ 将简单的 JSON 可序列化类型传递给 [⟦T135⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)
 * ✅ 传递具有简单值的字典/对象
 
 ```typescript Simple values theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
@@ -818,7 +825,7 @@ const nodeA: GraphNode<typeof State> = async (state) => {
 }
 ```
 
-* 🔴不要将函数、类实例或其他复杂对象传递给[⟦T125⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)
+* 🔴不要将函数、类实例或其他复杂对象传递给[⟦T136⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)
 
 ```typescript Functions theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 function validateInput(value: string): boolean {
@@ -854,12 +861,12 @@ const nodeA: GraphNode<typeof State> = async (state) => {
 }
 ```### 在`interrupt`之前调用的副作用必须是幂等的
 
-因为中断是通过重新运行调用它们的节点来工作的，所以在 [⟦T127⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 之前调用的副作用应该（理想情况下）是幂等的。对于上下文来说，幂等性意味着可以多次应用相同的操作，而不会改变初始执行之外的结果。
+因为中断是通过重新运行调用它们的节点来工作的，所以在 [⟦T138⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 之前调用的副作用应该（理想情况下）是幂等的。对于上下文来说，幂等性意味着可以多次应用相同的操作，而不会改变初始执行之外的结果。
 
-例如，您可能有一个 API 调用来更新节点内的记录。如果在调用之后调用[⟦T128⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)，则当节点恢复时它将重新运行多次，可能会覆盖初始更新或创建重复记录。
+例如，您可能有一个 API 调用来更新节点内的记录。如果在调用之后调用[⟦T139⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)，则当节点恢复时它将重新运行多次，可能会覆盖初始更新或创建重复记录。
 
-* ✅ 在[⟦T129⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)之前使用幂等操作
-* ✅ 在 [⟦T130⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 调用之后放置副作用
+* ✅ 在[⟦T140⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)之前使用幂等操作
+* ✅ 在 [⟦T141⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 调用之后放置副作用
 * ✅ 如果可能，将副作用分离到单独的节点中
 * ✅ 在长时间中断后，在变异副作用发生之前重新读取外部状态（价格、库存、政策）。不要假设暂停前的世界仍然有效。
 
@@ -917,8 +924,8 @@ const notificationNode: GraphNode<typeof State> = async (state) => {
 
   return state;
 }
-```* 🔴[⟦T131⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)之前不要进行非幂等操作
-* 🔴 在未检查新记录是否存在的情况下不要创建新记录
+```* 🔴[⟦T142⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)之前不要进行非幂等操作
+* 🔴 在未检查记录是否存在的情况下不要创建新记录
 
 ```typescript Creating records theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 const nodeA: GraphNode<typeof State> = async (state) => {
@@ -953,11 +960,11 @@ const nodeA: GraphNode<typeof State> = async (state) => {
 某些工作流程使用外部系统进行审批和作业执行。在这种情况下，请将恢复值视为操作员返回的确认，而不是批准决定本身。
 
 * 在一个节点中提交受管理的作业，并在单独的中断之前检查其标识符。
-* 在恢复时，观察外部系统中该作业的状态。如果仍待批准，请再次致电[⟦T132⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)，而不是提交新作业。
+* 在恢复时，观察该作业在外部系统中的状态。如果仍待批准，请再次致电[⟦T143⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)，而不是提交新作业。
 * 如果权限在暂停期间可能发生变化，请在执行批准的操作之前确认该权限仍然被授予。如果撤销必须立即生效，请在提交效果的位置强制执行该检查。
 * 如果请求发生变化，请提交新的受管作业，而不是通过恢复有效负载重写原始作业。
 
-## 与称为函数的子图一起使用当调用节点内的子图时，父图将从调用子图并触发[⟦T133⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)的**节点**开始处恢复执行。同样，**子图**也会从调用 [⟦T134⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 的节点的开头开始恢复。
+## 与称为函数的子图一起使用当调用节点内的子图时，父图将从调用子图并触发[⟦T144⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt)的**节点**开始处恢复执行。同样，**子图**也会从调用 [⟦T145⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 的节点的开头开始恢复。
 
 ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 async function nodeInParentGraph(state: State) {
@@ -977,11 +984,11 @@ async function nodeInSubgraph(state: State) {
 
 ## 使用中断进行调试
 
-要调试和测试图表，您可以使用静态中断作为断点，一次单步执行一个节点的图表执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interruptBefore` 和 `interruptAfter` 来设置这些。
+要调试和测试图形，您可以使用静态中断作为断点，一次单步执行一个节点的图形执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interruptBefore` 和 `interruptAfter` 来设置这些。
 
 > [!注意]
 >
-> **不**建议将静态中断用于人机交互工作流程。请改用 [⟦T137⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 函数。> [选项卡] 编译时
+> **不**建议将静态中断用于人机交互工作流程。请改用 [⟦T148⟧](https://reference.langchain.com/javascript/langchain-langgraph/index/interrupt) 函数。> [选项卡] 编译时
 >
 > ```typescript theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > const graph = builder.compile({
@@ -1032,7 +1039,7 @@ async function nodeInSubgraph(state: State) {
 > 2. `interruptBefore` 指定执行该节点之前应暂停执行的节点。
 > 3. `interruptAfter` 指定该节点执行完毕后应暂停执行的节点。
 > 4. 运行图表直至遇到第一个断点。
-> 5. 通过传递 `null` 作为输入和相同的中断设置来恢复。该图运行直到下一个断点。如果在恢复时忽略中断设置，则执行将在没有这些断点的情况下继续。
+> 5. 通过传递`null`作为输入和相同的中断设置来恢复。该图运行直到下一个断点。如果在恢复时忽略中断设置，则执行将在没有这些断点的情况下继续。
 
 > [!提示]
 >

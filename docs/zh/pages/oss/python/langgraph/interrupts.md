@@ -12,15 +12,13 @@
 * **`thread_id` 是你的指针：** 设置 `config={"configurable": {"thread_id": ...}}` 告诉检查指针要加载哪个状态。
 * **通过 `chunk["interrupts"]` 呈现中断负载：** 使用 `version="v2"` 进行流式传输时，传递给 `interrupt()` 的值出现在 `values` 流部分的 `interrupts` 字段中，以便您知道图表正在等待什么。
 
-您选择的 `thread_id` 实际上是您的持久光标。重用它会恢复相同的检查点；使用新值启动一个处于空状态的全新线程。
+您选择的 `thread_id` 实际上是您的持久光标。当该检查点仍然存在时，重用它会恢复相同的检查点；使用新值启动一个处于空状态的全新线程。内存中检查点在重新启动时会丢失检查点，因此请使用持久检查点在重新启动后或从另一个进程恢复。参见[checkpointers](/oss/python/langgraph/checkpointers)。
 
 ## 使用 `interrupt` 暂停
 
 [⟦T45⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 函数暂停图形执行并向调用者返回一个值。当您在节点内调用 [⟦T46⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 时，LangGraph 会保存当前图形状态并等待您通过输入恢复执行。
 
-要使用[⟦T47⟧](https://reference.langchain.com/python/langgraph/types/interrupt)，您需要：
-
-1. 用于持久化图形状态的**检查点**（在生产中使用持久检查点）
+要使用[⟦T47⟧](https://reference.langchain.com/python/langgraph/types/interrupt)，您需要：1. 用于持久化图形状态的**检查点**（在生产中使用持久检查点）
 2. 配置中的 **线程 ID**，以便运行时知道从哪个状态恢复
 3. 在要暂停的地方调用`interrupt()`（有效负载必须是JSON可序列化的）
 
@@ -35,7 +33,9 @@ def approval_node(state: State):
     return {"approved": approved}
 ```
 
-当您拨打 [⟦T49⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 时，会发生以下情况：1. **图形执行在调用 [⟦T50⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 的确切位置暂停**
+当您拨打 [⟦T49⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 时，会发生以下情况：
+
+1. **图形执行在调用 [⟦T50⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 的确切位置暂停**
 
 2. **使用检查指针保存状态**，以便稍后可以恢复执行，在生产中，这应该是一个持久的检查指针（例如由数据库支持）
 
@@ -47,9 +47,7 @@ def approval_node(state: State):
 
 ## 恢复中断
 
-中断暂停执行后，您可以通过使用包含恢复值的 `Command` 再次调用它来恢复图表。恢复值被传递回`interrupt`调用，允许节点继续使用外部输入执行。
-
-对于 `version="v2"`，`graph.invoke(...)` 返回 [⟦T59⟧](https://reference.langchain.com/python/langgraph/types/GraphOutput)。它的 `interrupts` 字段保存传递给 `interrupt()` 的有效负载，其 `value` 字段保存图状态。
+中断暂停执行后，您可以通过使用包含恢复值的 `Command` 再次调用它来恢复图表。恢复值被传递回`interrupt`调用，允许节点继续使用外部输入执行。对于 `version="v2"`，`graph.invoke(...)` 返回 [⟦T59⟧](https://reference.langchain.com/python/langgraph/types/GraphOutput)。它的 `interrupts` 字段保存传递给 `interrupt()` 的有效负载，其 `value` 字段保存图状态。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 from langgraph.types import Command
@@ -77,7 +75,9 @@ resumed = graph.invoke(Command(resume=True), config=config, version="v2")
 >
 > 如果没有 `version="v2"`，`graph.invoke(...)` 表面会在 `result["__interrupt__"]` 下中断。
 
-**恢复要点：*** 恢复时必须使用与中断发生时使用的**相同的线程 ID**
+**恢复要点：**
+
+* 恢复时必须使用与中断发生时使用的**相同的线程 ID**
 * 传递给`Command(resume=...)`的值成为[⟦T67⟧](https://reference.langchain.com/python/langgraph/types/interrupt)调用的返回值
 * 节点从恢复时调用[⟦T68⟧](https://reference.langchain.com/python/langgraph/types/interrupt)的节点开始重新启动，因此[⟦T69⟧](https://reference.langchain.com/python/langgraph/types/interrupt)之前的任何代码都会再次运行
 * 您可以传递任何 JSON 可序列化值作为恢复值，当您指定类型化 `response_schema` 时需要进行验证
@@ -88,11 +88,11 @@ resumed = graph.invoke(Command(resume=True), config=config, version="v2")
 
 ## 定义中断响应模式
 
-[⟦T81⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 的 `response_schema` 参数描述了恢复图表时预期的输入。客户端可以使用该架构来呈现键入的输入表单。
-
-> [!注意]
+[⟦T81⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 的 `response_schema` 参数描述了恢复图表时预期的输入。客户端可以使用该架构来呈现键入的输入表单。> [!注意]
 >
-> 中断响应模式需要`langgraph>=1.2.12`。传递 Pydantic 模型类、来自 `typing_extensions` 的 `TypedDict` 或数据类来验证简历值。 LangGraph 将类型转换为 JSON Schema 并将其包含在 `Interrupt.response_schema` 中，与中断的 `value` 负载分开。该模式可用于返回调用者的中断和检查点任务中断。
+> 中断响应模式需要`langgraph>=1.2.12`。
+
+传递 Pydantic 模型类、来自 `typing_extensions` 的 `TypedDict` 或数据类来验证简历值。 LangGraph 将类型转换为 JSON Schema 并将其包含在 `Interrupt.response_schema` 中，与中断的 `value` 负载分开。该模式可用于返回调用者的中断和检查点任务中断。
 
 此示例使用 LangGraph 中断测试的批准模式：
 
@@ -150,12 +150,12 @@ Studio 将中断响应架构呈现为键入的输入字段而不是 JSON 编辑�
 * [Approval workflows](#approve-or-reject)：在执行关键操作（API 调用、数据库更改、金融交易）之前暂停
 * [Handling multiple interrupts](#handling-multiple-interrupts)：在单次调用中恢复多个中断时，将中断 ID 与恢复值配对
 * [Review and edit](#review-and-edit-state)：让人们在继续之前检查和修改LLM输出或工具调用
-* [Interrupting tool calls](#interrupts-in-tools)：执行工具调用前暂停，以便在执行前查看和编辑工具调用
+* [Interrupting tool calls](#interrupts-in-tools)：执行工具调用前暂停，以在执行前查看和编辑工具调用
 * [Validating human input](#validating-human-input)：在继续下一步验证人工输入之前暂停
 
 ### 具有人机交互 (HITL) 中断的流
 
-在构建具有人机循环工作流程的交互式代理时，您可以流式传输消息块以实现实时反馈并在同一循环中处理中断。直播直到运行暂停，询问用户，然后再次直播并恢复`Command`。重复此操作，直至运行结束且不间断。
+在构建具有人机循环工作流程的交互式代理时，您可以流式传输消息块以实现实时反馈并在同一循环中处理中断。直播直到运行暂停，询问用户，然后再次直播并恢复`Command`。重复此操作，直至运行完成且不间断。
 
 使用 `"messages"` 和 `"values"` 流模式，如果图有子图，则使用 `subgraphs=True`：
 
@@ -351,7 +351,7 @@ graph.invoke(Command(resume=False), config=config, version="v2")
 > print(resumed.value["status"])
 > ```
 >
->>【卡】[View example trace](https://smith.langchain.com/public/7b654d4b-c773-4183-8b00-ca0457104e9f/r)
+>>【卡片】[View example trace](https://smith.langchain.com/public/7b654d4b-c773-4183-8b00-ca0457104e9f/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
@@ -429,7 +429,7 @@ graph.invoke(
 > print(final_state.value["generated_text"])  # -> "Improved draft after review"
 > ```
 >
->>【卡】[View example trace](https://smith.langchain.com/public/d7dff951-4b3d-4945-ac71-61fa4b130f81/r)
+>>【卡片】[View example trace](https://smith.langchain.com/public/d7dff951-4b3d-4945-ac71-61fa4b130f81/r)
 >>
 >> 为此示例打开公共 LangSmith 运行。
 
@@ -573,7 +573,7 @@ def send_email(to: str, subject: str, body: str):
 
 有时您需要验证人类的输入并重新提示该值是否无效。推荐的方法是调用`interrupt()` **每次节点调用一次**，从状态中存储错误消息的节点返回，并使用**条件边**循环回节点，直到提供有效值。> [!警告]
 >
-> **避免 `while True` + `interrupt()` 在单个节点内循环。** 因为节点在每次恢复时都从头重新运行（请参阅 [Rules of interrupts](#rules-of-interrupts)），所以多次调用 `interrupt()` 的循环会导致每个恢复重播所有先前的迭代：第一个恢复重播 1 次迭代，第二次重播 2 次迭代，依此类推。
+> **避免 `while True` + `interrupt()` 在单个节点内循环。** 因为节点在每次恢复时都从头重新运行（请参阅 [Rules of interrupts](#rules-of-interrupts)），多次调用 `interrupt()` 的循环会导致每个恢复重播所有先前的迭代：第一个恢复重播 1 次迭代，第二次重播 2 次迭代，依此类推。
 
 正确的模式：
 
@@ -612,7 +612,7 @@ builder.add_edge(START, "collect_age")
 builder.add_conditional_edges("collect_age", route)
 ```
 
-在此示例中，无效答案会导致节点返回更新后的问题。在同一图运行期间，条件边再次调用该节点，并且此新调用在`interrupt()`处暂停。在稍后的恢复中，节点仍会从头开始重新启动，因此 `interrupt()` 之前的任何代码都会再次运行。参见[Rules of interrupts](#rules-of-interrupts)。
+在此示例中，无效答案会导致节点返回更新后的问题。在同一图运行期间，条件边再次调用该节点，并且此新调用在`interrupt()`处暂停。在稍后的恢复中，节点仍然从头开始重新启动，因此 `interrupt()` 之前的任何代码都会再次运行。参见[Rules of interrupts](#rules-of-interrupts)。
 
 > [手风琴] 完整示例
 >
@@ -666,11 +666,11 @@ builder.add_conditional_edges("collect_age", route)
 
 ## 中断规则当您在节点内调用 [⟦T129⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 时，LangGraph 通过引发异常来通知运行时暂停，从而暂停执行。该异常通过调用堆栈向上传播并被运行时捕获，通知图保存当前状态并等待外部输入。
 
-当执行恢复时（在提供请求的输入之后），运行时会从头开始重新启动整个节点 - 它不会从调用 [⟦T130⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 的确切行恢复。这意味着在 [⟦T131⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 之前运行的任何代码都将再次执行。因此，在处理中断时需要遵循一些重要规则，以确保它们按预期运行。
+当执行恢复时（在您提供请求的输入之后），运行时会从头开始重新启动整个节点 - 它不会从调用 [⟦T130⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 的确切行恢复。这意味着在 [⟦T131⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 之前运行的任何代码都将再次执行。因此，在处理中断时需要遵循一些重要规则，以确保它们按预期运行。
 
 ### 不要将 `interrupt` 调用包装在 try/ except 中
 
-[⟦T133⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 在调用点暂停执行的方法是抛出一个特殊的异常。如果将 [⟦T134⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用包装在 try/ except 块中，您将捕获此异常，并且中断将不会传递回图表。
+[⟦T133⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 在调用时暂停执行的方法是抛出一个特殊的异常。如果将 [⟦T134⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用包装在 try/except 块中，您将捕获此异常，并且中断将不会传递回图表。
 
 * ✅ 将 [⟦T135⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用与容易出错的代码分开
 * ✅ 在 try/ except 块中使用特定的异常类型
@@ -712,11 +712,18 @@ def node_a(state: State):
     return state
 ```
 
-### 不要在节点内重新排序 `interrupt` 调用在单个节点中使用多个中断是很常见的，但是如果处理不仔细，这可能会导致意外的行为。
+### 失败的节点保留其恢复值当节点在 [⟦T137⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 返回后引发错误时，检查点将保留恢复值。即使您使用不同的值继续运行，该节点的下一次运行也会收到保存的值。例如，如果审阅者发送 `"approve"` 并且节点随后失败，则使用 `"deny"` 恢复仍会从 [⟦T141⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 返回 `"approve"`。
 
-当节点包含多个中断调用时，LangGraph 会保留特定于执行该节点的任务的恢复值列表。每当执行恢复时，它都会从节点的开头开始。对于遇到的每个中断，LangGraph 检查任务的恢复列表中是否存在匹配的值。匹配**严格基于索引**，因此节点内中断调用的顺序很重要。
+* 要使用相同的答案重试，请使用 `None` 和相同的线程 ID 调用图表。
+* 要请求新答案，请捕获 [⟦T143⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 返回后引发的错误（不要包装 [⟦T144⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用本身），在状态中返回错误标志，并使用条件边再次调用该节点。新的调用再次命中[⟦T145⟧](https://reference.langchain.com/python/langgraph/types/interrupt)，并且可以接受不同的恢复值。参见[Validating human input](#validating-human-input)。
 
-* ✅ 保持 [⟦T138⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用在节点执行之间保持一致
+如果某个值未通过 `response_schema` 验证，请使用更正后的值再次恢复，而不是使用 `None`，后者可能会重放无效值。参见[Define an interrupt response schema](#define-an-interrupt-response-schema)。
+
+### 不要在节点内重新排序 `interrupt` 调用
+
+在单个节点中使用多个中断是很常见的，但是如果处理不仔细，这可能会导致意外的行为。当节点包含多个中断调用时，LangGraph 会保留特定于执行该节点的任务的恢复值列表。每当执行恢复时，它都会从节点的开头开始。对于遇到的每个中断，LangGraph 检查任务的恢复列表中是否存在匹配的值。匹配**严格基于索引**，因此节点内中断调用的顺序很重要。
+
+* ✅ 保持 [⟦T149⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用在节点执行之间保持一致
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 def node_a(state: State):
@@ -732,8 +739,8 @@ def node_a(state: State):
     }
 ```
 
-* 🔴 不要有条件地跳过节点内的 [⟦T139⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用
-* 🔴 不要使用跨执行不确定的逻辑来循环 [⟦T140⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用，包括 `while True` 验证循环。使用条件边（参见[Validating human input](#validating-human-input)）
+* 🔴 不要有条件地跳过节点内的 [⟦T150⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用
+* 🔴 不要使用跨执行不确定的逻辑来循环 [⟦T151⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用，包括 `while True` 验证循环。使用条件边代替（参见 [Validating human input](#validating-human-input)）
 
 ```python Skipping interrupts theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 def node_a(state: State):
@@ -764,7 +771,9 @@ def node_a(state: State):
 
 ### 不要在 `interrupt` 调用中返回复数值
 
-根据使用的检查指针，复杂值可能无法序列化（例如，您无法序列化函数）。为了使您的图表适应任何部署，最佳实践是仅使用可以合理序列化的值。* ✅ 将简单的 JSON 可序列化类型传递给 [⟦T143⟧](https://reference.langchain.com/python/langgraph/types/interrupt)
+根据使用的检查指针，复杂值可能无法序列化（例如，您无法序列化函数）。为了使您的图表适应任何部署，最佳实践是仅使用可以合理序列化的值。
+
+* ✅ 将简单的 JSON 可序列化类型传递给 [⟦T154⟧](https://reference.langchain.com/python/langgraph/types/interrupt)
 * ✅ 传递具有简单值的字典/对象
 
 ```python Simple values theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
@@ -789,7 +798,7 @@ def node_a(state: State):
     return {"user": response}
 ```
 
-* 🔴不要将函数、类实例或其他复杂对象传递给[⟦T144⟧](https://reference.langchain.com/python/langgraph/types/interrupt)
+* 🔴 不要将函数、类实例或其他复杂对象传递给[⟦T155⟧](https://reference.langchain.com/python/langgraph/types/interrupt)
 
 ```python Functions theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 def validate_input(value):
@@ -820,18 +829,18 @@ def node_a(state: State):
         "processor": processor  # This will fail
     })
     return {"result": response}
-```
+```### 在`interrupt`之前调用的副作用必须是幂等的
 
-### 在`interrupt`之前调用的副作用必须是幂等的
+因为中断是通过重新运行调用它们的节点来工作的，所以在 [⟦T157⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 之前调用的副作用应该（理想情况下）是幂等的。对于上下文来说，幂等性意味着可以多次应用相同的操作，而不会改变初始执行之外的结果。
 
-因为中断是通过重新运行调用它们的节点来工作的，所以在 [⟦T146⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 之前调用的副作用应该（理想情况下）是幂等的。对于上下文来说，幂等性意味着可以多次应用相同的操作，而不会改变初始执行之外的结果。
+例如，您可能有一个 API 调用来更新节点内的记录。如果在调用之后调用[⟦T158⟧](https://reference.langchain.com/python/langgraph/types/interrupt)，则当节点恢复时它将重新运行多次，可能会覆盖初始更新或创建重复记录。
 
-例如，您可能有一个 API 调用来更新节点内的记录。如果在调用之后调用[⟦T147⟧](https://reference.langchain.com/python/langgraph/types/interrupt)，则当节点恢复时它将重新运行多次，可能会覆盖初始更新或创建重复记录。
-
-* ✅ 在[⟦T148⟧](https://reference.langchain.com/python/langgraph/types/interrupt)之前使用幂等操作
-* ✅ 在 [⟦T149⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用之后放置副作用
+* ✅ 在[⟦T159⟧](https://reference.langchain.com/python/langgraph/types/interrupt)之前使用幂等操作
+* ✅ 在 [⟦T160⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 调用后放置副作用
 * ✅ 如果可能，将副作用分离到单独的节点中
-* ✅ 在长时间中断后，在变异副作用发生之前重新读取外部状态（价格、库存、政策）。不要假设暂停前的世界仍然有效。在下面的批准后示例中，副作用仅在批准成功时运行。如果节点在提交副作用后但完成之前失败，重试该节点可以重复该效果。在外部系统中使用幂等操作或重复写入。
+* ✅ 在长时间中断后，在变异副作用发生之前重新读取外部状态（价格、库存、政策）。不要假设暂停前的世界仍然有效。
+
+在下面的批准后示例中，副作用仅在批准成功时运行。如果节点在提交副作用后但完成之前失败，重试该节点可以重复该效果。在外部系统中使用幂等操作或重复写入。
 
 ```python Idempotent operations theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 def node_a(state: State):
@@ -879,10 +888,8 @@ def notification_node(state: State):
         )
 
     return state
-```
-
-* 🔴[⟦T150⟧](https://reference.langchain.com/python/langgraph/types/interrupt)之前不要进行非幂等操作
-* 🔴 在未检查新记录是否存在的情况下不要创建新记录
+```* 🔴[⟦T161⟧](https://reference.langchain.com/python/langgraph/types/interrupt)之前不要进行非幂等操作
+* 🔴 在未检查记录是否存在的情况下不要创建新记录
 
 ```python Creating records theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 def node_a(state: State):
@@ -912,14 +919,14 @@ def node_a(state: State):
 
 ### 当批准存在于图表之外时
 
-某些工作流程使用外部系统进行审批和作业执行。在这种情况下，请将恢复值视为操作员返回的确认，而不是批准决定本身。* 在一个节点中提交受管理的作业，并在单独的中断之前检查其标识符。
-* 在恢复时，观察外部系统中该作业的状态。如果仍在等待批准，请再次致电[⟦T151⟧](https://reference.langchain.com/python/langgraph/types/interrupt)，而不是提交新作业。
+某些工作流程使用外部系统进行审批和作业执行。在这种情况下，请将恢复值视为操作员返回的确认，而不是批准决定本身。
+
+* 在一个节点中提交受管理的作业，并在单独的中断之前检查其标识符。
+* 在恢复时，观察该作业在外部系统中的状态。如果仍在等待批准，请再次致电[⟦T162⟧](https://reference.langchain.com/python/langgraph/types/interrupt)，而不是提交新作业。
 * 如果权限在暂停期间可能发生变化，请在执行批准的操作之前确认该权限仍然被授予。如果撤销必须立即生效，请在提交效果的位置强制执行该检查。
 * 如果请求发生变化，请提交新的受管作业，而不是通过恢复有效负载重写原始作业。
 
-## 与称为函数的子图一起使用
-
-当调用节点内的子图时，父图将从调用子图并触发[⟦T152⟧](https://reference.langchain.com/python/langgraph/types/interrupt)的**节点**开始处恢复执行。同样，**子图**也会从调用 [⟦T153⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 的节点的开头开始恢复。
+## 与称为函数的子图一起使用当调用节点内的子图时，父图将从调用子图并触发 [⟦T163⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 的**节点**开始处恢复执行。同样，**子图**也会从调用 [⟦T164⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 的节点的开头开始恢复。
 
 ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 def node_in_parent_graph(state: State):
@@ -935,13 +942,13 @@ def node_in_subgraph(state: State):
     # ...
 ```
 
-## 使用中断进行调试要调试和测试图表，您可以使用静态中断作为断点，一次单步执行一个节点的图表执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interrupt_before` 和 `interrupt_after` 来设置这些。
+## 使用中断进行调试
+
+要调试和测试图形，您可以使用静态中断作为断点，一次单步执行一个节点的图形执行。静态中断在节点执行之前或之后的定义点触发。您可以在编译图表时通过指定 `interrupt_before` 和 `interrupt_after` 来设置这些。
 
 > [!注意]
 >
-> **不**建议将静态中断用于人机交互工作流程。请改用 [⟦T156⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 函数。
-
-> [选项卡] 编译时
+> **不**建议将静态中断用于人机交互工作流程。请改用 [⟦T167⟧](https://reference.langchain.com/python/langgraph/types/interrupt) 函数。> [选项卡] 编译时
 >
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > graph = builder.compile(
@@ -969,7 +976,9 @@ def node_in_subgraph(state: State):
 > 3. `interrupt_after` 指定该节点执行完毕后应暂停执行的节点。
 > 4. 需要一个检查点来启用断点。
 > 5. 运行图表直至遇到第一个断点。
-> 6. 通过传入 `None` 作为输入来恢复图表。这将运行图表直到遇到下一个断点。> [选项卡] 在运行时
+> 6. 通过传入 `None` 作为输入来恢复图表。这将运行图表直到遇到下一个断点。
+
+> [选项卡] 在运行时
 >
 > ```python theme={"theme":{"light":"catppuccin-latte","dark":"catppuccin-mocha"}}
 > config = {
@@ -999,15 +1008,13 @@ def node_in_subgraph(state: State):
 > 2. `interrupt_before` 指定执行该节点之前应暂停执行的节点。
 > 3. `interrupt_after` 指定该节点执行完毕后应暂停执行的节点。
 > 4. 运行图表直至遇到第一个断点。
-> 5. 通过传递`None`作为输入和相同的中断设置来恢复。该图运行直到下一个断点。如果在恢复时忽略中断设置，则执行将在没有这些断点的情况下继续。
+> 5. 通过传递`None` 作为输入和相同的中断设置来恢复。该图运行直到下一个断点。如果在恢复时忽略中断设置，则执行将在没有这些断点的情况下继续。
 
 > [!提示]
 >
 > 要调试中断，请使用[LangSmith](/langsmith/observability)。
 
-### 使用LangSmith Studio
-
-在运行图表之前，您可以使用 [LangSmith Studio](/langsmith/studio) 在 UI 中的图表中设置静态中断。您还可以使用 UI 在执行过程中的任意时刻检查图形状态。
+### 使用LangSmith Studio在运行图表之前，您可以使用 [LangSmith Studio](/langsmith/studio) 在 UI 中的图表中设置静态中断。您还可以使用 UI 在执行过程中的任意时刻检查图形状态。
 
 ![image](https://mintcdn.com/langchain-5e9cc07a/dL5Sn6Cmy9pwtY0V/oss/images/static-interrupt.png?fit=max\&auto=format\&n=dL5Sn6Cmy9pwtY0V\&q=85\&s=5aa4e7cea2ab147cef5b4e210dd6c4a1)
 
